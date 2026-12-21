@@ -191,8 +191,8 @@
 
           <!-- Utility Row: Hint + Scratchpad + Don't Know -->
           <div class="flex flex-wrap items-center gap-2 mt-1 mb-4">
-            <button id="btnShowHint" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-extrabold transition">
-              💡 힌트 보기
+            <button id="btnShowHint" type="button" aria-controls="hintBox" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-extrabold transition">
+              💡 힌트 열기
             </button>
             <button id="btnToggleScratch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-extrabold transition">
               ✏️ 연습장 열기
@@ -210,7 +210,7 @@
 
           <!-- PC Keyboard Shortcut Hint -->
           <div class="hidden lg:flex items-center justify-between text-[11px] font-semibold text-slate-400 mt-4 pt-3 border-t border-slate-100">
-            <span>⌨️ 키보드 단축키: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">4</kbd> 보기 선택 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">Enter</kbd> 다음 문제 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">H</kbd> 힌트 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">D</kbd> 연습장</span>
+            <span>⌨️ 키보드 단축키: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">4</kbd> 보기 선택 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">Enter</kbd> 다음 문제 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">H</kbd> 힌트 열기/닫기 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">D</kbd> 연습장</span>
             <span>태블릿·PC 자동 최적화</span>
           </div>
 
@@ -1568,7 +1568,7 @@
     }
 
     document.getElementById('qPrompt').textContent = q.prompt;
-    document.getElementById('hintBox').classList.add('hidden');
+    setHintOpen(false);
     document.getElementById('btnDontKnow').disabled = false;
 
     const grid = document.getElementById('choicesGrid');
@@ -1912,18 +1912,30 @@
 
   function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
 
-  // Hint button handler
+  function setHintOpen(open) {
+    const button = document.getElementById('btnShowHint');
+    const hBox = document.getElementById('hintBox');
+    hBox.classList.toggle('hidden', !open);
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? '💡 힌트 닫기' : '💡 힌트 열기';
+    if (!open) hBox.replaceChildren();
+  }
+
   document.getElementById('btnShowHint').addEventListener('click', () => {
     const q = session.currentQ;
     if (!q) return;
     const hBox = document.getElementById('hintBox');
+    if (!hBox.classList.contains('hidden')) {
+      setHintOpen(false);
+      return;
+    }
     const hintText = q.hint || `차근차근 조건을 다시 읽고, 알맞은 식을 떠올려 보세요.`;
     let html = `<div class="font-extrabold text-amber-900 mb-1">💡 힌트</div><div>${hintText}</div>`;
     if (q.verticalHint) {
       html += `<div class="mt-2 text-xs text-amber-800 font-bold">세로셈 자리 맞춤: 일의 자리부터 계산해 보세요!</div>`;
     }
     hBox.innerHTML = html;
-    hBox.classList.remove('hidden');
+    setHintOpen(true);
   });
 
   document.getElementById('btnDontKnow').addEventListener('click', () => handleAnswer(-1, true));
@@ -2011,11 +2023,11 @@
     if (document.getElementById('viewStudy').classList.contains('hidden')) return;
     if (!session.answered && ['1','2','3','4'].includes(e.key)) {
       handleAnswer(Number(e.key) - 1, false);
-    } else if (session.answered && e.key === 'Enter') {
+    } else if (session.answered && e.key === 'Enter' && e.target?.id !== 'btnShowHint') {
       session.index += 1;
       loadCurrentQuestion();
     } else if (e.key === 'h' || e.key === 'H') {
-      document.getElementById('btnShowHint').click();
+      if (!e.repeat) document.getElementById('btnShowHint').click();
     } else if (e.key === 'd' || e.key === 'D') {
       document.getElementById('btnToggleScratch').click();
     }
