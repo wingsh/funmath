@@ -1,0 +1,29 @@
+{
+  "name": "하루수학 10 — 매일 즐거운 실시간 맞춤 수학",
+  "short_name": "하루수학 10",
+  "description": "아이의 실시간 레벨·강점·약점을 추적해 매일 10문제를 자동으로 맞춰 주는 초등 적응형 수학 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F7FE",
+  "theme_color": "#4F46E5",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

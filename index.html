@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="하루수학 10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='82' font-family='sans-serif' font-weight='900' font-size='56' fill='white' text-anchor='middle'%3E10%3C/text%3E%3Ccircle cx='98' cy='28' r='10' fill='%23FBBF24'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>하루수학 10 — 매일 즐거운 실시간 맞춤 수학</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(180deg, #F4F7FE 0%, #F8FAFC 50%, #F1F5F9 100%);
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tactile-choice {
+      box-shadow: 0 4px 0 0 #E2E8F0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .tactile-choice:hover:not(:disabled) {
+      border-color: #6366F1;
+      background-color: #EEF2FF;
+      box-shadow: 0 4px 0 0 #C7D2FE;
+    }
+    .tactile-choice:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #C7D2FE;
+    }
+    .tactile-primary {
+      box-shadow: 0 4px 0 0 #3730A3;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .tactile-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #3730A3;
+    }
+    .fade-in {
+      animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-in {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    html, body {
+      overscroll-behavior-y: none;
+    }
+    button, label {
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .safe-bottom {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    }
+    #scratchCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .scratch-grid-bg {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.13) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .scratch-blank-bg {
+      background-color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 safe-top">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnOpenProfile" type="button" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-xl shadow-sm hover:scale-105 transition shrink-0" title="아이 프로필 설정">
+          <span id="headerAvatar">🐿️</span>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-black text-slate-900 text-sm sm:text-base tracking-tight truncate">하루수학 10</span>
+            <span id="headerChildTag" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">우리 아이</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+            <span id="headerStars" class="text-amber-600">⭐ 0</span>
+            <span>·</span>
+            <span id="headerStreak">🔥 0일 연속</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnToggleSound" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base transition" title="효과음 켜기/끄기" aria-label="효과음 토글">
+          🔊
+        </button>
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl" role="tablist">
+          <button id="tabBtnStudy" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-indigo-700 shadow-xs">
+            오늘의 10문제
+          </button>
+          <button id="tabBtnReport" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            부모 리포트
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 safe-bottom">
+
+    <!-- ==================== TAB 1: KID STUDY VIEW ==================== -->
+    <section id="viewStudy" class="space-y-4 max-w-3xl mx-auto transition-all duration-200">
+
+      <!-- Companion + Progress Strip -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 p-3.5 sm:p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="mascotBubbleAvatar" class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">🐿️</div>
+            <div class="min-w-0">
+              <div id="mascotSpeech" class="text-xs sm:text-sm font-bold text-slate-800 leading-snug truncate">
+                오늘도 10문제 가볍게 시작해 볼까?
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span id="todaySolvedBadge" class="text-[11px] font-bold text-indigo-600">오늘 0문제 완료</span>
+                <span class="text-slate-300">•</span>
+                <span id="sessionModeBadge" class="text-[11px] font-semibold text-slate-500">자동 맞춤 10문제</span>
+                <span id="comboPill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">🔥 2연속!</span>
+              </div>
+            </div>
+          </div>
+          <button id="btnOpenPreset" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 text-[11px] font-bold shrink-0 transition">
+            레벨 설정
+          </button>
+        </div>
+
+        <!-- Step Progress -->
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="progressLabel" class="font-extrabold text-slate-700">1 / 10번째 문제</span>
+          <span id="slotRoleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-[11px]">강점 워밍업</span>
+        </div>
+        <div id="progressDots" class="grid gap-1.5"></div>
+      </div>
+
+      <!-- Adaptive Notice Banner -->
+      <div id="adaptBanner" class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold flex items-start gap-2.5 fade-in">
+        <span class="text-base leading-none mt-0.5">⚡</span>
+        <span id="adaptText" class="leading-snug"></span>
+      </div>
+
+      <!-- Split Workspace: Question Card + Tablet/PC Side-by-Side Scratchpad -->
+      <div id="studyWorkspace" class="space-y-4">
+        <!-- Question Card -->
+        <div id="questionCard" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 lg:p-8 shadow-sm fade-in">
+          <!-- Skill Metadata Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="qSemesterPill" class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">2-1</span>
+              <span id="qSkillPill" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">받아올림 두 자리 덧셈</span>
+              <span id="qLevelPill" class="px-2 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">L2 기본</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="qSkillScorePill" class="text-xs font-extrabold text-slate-500">숙련도 45점</span>
+            </div>
+          </div>
+
+          <!-- Optional Visual Aid Container (SVG Clock / SVG Ruler) -->
+          <div id="visualAidBox" class="hidden my-3 flex justify-center"></div>
+
+          <!-- Question Prompt -->
+          <div id="qPrompt" class="text-xl sm:text-2xl lg:text-[26px] font-black text-slate-900 leading-snug tracking-tight py-2.5 sm:py-3.5 break-keep">
+            문제를 불러오는 중...
+          </div>
+
+          <!-- Utility Row: Hint + Scratchpad + Don't Know -->
+          <div class="flex flex-wrap items-center gap-2 mt-1 mb-4">
+            <button id="btnShowHint" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-extrabold transition">
+              💡 힌트 보기
+            </button>
+            <button id="btnToggleScratch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-extrabold transition">
+              ✏️ 연습장 열기
+            </button>
+            <button id="btnDontKnow" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 text-xs sm:text-sm font-bold transition ml-auto">
+              🤔 잘 모르겠어요
+            </button>
+          </div>
+
+          <!-- Collapsible Hint Box (including 세로셈 visual hint for 2-digit math!) -->
+          <div id="hintBox" class="hidden mb-4 rounded-2xl bg-amber-50/80 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 fade-in"></div>
+
+          <!-- 4 Tactile Choices -->
+          <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5"></div>
+
+          <!-- PC Keyboard Shortcut Hint -->
+          <div class="hidden lg:flex items-center justify-between text-[11px] font-semibold text-slate-400 mt-4 pt-3 border-t border-slate-100">
+            <span>⌨️ 키보드 단축키: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">4</kbd> 보기 선택 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">Enter</kbd> 다음 문제 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">H</kbd> 힌트 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">D</kbd> 연습장</span>
+            <span>태블릿·PC 자동 최적화</span>
+          </div>
+
+          <!-- Feedback & Next Area -->
+          <div id="feedbackBox" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border-2 fade-in">
+            <div class="space-y-2">
+              <div id="feedbackTitle" class="font-black text-base sm:text-lg"></div>
+              <div id="feedbackVisualHint" class="hidden"></div>
+              <p id="feedbackExp" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium"></p>
+              <div id="feedbackDelta" class="text-xs font-extrabold pt-1"></div>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button id="btnNextQuestion" type="button" class="tactile-primary w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tablet/PC Split-Pane & Mobile Collapsible Scratchpad -->
+        <aside id="scratchBox" class="hidden bg-white rounded-3xl border-2 border-indigo-200/90 p-4 shadow-sm fade-in lg:sticky lg:top-20">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <div class="text-xs sm:text-sm font-black text-indigo-900">✏️ 손글씨 연습장</div>
+              <div class="text-[11px] text-slate-500 font-medium">펜·손가락·마우스로 세로셈을 써 보세요</div>
+            </div>
+            <button id="btnCloseScratch" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">닫기</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+            <div class="flex items-center gap-1.5">
+              <button id="btnPenIndigo" type="button" class="w-7 h-7 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-indigo-400 transition" title="파란 펜" aria-label="파란 펜"></button>
+              <button id="btnPenRose" type="button" class="w-7 h-7 rounded-full bg-rose-500 opacity-80 hover:opacity-100 transition" title="빨간 펜" aria-label="빨간 펜"></button>
+              <button id="btnPenEmerald" type="button" class="w-7 h-7 rounded-full bg-emerald-600 opacity-80 hover:opacity-100 transition" title="초록 펜" aria-label="초록 펜"></button>
+              <button id="btnToggleGrid" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold">▦ 모눈</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnScratchUndo" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">↩ 되돌리기</button>
+              <button id="btnScratchClear" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200">지우기</button>
+            </div>
+          </div>
+          <div id="scratchSurface" class="scratch-grid-bg rounded-2xl border border-indigo-100 overflow-hidden shadow-inner">
+            <canvas id="scratchCanvas" class="w-full h-56 sm:h-64 lg:h-[400px] block"></canvas>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Session Complete Celebration Card -->
+      <div id="completeCard" class="hidden bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-5 pop-in">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 to-orange-400 text-white flex items-center justify-center text-4xl shadow-md">🏆</div>
+        <div>
+          <h2 id="completeTitle" class="text-2xl sm:text-3xl font-black text-slate-900">오늘의 10문제 완료!</h2>
+          <p id="completeSub" class="text-sm text-slate-600 mt-1 font-medium">아이의 실시간 레벨과 강점·약점이 저장되었어요.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-md mx-auto">
+          <div class="bg-indigo-50/70 rounded-2xl p-3 border border-indigo-100">
+            <div class="text-[11px] font-bold text-indigo-600">맞힌 문제</div>
+            <div id="statCorrect" class="text-xl font-black text-indigo-800 mt-0.5">0 / 10</div>
+          </div>
+          <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-100">
+            <div class="text-[11px] font-bold text-amber-700">획득한 별</div>
+            <div id="statStarsEarned" class="text-xl font-black text-amber-700 mt-0.5">+0 ⭐</div>
+          </div>
+          <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-100">
+            <div class="text-[11px] font-bold text-emerald-700">평균 풀이</div>
+            <div id="statAvgSec" class="text-xl font-black text-emerald-800 mt-0.5">0초</div>
+          </div>
+        </div>
+
+        <div id="completeInsight" class="max-w-lg mx-auto text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 space-y-1.5"></div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+          <button id="btnMore5" type="button" class="tactile-primary w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm">
+            반 장 더 풀기 (+5문제)
+          </button>
+          <button id="btnMore10" type="button" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+            한 장 더 풀기 (+10문제)
+          </button>
+          <button id="btnGoReport" type="button" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm transition">
+            부모 리포트 보기
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: PARENT REPORT VIEW ==================== -->
+    <section id="viewReport" class="hidden space-y-5 fade-in">
+
+      <!-- Weekly Attendance & Stars Card -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 id="reportChildHeading" class="font-black text-slate-900 text-base sm:text-lg">우리 아이의 이번 주 수학 습관</h3>
+            <p class="text-xs text-slate-500">하루 목표를 달성할 때마다 도장이 찍히고 실시간 레벨이 누적됩니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="reportTotalSolved" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">누적 0문제</span>
+            <span id="reportTotalStars" class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold">⭐ 0</span>
+          </div>
+        </div>
+        <div id="weeklyStamps" class="grid grid-cols-7 gap-2"></div>
+      </div>
+
+      <!-- Strengths & Weaknesses Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-3xl border border-emerald-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-black text-emerald-900 text-sm sm:text-base">🌟 우리 아이 강점</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">체화 · 빠름</span>
+            </div>
+            <div id="strengthList" class="space-y-2 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-rose-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-black text-rose-900 text-sm sm:text-base">🎯 집중 보강 약점 · 원인</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-extrabold">자동 배정 중</span>
+            </div>
+            <div id="weaknessList" class="space-y-2 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+          <button id="btnPracticeWeak" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm transition">
+            약점 스킬만 5문제 바로 복습 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Domain Balance + Recent Wrong-Answer Notebook (Side-by-Side on Tablet Landscape / PC) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+          <h3 class="font-black text-slate-900 text-sm sm:text-base mb-1">📊 5대 영역 실시간 밸런스</h3>
+          <p class="text-xs text-slate-500 mb-3.5">각 영역에 속한 세부 스킬의 실시간 숙련도 평균입니다.</p>
+          <div id="domainBars" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-black text-slate-900 text-sm sm:text-base">📝 최근 오답 · 모르겠어요 노트</h3>
+              <p class="text-xs text-slate-500">아이가 틀렸거나 모르겠다고 표시한 최근 문제와 오답 원인을 확인하세요.</p>
+            </div>
+            <span id="wrongNoteCount" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold">0건</span>
+          </div>
+          <div id="wrongNoteList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Full 20-Skill Tree -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-black text-slate-900 text-sm sm:text-base">🗺️ 초1-1 ~ 초2-2 세부 스킬 맵 (20개)</h3>
+            <p class="text-xs text-slate-500">원하는 스킬을 눌러 5문제 집중 연습으로 바로 이동할 수 있어요.</p>
+          </div>
+          <div id="semFilterBar" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
+            <button type="button" data-sem="ALL" class="sem-filter-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-xs">전체</button>
+            <button type="button" data-sem="1-1" class="sem-filter-btn px-2.5 py-1 rounded-lg text-slate-600">1-1</button>
+            <button type="button" data-sem="1-2" class="sem-filter-btn px-2.5 py-1 rounded-lg text-slate-600">1-2</button>
+            <button type="button" data-sem="2-1" class="sem-filter-btn px-2.5 py-1 rounded-lg text-slate-600">2-1</button>
+            <button type="button" data-sem="2-2" class="sem-filter-btn px-2.5 py-1 rounded-lg text-slate-600">2-2</button>
+          </div>
+        </div>
+        <div id="skillTreeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Parent Management Tools -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="font-extrabold text-slate-900 text-sm">⚙️ 부모님 설정 · 데이터 관리</div>
+          <div class="text-xs text-slate-500">모든 기록은 이 기기에 자동 저장되며 JSON으로 백업/복원할 수 있어요.</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnProfileFromReport" type="button" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-extrabold transition">
+            아이 프로필·목표
+          </button>
+          <button id="btnPresetFromReport" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition">
+            시작 레벨 프리셋
+          </button>
+          <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+            백업 내보내기
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">
+            백업 불러오기
+            <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btnResetConfirm" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
+            기록 초기화
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- In-Page Modal -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 pop-in">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-black text-slate-900">설정</h3>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div id="modalBody" class="space-y-3 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg"></div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. WEB AUDIO API SOUND EFFECTS (ZERO EXTERNAL FILES, KID-SAFE TONES)
+  // =========================================================================
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+    if (!appState.soundOn) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function sfxCorrect(combo) {
+    const base = 523.25 * Math.pow(1.06, Math.min(combo, 5)); // C5 climbing with combo
+    playTone(base, 0.14, 'triangle', 0, 0.16);
+    playTone(base * 1.25, 0.22, 'triangle', 0.09, 0.16);
+  }
+
+  function sfxWrong() {
+    playTone(280, 0.16, 'sine', 0, 0.12);
+    playTone(230, 0.22, 'sine', 0.11, 0.10);
+  }
+
+  function sfxComplete() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playTone(f, 0.26, 'triangle', i * 0.1, 0.16);
+    });
+  }
+
+  // =========================================================================
+  // 2. SKILL TREE (20 MICRO-SKILLS, 초1-1 ~ 초2-2)
+  // =========================================================================
+  const DOMAINS = {
+    calc:    { id: 'calc',    label: '수와 연산',      color: 'bg-indigo-500' },
+    geo:     { id: 'geo',     label: '도형',           color: 'bg-emerald-500' },
+    measure: { id: 'measure', label: '측정(시각·길이)', color: 'bg-amber-500' },
+    data:    { id: 'data',    label: '규칙·자료',      color: 'bg-sky-500' },
+    word:    { id: 'word',    label: '문장제·응용',    color: 'bg-violet-500' },
+  };
+
+  const SKILLS = [
+    // 1-1
+    { id: 's11_num',       sem: '1-1', name: '9·50까지의 수',              domain: 'calc',    prereq: null,            targetSec: 10 },
+    { id: 's11_addsub',    sem: '1-1', name: '9 이하 모으기·덧뺄셈',        domain: 'calc',    prereq: 's11_num',       targetSec: 10 },
+    { id: 's11_shape',     sem: '1-1', name: '입체 모양 찾기',              domain: 'geo',     prereq: null,            targetSec: 12 },
+    { id: 's11_compare',   sem: '1-1', name: '길이·무게·들이 비교',         domain: 'measure', prereq: null,            targetSec: 12 },
+    { id: 's11_word',      sem: '1-1', name: '1-1 덧뺄셈 문장제',           domain: 'word',    prereq: 's11_addsub',    targetSec: 18 },
+    // 1-2
+    { id: 's12_num',       sem: '1-2', name: '100까지의 수',                domain: 'calc',    prereq: 's11_num',       targetSec: 10 },
+    { id: 's12_addsub_no', sem: '1-2', name: '받아올림 없는 두 자리 덧뺄셈',  domain: 'calc',    prereq: 's12_num',       targetSec: 14 },
+    { id: 's12_carry1',    sem: '1-2', name: '받아올림·내림 한 자리 덧뺄셈',  domain: 'calc',    prereq: 's11_addsub',    targetSec: 12 },
+    { id: 's12_clock',     sem: '1-2', name: '평면 모양과 시각 읽기',        domain: 'measure', prereq: 's11_shape',     targetSec: 14 },
+    { id: 's12_pattern',   sem: '1-2', name: '수·모양 규칙 찾기',           domain: 'data',    prereq: 's12_num',       targetSec: 15 },
+    // 2-1
+    { id: 's21_num3',      sem: '2-1', name: '세 자리 수·자릿값',           domain: 'calc',    prereq: 's12_num',       targetSec: 12 },
+    { id: 's21_carry2',    sem: '2-1', name: '받아올림 두 자리 덧셈',        domain: 'calc',    prereq: 's12_carry1',    targetSec: 18 },
+    { id: 's21_borrow2',   sem: '2-1', name: '받아내림 두 자리 뺄셈',        domain: 'calc',    prereq: 's12_carry1',    targetSec: 20 },
+    { id: 's21_shape_len', sem: '2-1', name: '도형·cm 길이 재기',           domain: 'geo',     prereq: 's12_clock',     targetSec: 15 },
+    { id: 's21_mul_word',  sem: '2-1', name: '곱셈 의미·□ 구하기·문장제',    domain: 'word',    prereq: 's21_carry2',    targetSec: 22 },
+    // 2-2
+    { id: 's22_num4',      sem: '2-2', name: '네 자리 수·크기 비교',         domain: 'calc',    prereq: 's21_num3',      targetSec: 14 },
+    { id: 's22_gugu',      sem: '2-2', name: '곱셈구구 (2~9단)',            domain: 'calc',    prereq: 's21_mul_word',  targetSec: 10 },
+    { id: 's22_len_m',     sem: '2-2', name: 'm·cm 길이 환산과 계산',        domain: 'measure', prereq: 's21_shape_len', targetSec: 18 },
+    { id: 's22_time',      sem: '2-2', name: '시각과 시간 (60분·1일)',       domain: 'measure', prereq: 's12_clock',     targetSec: 18 },
+    { id: 's22_data',      sem: '2-2', name: '표·그래프·수 배열 규칙',       domain: 'data',    prereq: 's12_pattern',   targetSec: 18 },
+  ];
+
+  const SKILL_MAP = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+  const STATIC_BANK = [{"id": "ext_g1s1_basic_01", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "5보다 1 큰 수는 얼마일까요?", "choices": ["8", "6", "7", "4"], "answer": 1, "exp": "5에서 1만큼 더 큰 수는 6이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_02", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "7보다 1 큰 수는 얼마일까요?", "choices": ["10", "8", "6", "9"], "answer": 1, "exp": "7에서 1만큼 더 큰 수는 8이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_03", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "7보다 1 작은 수는 얼마일까요?", "choices": ["9", "5", "6", "8"], "answer": 2, "exp": "7에서 1만큼 작은 수는 6이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_04", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "구슬이 모두 9개 있어요. 9를 올바르게 읽은 것은 어느 것일까요?", "choices": ["일곱", "여덟", "여섯", "아홉"], "answer": 3, "exp": "9는 '구' 또는 '아홉'이라고 읽어요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_basic_05", "skillId": "s11_shape", "level": 2, "semester": "1-1", "unit": "여러 가지 모양", "code": "[2수03-01]", "prompt": "어느 방향으로 굴려도 잘 굴러가는 공 모양의 물건은 무엇일까요?", "choices": ["축구공", "필통", "지우개", "우유갑"], "answer": 0, "exp": "축구공은 뾰족한 부분이 없는 공 모양이라 어느 쪽으로나 잘 굴러가요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_06", "skillId": "s11_shape", "level": 2, "semester": "1-1", "unit": "여러 가지 모양", "code": "[2수03-01]", "prompt": "평평한 면만 있고 굴러가지 않아 높이 쌓기 좋은 모양은 어느 것일까요?", "choices": ["구슬 모양", "상자 모양", "풍선 모양", "공 모양"], "answer": 1, "exp": "상자 모양(직육면체 모양)은 평평한 면으로 이루어져 있어 잘 쌓여요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_07", "skillId": "s11_shape", "level": 2, "semester": "1-1", "unit": "여러 가지 모양", "code": "[2수03-01]", "prompt": "세워 놓으면 쌓을 수 있고, 옆으로 눕히면 굴러가는 모양의 물건은 무엇일까요?", "choices": ["야구공", "딱풀", "책", "주사위"], "answer": 1, "exp": "딱풀은 둥근 기둥 모양이라 세우면 쌓을 수 있고 눕히면 굴러가요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_08", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-04]", "prompt": "8을 3과 □로 가를 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["6", "4", "5", "7"], "answer": 2, "exp": "3과 5를 모으면 8이 되므로 □는 5예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_09", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-04]", "prompt": "9를 4와 □로 가를 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["5", "7", "4", "6"], "answer": 0, "exp": "4와 5를 모으면 9가 되므로 □는 5예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_10", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "사과 3개와 배 5개를 모두 합하면 몇 개일까요?", "choices": ["2개", "6개", "8개", "7개"], "answer": 2, "exp": "3 + 5 = 8이므로 모두 8개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_11", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "사과 2개와 배 7개를 모두 합하면 몇 개일까요?", "choices": ["9개", "7개", "5개", "8개"], "answer": 0, "exp": "2 + 7 = 9이므로 모두 9개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_12", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "사과 4개와 배 5개를 모두 합하면 몇 개일까요?", "choices": ["8개", "7개", "1개", "9개"], "answer": 3, "exp": "4 + 5 = 9이므로 모두 9개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_basic_13", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "색연필 9자루 중에서 3자루를 동생에게 주면 몇 자루가 남을까요?", "choices": ["6자루", "5자루", "8자루", "7자루"], "answer": 0, "exp": "9 - 3 = 6이므로 6자루가 남아요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_14", "skillId": "s11_addsub", "level": 2, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "색연필 8자루 중에서 5자루를 동생에게 주면 몇 자루가 남을까요?", "choices": ["2자루", "4자루", "5자루", "3자루"], "answer": 3, "exp": "8 - 5 = 3이므로 3자루가 남아요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_basic_15", "skillId": "s11_compare", "level": 2, "semester": "1-1", "unit": "비교하기", "code": "[2수03-06]", "prompt": "수박, 사과, 방울토마토 중에서 가장 무거운 것은 무엇일까요?", "choices": ["사과", "모두 같다", "수박", "방울토마토"], "answer": 2, "exp": "크기와 무게를 비교하면 수박이 가장 무거워요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_16", "skillId": "s11_compare", "level": 2, "semester": "1-1", "unit": "비교하기", "code": "[2수03-06]", "prompt": "큰 컵에 물을 가득 담아 작은 컵에 부었더니 물이 남았어요. 물이 더 많이 들어가는 컵은 어느 것일까요?", "choices": ["작은 컵", "큰 컵", "두 컵이 같다", "알 수 없다"], "answer": 1, "exp": "큰 컵의 물을 작은 컵에 옮겨 담았을 때 물이 남았으므로 큰 컵의 들이가 더 많아요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_17", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "10개씩 묶음 2개와 낱개 7개가 나타내는 수는 얼마일까요?", "choices": ["72", "17", "27", "37"], "answer": 2, "exp": "10이 2개면 20, 낱개가 7개이므로 27이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_basic_18", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "10개씩 묶음 4개와 낱개 3개가 나타내는 수는 얼마일까요?", "choices": ["33", "34", "53", "43"], "answer": 3, "exp": "10이 4개면 40, 낱개가 3개이므로 43이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_basic_19", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "34, 29, 41, 38 중에서 가장 큰 수는 어느 것일까요?", "choices": ["38", "34", "29", "41"], "answer": 3, "exp": "십의 자리 숫자가 4인 41이 가장 커요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_basic_20", "skillId": "s11_num", "level": 2, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "10씩 뛰어 셀 때 10 - 20 - □ - 40에서 □ 안에 알맞은 수는 얼마일까요?", "choices": ["30", "35", "21", "25"], "answer": 0, "exp": "10씩 커지므로 20 다음 수는 30이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_01", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "민수가 앞에서 3번째, 뒤에서 4번째에 서 있어요. 줄에 선 사람은 모두 몇 명일까요?", "choices": ["6명", "8명", "7명", "5명"], "answer": 0, "exp": "민수 앞에 2명, 뒤에 3명, 그리고 민수까지 더하면 2 + 3 + 1 = 6명이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_02", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "4보다 크고 8보다 작은 수는 모두 몇 개일까요?", "choices": ["3개", "2개", "4개", "5개"], "answer": 0, "exp": "4보다 크고 8보다 작은 수는 5, 6, 7로 모두 3개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_03", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "9명이 한 줄로 서 있어요. 지호가 앞에서 4번째라면 지호 뒤에 서 있는 사람은 몇 명일까요?", "choices": ["6명", "5명", "4명", "3명"], "answer": 1, "exp": "전체 9명에서 지호까지 4명을 빼면 9 - 4 = 5명이 뒤에 서 있어요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_04", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "9까지의 수", "code": "[2수01-01]", "prompt": "0, 3, 6, 9 중에서 5에 가장 가까운 수는 어느 것일까요?", "choices": ["3", "6", "0", "9"], "answer": 1, "exp": "5와 6의 차이는 1이고 5와 3의 차이는 2이므로 6이 가장 가까워요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_05", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "바구니에 귤이 4개 있었는데 몇 개를 더 넣었더니 모두 9개가 되었어요. 더 넣은 귤은 몇 개일까요?", "choices": ["5개", "4개", "9개", "6개"], "answer": 0, "exp": "4 + □ = 9이므로 □ = 9 - 4 = 5개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_06", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "바구니에 귤이 2개 있었는데 몇 개를 더 넣었더니 모두 8개가 되었어요. 더 넣은 귤은 몇 개일까요?", "choices": ["8개", "7개", "6개", "5개"], "answer": 2, "exp": "2 + □ = 8이므로 □ = 8 - 2 = 6개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_07", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "바구니에 귤이 5개 있었는데 몇 개를 더 넣었더니 모두 7개가 되었어요. 더 넣은 귤은 몇 개일까요?", "choices": ["1개", "2개", "7개", "3개"], "answer": 1, "exp": "5 + □ = 7이므로 □ = 7 - 5 = 2개예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_08", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "쿠키를 5개 먹었더니 4개가 남았어요. 처음에 있던 쿠키는 모두 몇 개였을까요?", "choices": ["1개", "8개", "9개", "7개"], "answer": 2, "exp": "먹은 5개와 남은 4개를 합하면 5 + 4 = 9개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_09", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "쿠키를 6개 먹었더니 3개가 남았어요. 처음에 있던 쿠키는 모두 몇 개였을까요?", "choices": ["7개", "8개", "9개", "3개"], "answer": 2, "exp": "먹은 6개와 남은 3개를 합하면 6 + 3 = 9개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_10", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-04]", "prompt": "9를 두 수로 가를 때 두 수의 차가 1이 되도록 나누면 어떤 두 수가 될까요?", "choices": ["3과 6", "1과 8", "4와 5", "2와 7"], "answer": 2, "exp": "4 + 5 = 9이고 5 - 4 = 1이므로 4와 5예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_11", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "수진이는 사탕을 8개 가지고 있고, 현우는 수진이보다 3개 적게 가지고 있어요. 현우의 사탕은 몇 개일까요?", "choices": ["6개", "3개", "4개", "5개"], "answer": 3, "exp": "8보다 3 작은 수는 8 - 3 = 5이므로 5개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_adv_12", "skillId": "s11_word", "level": 3, "semester": "1-1", "unit": "덧셈과 뺄셈", "code": "[2수01-05]", "prompt": "연못에 오리가 5마리 있었는데 4마리가 더 왔어요. 모두 몇 마리가 되었을까요?", "choices": ["1마리", "7마리", "8마리", "9마리"], "answer": 3, "exp": "5 + 4 = 9이므로 모두 9마리가 되었어요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_adv_13", "skillId": "s11_compare", "level": 3, "semester": "1-1", "unit": "비교하기", "code": "[2수03-06]", "prompt": "빨간 끈은 파란 끈보다 길고, 파란 끈은 노란 끈보다 길어요. 가장 짧은 끈은 어느 것일까요?", "choices": ["파란 끈", "노란 끈", "알 수 없다", "빨간 끈"], "answer": 1, "exp": "길이 순서는 빨간 끈 > 파란 끈 > 노란 끈이므로 노란 끈이 가장 짧아요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_14", "skillId": "s11_compare", "level": 3, "semester": "1-1", "unit": "비교하기", "code": "[2수03-06]", "prompt": "가, 나, 다 세 그릇 중 가는 나보다 무겁고, 다는 가보다 무거워요. 가장 무거운 그릇은 어느 것일까요?", "choices": ["다", "나", "가", "가와 다가 같다"], "answer": 0, "exp": "무게 순서는 다 > 가 > 나이므로 다가 가장 무거워요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_15", "skillId": "s11_shape", "level": 3, "semester": "1-1", "unit": "여러 가지 모양", "code": "[2수03-01]", "prompt": "상자 모양 3개, 둥근 기둥 모양 2개, 공 모양 4개를 모았어요. 굴릴 수 있는 모양은 모두 몇 개일까요?", "choices": ["9개", "5개", "4개", "6개"], "answer": 3, "exp": "둥근 기둥 모양(2개)과 공 모양(4개)이 굴러가므로 2 + 4 = 6개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_adv_16", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "10개씩 묶음이 3개이고 낱개가 12개 있어요. 모두 몇 개일까요?", "choices": ["42개", "40개", "312개", "32개"], "answer": 0, "exp": "낱개 12개는 10묶음 1개와 낱개 2개이므로 10묶음 4개와 낱개 2개, 즉 42개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_17", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "숫자 카드 2, 4를 한 번씩만 써서 만들 수 있는 가장 큰 두 자리 수는 얼마일까요?", "choices": ["44", "24", "42", "40"], "answer": 2, "exp": "십의 자리에 더 큰 수 4를 놓으면 42가 가장 큰 두 자리 수예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s1_adv_18", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "37보다 크고 42보다 작은 수는 모두 몇 개일까요?", "choices": ["6개", "3개", "5개", "4개"], "answer": 3, "exp": "38, 39, 40, 41로 모두 4개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_adv_19", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "26보다 10 큰 수는 얼마일까요?", "choices": ["16", "27", "46", "36"], "answer": 3, "exp": "십의 자리 숫자가 1 커지므로 26보다 10 큰 수는 36이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s1_adv_20", "skillId": "s11_num", "level": 3, "semester": "1-1", "unit": "50까지의 수", "code": "[2수01-01]", "prompt": "45보다 10 작은 수보다 1 큰 수는 얼마일까요?", "choices": ["44", "36", "35", "34"], "answer": 1, "exp": "45보다 10 작은 수는 35이고, 35보다 1 큰 수는 36이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_01", "skillId": "s12_num", "level": 2, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "10이 6개, 1이 8개인 수는 얼마일까요?", "choices": ["58", "78", "68", "86"], "answer": 2, "exp": "10이 6개면 60, 1이 8개이므로 68이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_02", "skillId": "s12_num", "level": 2, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "10이 8개, 1이 5개인 수는 얼마일까요?", "choices": ["85", "75", "58", "95"], "answer": 0, "exp": "10이 8개면 80, 1이 5개이므로 85예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_03", "skillId": "s12_num", "level": 2, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "79보다 1 큰 수는 얼마일까요?", "choices": ["81", "78", "80", "90"], "answer": 2, "exp": "79에서 1을 더하면 80이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_04", "skillId": "s12_num", "level": 2, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "84, 79, 91, 88 중에서 가장 작은 수는 어느 것일까요?", "choices": ["88", "84", "79", "91"], "answer": 2, "exp": "십의 자리 숫자가 7로 가장 작은 79가 가장 작은 수예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_05", "skillId": "s12_addsub_no", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "32 + 25 = ?", "choices": ["67", "47", "57", "58"], "answer": 2, "exp": "일의 자리 2 + 5 = 7(받아올림 없음), 십의 자리 3 + 2 = 5이므로 32 + 25 = 57이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_06", "skillId": "s12_addsub_no", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "41 + 36 = ?", "choices": ["77", "78", "67", "87"], "answer": 0, "exp": "일의 자리 1 + 6 = 7(받아올림 없음), 십의 자리 4 + 3 = 7이므로 41 + 36 = 77이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_07", "skillId": "s12_addsub_no", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "54 + 23 = ?", "choices": ["78", "67", "87", "77"], "answer": 3, "exp": "일의 자리 4 + 3 = 7(받아올림 없음), 십의 자리 5 + 2 = 7이므로 54 + 23 = 77이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_basic_08", "skillId": "s12_addsub_no", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "68 - 24 = ?", "choices": ["46", "44", "54", "34"], "answer": 1, "exp": "일의 자리 8 - 4 = 4(받아내림 없음), 십의 자리 6 - 2 = 4이므로 68 - 24 = 44예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_09", "skillId": "s12_addsub_no", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "78 - 34 = ?", "choices": ["46", "34", "44", "54"], "answer": 2, "exp": "일의 자리 8 - 4 = 4(받아내림 없음), 십의 자리 7 - 3 = 4이므로 78 - 34 = 44예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_10", "skillId": "s12_addsub_no", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "86 - 42 = ?", "choices": ["46", "34", "54", "44"], "answer": 3, "exp": "일의 자리 6 - 2 = 4(받아내림 없음), 십의 자리 8 - 4 = 4이므로 86 - 42 = 44예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_basic_11", "skillId": "s12_clock", "level": 2, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-07]", "prompt": "시계의 짧은바늘이 4를 가리키고 긴바늘이 12를 가리킬 때 몇 시일까요?", "choices": ["4시", "12시 20분", "4시 30분", "12시"], "answer": 0, "exp": "긴바늘이 12에 있고 짧은바늘이 4를 가리키면 4시예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_12", "skillId": "s12_clock", "level": 2, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-07]", "prompt": "짧은바늘이 7과 8의 한가운데에 있고 긴바늘이 6을 가리킬 때 몇 시 몇 분일까요?", "choices": ["8시 30분", "7시 30분", "7시 6분", "6시 30분"], "answer": 1, "exp": "짧은바늘이 7을 지나 7과 8 사이에 있고 긴바늘이 6에 있으면 7시 30분이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_13", "skillId": "s12_clock", "level": 2, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-03]", "prompt": "곧은 선 3개로 둘러싸인 모양은 어느 것일까요?", "choices": ["사각형(네모)", "삼각형(세모)", "원(동그라미)", "공 모양"], "answer": 1, "exp": "곧은 선 3개로 둘러싸인 모양은 삼각형(세모)이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_14", "skillId": "s12_clock", "level": 2, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-03]", "prompt": "뾰족한 부분이 전혀 없고 둥글게 둘러싸인 평면 모양은 무엇일까요?", "choices": ["사각형(네모)", "삼각형(세모)", "상자 모양", "원(동그라미)"], "answer": 3, "exp": "뾰족한 곳이 없고 둥근 평면 모양은 원(동그라미)이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_basic_15", "skillId": "s12_carry1", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-06]", "prompt": "5 + 9 = ?", "choices": ["14", "13", "15", "12"], "answer": 0, "exp": "5를 10으로 만들려면 5가 필요하고 남은 4를 더하면 14예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_16", "skillId": "s12_carry1", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-06]", "prompt": "8 + 5 = ?", "choices": ["13", "11", "14", "12"], "answer": 0, "exp": "8을 10으로 만들려면 2가 필요하고 남은 3을 더하면 13이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_17", "skillId": "s12_carry1", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-06]", "prompt": "14 - 6 = ?", "choices": ["10", "8", "9", "7"], "answer": 1, "exp": "10에서 6을 빼면 4이고, 남은 4를 더하면 8이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_18", "skillId": "s12_carry1", "level": 2, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-06]", "prompt": "13 - 8 = ?", "choices": ["7", "6", "4", "5"], "answer": 3, "exp": "10에서 8을 빼면 2이고, 남은 3을 더하면 5예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_basic_19", "skillId": "s12_pattern", "level": 2, "semester": "1-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "2 - 4 - 6 - 8 - □ 에서 규칙에 따라 □ 안에 알맞은 수는 얼마일까요?", "choices": ["11", "10", "9", "12"], "answer": 1, "exp": "2씩 커지는 규칙이므로 8 + 2 = 10이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_basic_20", "skillId": "s12_pattern", "level": 2, "semester": "1-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "○ - △ - □ - ○ - △ - □ - ○ - (  ) 에서 빈칸에 알맞은 모양은 무엇일까요?", "choices": ["□", "○", "☆", "△"], "answer": 3, "exp": "○, △, □가 반복되므로 ○ 다음은 △예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_adv_01", "skillId": "s12_num", "level": 3, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "십의 자리 숫자가 7이고 일의 자리 숫자가 십의 자리 숫자보다 2 작은 두 자리 수는 얼마일까요?", "choices": ["75", "72", "57", "79"], "answer": 0, "exp": "십의 자리는 7, 일의 자리는 7 - 2 = 5이므로 75예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_02", "skillId": "s12_num", "level": 3, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "10씩 5번 묶고 낱개가 14개 있을 때, 모두 몇 개일까요?", "choices": ["64개", "54개", "60개", "514개"], "answer": 0, "exp": "50 + 14 = 64이므로 모두 64개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_03", "skillId": "s12_num", "level": 3, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "숫자 카드 3, 8, 5 중 2장을 골라 만들 수 있는 가장 작은 두 자리 수는 얼마일까요?", "choices": ["58", "53", "35", "38"], "answer": 2, "exp": "십의 자리에 가장 작은 3, 일의 자리에 다음으로 작은 5를 놓으면 35예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_04", "skillId": "s12_num", "level": 3, "semester": "1-2", "unit": "100까지의 수", "code": "[2수01-01]", "prompt": "60과 70 사이에 있는 수 중에서 짝수는 모두 몇 개일까요?", "choices": ["4개", "5개", "3개", "6개"], "answer": 0, "exp": "60과 70 사이의 짝수는 62, 64, 66, 68로 모두 4개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_05", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(2)", "code": "[2수01-08]", "prompt": "4 + 6 + 7 = ?", "choices": ["15", "17", "16", "18"], "answer": 1, "exp": "먼저 4 + 6 = 10을 만들고, 10 + 7 = 17이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_06", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(2)", "code": "[2수01-08]", "prompt": "3 + 7 + 8 = ?", "choices": ["18", "17", "16", "19"], "answer": 0, "exp": "먼저 3 + 7 = 10을 만들고, 10 + 8 = 18이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_07", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(2)", "code": "[2수01-08]", "prompt": "6 + 4 + 9 = ?", "choices": ["18", "17", "19", "20"], "answer": 2, "exp": "먼저 6 + 4 = 10을 만들고, 10 + 9 = 19예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_08", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(2)", "code": "[2수01-08]", "prompt": "15 - 5 - 4 = ?", "choices": ["8", "7", "6", "5"], "answer": 2, "exp": "15 - 5 = 10이고, 10 - 4 = 6이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_09", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(2)", "code": "[2수01-08]", "prompt": "16 - 6 - 3 = ?", "choices": ["9", "7", "6", "8"], "answer": 1, "exp": "16 - 6 = 10이고, 10 - 3 = 7이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_10", "skillId": "s12_addsub_no", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "도서관 책꽂이에 동화책이 34권, 위인전이 25권 꽂혀 있어요. 책은 모두 몇 권일까요?", "choices": ["49권", "59권", "69권", "58권"], "answer": 1, "exp": "일의 자리 4 + 5 = 9(받아올림 없음), 십의 자리 3 + 2 = 5이므로 34 + 25 = 59예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_11", "skillId": "s12_addsub_no", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(1)", "code": "[2수01-06]", "prompt": "색종이 67장 중에서 24장을 종이접기에 썼어요. 남은 색종이는 몇 장일까요?", "choices": ["33장", "53장", "44장", "43장"], "answer": 3, "exp": "일의 자리 7 - 4 = 3(받아내림 없음), 십의 자리 6 - 2 = 4이므로 67 - 24 = 43이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_adv_12", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-07]", "prompt": "어떤 수에 7을 더했더니 15가 되었어요. 어떤 수는 얼마일까요?", "choices": ["7", "22", "8", "9"], "answer": 2, "exp": "덧셈과 뺄셈의 관계에 따라 15 - 7 = 8이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_13", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-07]", "prompt": "14에서 어떤 수를 뺐더니 6이 되었어요. 어떤 수는 얼마일까요?", "choices": ["20", "7", "9", "8"], "answer": 3, "exp": "14 - □ = 6이므로 □ = 14 - 6 = 8이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_adv_14", "skillId": "s12_carry1", "level": 3, "semester": "1-2", "unit": "덧셈과 뺄셈(3)", "code": "[2수01-06]", "prompt": "민지는 스티커 8장을 가지고 있고, 서연이는 민지보다 5장 더 많이 가지고 있어요. 서연이의 스티커는 몇 장일까요?", "choices": ["3장", "12장", "13장", "14장"], "answer": 2, "exp": "8 + 5 = 13이므로 서연이는 13장을 가지고 있어요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_15", "skillId": "s12_clock", "level": 3, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-07]", "prompt": "시계의 짧은바늘이 9를 가리키고 긴바늘이 12를 가리킬 때 몇 시일까요?", "choices": ["9시", "10시", "12시", "9시 30분"], "answer": 0, "exp": "긴바늘이 12에 있고 짧은바늘이 9를 가리키면 9시예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_16", "skillId": "s12_clock", "level": 3, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-07]", "prompt": "시계의 짧은바늘이 5와 6의 한가운데에 있고 긴바늘이 6을 가리킬 때 몇 시 몇 분일까요?", "choices": ["6시 5분", "5시 30분", "6시 30분", "5시 6분"], "answer": 1, "exp": "짧은바늘이 5를 지나 5와 6 사이에 있고 긴바늘이 6에 있으면 5시 30분이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_17", "skillId": "s12_clock", "level": 3, "semester": "1-2", "unit": "모양과 시각", "code": "[2수03-07]", "prompt": "긴바늘이 6을 가리키고, 짧은바늘이 11과 12 사이에 있어요. 지금 시각은 몇 시 몇 분일까요?", "choices": ["12시 30분", "6시 30분", "11시 6분", "11시 30분"], "answer": 3, "exp": "짧은바늘이 11을 지나 11과 12 사이에 있고 긴바늘이 6에 있으면 11시 30분이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_adv_18", "skillId": "s12_pattern", "level": 3, "semester": "1-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "5 - 10 - 15 - 20 - □ - 30 에서 □ 안에 알맞은 수는 얼마일까요?", "choices": ["24", "26", "22", "25"], "answer": 3, "exp": "5씩 커지는 규칙이므로 20 + 5 = 25예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g1s2_adv_19", "skillId": "s12_pattern", "level": 3, "semester": "1-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "20 - 17 - 14 - 11 - □ 에서 규칙에 따라 □ 안에 알맞은 수는 얼마일까요?", "choices": ["7", "8", "6", "9"], "answer": 1, "exp": "3씩 작아지는 규칙이므로 11 - 3 = 8이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g1s2_adv_20", "skillId": "s12_pattern", "level": 3, "semester": "1-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "1 - 2 - 4 - 7 - 11 - □ 에서 커지는 크기의 규칙을 찾으면 □ 안에 알맞은 수는 얼마일까요?", "choices": ["15", "14", "17", "16"], "answer": 3, "exp": "+1, +2, +3, +4씩 커지므로 다음은 11 + 5 = 16이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_basic_01", "skillId": "s21_num3", "level": 2, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-02]", "prompt": "100이 3개, 10이 5개, 1이 8개인 수는 얼마일까요?", "choices": ["368", "258", "358", "385"], "answer": 2, "exp": "백의 자리 3, 십의 자리 5, 일의 자리 8이므로 358이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_02", "skillId": "s21_num3", "level": 2, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-02]", "prompt": "100이 7개, 10이 0개, 1이 4개인 수는 얼마일까요?", "choices": ["704", "714", "740", "604"], "answer": 0, "exp": "백의 자리 7, 십의 자리 0, 일의 자리 4이므로 704예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_03", "skillId": "s21_num3", "level": 2, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-02]", "prompt": "684에서 숫자 8이 나타내는 값은 얼마일까요?", "choices": ["80", "800", "84", "8"], "answer": 0, "exp": "684에서 8은 십의 자리 숫자이므로 80을 나타내요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_04", "skillId": "s21_num3", "level": 2, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-03]", "prompt": "548, 584, 485, 549 중에서 가장 큰 수는 어느 것일까요?", "choices": ["485", "549", "548", "584"], "answer": 3, "exp": "백의 자리가 5인 수 중 십의 자리가 8로 가장 큰 584가 가장 커요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_basic_05", "skillId": "s21_shape_len", "level": 2, "semester": "2-1", "unit": "여러 가지 도형", "code": "[2수03-05]", "prompt": "삼각형의 변과 꼭짓점은 각각 몇 개일까요?", "choices": ["변 3개, 꼭짓점 3개", "변 4개, 꼭짓점 3개", "변 3개, 꼭짓점 4개", "변 4개, 꼭짓점 4개"], "answer": 0, "exp": "삼각형은 곧은 선(변)이 3개, 꼭짓점이 3개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_06", "skillId": "s21_shape_len", "level": 2, "semester": "2-1", "unit": "여러 가지 도형", "code": "[2수03-05]", "prompt": "사각형의 변과 꼭짓점은 각각 몇 개일까요?", "choices": ["변 4개, 꼭짓점 4개", "변 5개, 꼭짓점 5개", "변 4개, 꼭짓점 3개", "변 3개, 꼭짓점 3개"], "answer": 0, "exp": "사각형은 변이 4개, 꼭짓점이 4개인 도형이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_07", "skillId": "s21_shape_len", "level": 2, "semester": "2-1", "unit": "여러 가지 도형", "code": "[2수03-04]", "prompt": "삼각형, 사각형, 원 중에서 곧은 선(변)과 꼭짓점이 하나도 없는 도형은 어느 것일까요?", "choices": ["삼각형", "모두 있다", "사각형", "원"], "answer": 3, "exp": "원은 둥근 선으로만 이루어져 있어 곧은 선(변)과 꼭짓점이 없어요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_basic_08", "skillId": "s21_carry2", "level": 2, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "38 + 27 = ?", "choices": ["55", "64", "65", "75"], "answer": 2, "exp": "일의 자리 8 + 7 = 15에서 10을 십의 자리로 받아올림하면 38 + 27 = 65예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_09", "skillId": "s21_carry2", "level": 2, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "46 + 39 = ?", "choices": ["95", "75", "84", "85"], "answer": 3, "exp": "일의 자리 6 + 9 = 15에서 10을 십의 자리로 받아올림하면 46 + 39 = 85예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_basic_10", "skillId": "s21_carry2", "level": 2, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "57 + 28 = ?", "choices": ["84", "75", "85", "95"], "answer": 2, "exp": "일의 자리 7 + 8 = 15에서 10을 십의 자리로 받아올림하면 57 + 28 = 85예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_11", "skillId": "s21_borrow2", "level": 2, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "63 - 28 = ?", "choices": ["45", "35", "25", "37"], "answer": 1, "exp": "일의 자리 3에서 8을 뺄 수 없어 십의 자리에서 10을 받아내림하면 63 - 28 = 35예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_12", "skillId": "s21_borrow2", "level": 2, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "82 - 47 = ?", "choices": ["37", "45", "35", "25"], "answer": 2, "exp": "일의 자리 2에서 7을 뺄 수 없어 십의 자리에서 10을 받아내림하면 82 - 47 = 35예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_13", "skillId": "s21_borrow2", "level": 2, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "71 - 36 = ?", "choices": ["35", "37", "45", "25"], "answer": 0, "exp": "일의 자리 1에서 6을 뺄 수 없어 십의 자리에서 10을 받아내림하면 71 - 36 = 35예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_14", "skillId": "s21_shape_len", "level": 2, "semester": "2-1", "unit": "길이 재기", "code": "[2수03-10]", "prompt": "자의 눈금 0에서 시작해 12에 닿은 연필의 길이는 몇 cm일까요?", "choices": ["10cm", "12cm", "13cm", "11cm"], "answer": 1, "exp": "눈금 0에서 12까지이므로 연필의 길이는 12cm예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_15", "skillId": "s21_shape_len", "level": 2, "semester": "2-1", "unit": "길이 재기", "code": "[2수03-10]", "prompt": "자의 눈금 3에서 시작해 11에 끝난 크레파스의 길이는 몇 cm일까요?", "choices": ["14cm", "11cm", "8cm", "7cm"], "answer": 2, "exp": "11 - 3 = 8이므로 크레파스의 길이는 8cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_16", "skillId": "s21_shape_len", "level": 2, "semester": "2-1", "unit": "길이 재기", "code": "[2수03-10]", "prompt": "지우개의 길이가 4cm, 풀의 길이가 9cm일 때, 풀은 지우개보다 몇 cm 더 길까요?", "choices": ["6cm", "5cm", "4cm", "13cm"], "answer": 1, "exp": "9 - 4 = 5이므로 5cm 더 길어요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_17", "skillId": "s21_mul_word", "level": 2, "semester": "2-1", "unit": "분류하기", "code": "[2수04-01]", "prompt": "바구니에 빨간 공 5개, 파란 공 4개, 빨간 블록 3개, 파란 블록 6개가 있어요. 색깔로 분류할 때 빨간색 물건은 모두 몇 개일까요?", "choices": ["9개", "10개", "18개", "8개"], "answer": 3, "exp": "빨간 공 5개와 빨간 블록 3개를 합하면 5 + 3 = 8개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_basic_18", "skillId": "s21_mul_word", "level": 2, "semester": "2-1", "unit": "곱셈", "code": "[2수01-10]", "prompt": "4씩 3묶음은 곱셈식으로 어떻게 나타낼까요?", "choices": ["4 × 3 = 9", "4 × 3 = 12", "4 × 3 = 16", "4 + 3 = 7"], "answer": 1, "exp": "4씩 3묶음은 4를 3번 더한 것과 같으므로 4 × 3 = 12예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_19", "skillId": "s21_mul_word", "level": 2, "semester": "2-1", "unit": "곱셈", "code": "[2수01-10]", "prompt": "6씩 4묶음은 곱셈식으로 어떻게 나타낼까요?", "choices": ["6 × 4 = 30", "6 × 4 = 24", "6 × 4 = 20", "6 + 4 = 10"], "answer": 1, "exp": "6씩 4묶음은 6을 4번 더한 것과 같으므로 6 × 4 = 24예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_basic_20", "skillId": "s21_mul_word", "level": 2, "semester": "2-1", "unit": "곱셈", "code": "[2수01-10]", "prompt": "5씩 3묶음은 곱셈식으로 어떻게 나타낼까요?", "choices": ["5 × 3 = 20", "5 + 3 = 8", "5 × 3 = 12", "5 × 3 = 15"], "answer": 3, "exp": "5씩 3묶음은 5를 3번 더한 것과 같으므로 5 × 3 = 15예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_adv_01", "skillId": "s21_num3", "level": 3, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-02]", "prompt": "100이 4개, 10이 13개, 1이 5개인 수는 얼마일까요?", "choices": ["4135", "435", "535", "545"], "answer": 2, "exp": "10이 13개는 130이므로 400 + 130 + 5 = 535예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_02", "skillId": "s21_num3", "level": 3, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-03]", "prompt": "숫자 카드 0, 4, 7을 한 번씩만 써서 만들 수 있는 가장 작은 세 자리 수는 얼마일까요?", "choices": ["740", "407", "704", "470"], "answer": 1, "exp": "백의 자리에는 0이 올 수 없으므로 백의 자리에 4, 십의 자리에 0, 일의 자리에 7을 놓아 407이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_03", "skillId": "s21_num3", "level": 3, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-03]", "prompt": "□ 안에 들어갈 수 있는 숫자 중 가장 큰 수는 얼마일까요? (6□5 < 652)", "choices": ["3", "5", "6", "4"], "answer": 3, "exp": "백의 자리가 6으로 같고 645 < 652 < 655이므로 □에 들어갈 가장 큰 숫자는 4예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_adv_04", "skillId": "s21_num3", "level": 3, "semester": "2-1", "unit": "세 자리 수", "code": "[2수01-02]", "prompt": "480에서 10씩 4번 뛰어 세면 얼마가 될까요?", "choices": ["520", "484", "510", "530"], "answer": 0, "exp": "480 → 490 → 500 → 510 → 520이므로 520이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_05", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-09]", "prompt": "28 + □ = 75 일 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["37", "47", "57", "103"], "answer": 1, "exp": "□ = 75 - 28 = 47이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_06", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-09]", "prompt": "39 + □ = 84 일 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["35", "55", "45", "123"], "answer": 2, "exp": "□ = 84 - 39 = 45예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_07", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-09]", "prompt": "□ - 27 = 36 일 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["63", "53", "9", "73"], "answer": 0, "exp": "□ = 36 + 27 = 63이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_08", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-09]", "prompt": "□ - 38 = 45 일 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["7", "83", "73", "93"], "answer": 1, "exp": "□ = 45 + 38 = 83이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_09", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "어떤 수에 26을 더해야 할 것을 잘못하여 뺐더니 38이 되었어요. 바르게 계산한 답은 얼마일까요?", "choices": ["80", "90", "64", "100"], "answer": 1, "exp": "어떤 수는 38 + 26 = 64이고, 바르게 계산하면 64 + 26 = 90이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_10", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-08]", "prompt": "버스에 42명이 타고 있었어요. 정류장에서 17명이 내리고 25명이 새로 탔다면 버스에 탄 사람은 모두 몇 명일까요?", "choices": ["40명", "60명", "34명", "50명"], "answer": 3, "exp": "42 - 17 = 25명이고, 25 + 25 = 50명이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_adv_11", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "민호네 반 학생은 29명, 지수네 반 학생은 28명이에요. 두 반 학생은 모두 몇 명일까요?", "choices": ["67명", "47명", "56명", "57명"], "answer": 3, "exp": "일의 자리 9 + 8 = 17에서 10을 십의 자리로 받아올림하면 29 + 28 = 57이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_adv_12", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-06]", "prompt": "도화지가 84장 있었어요. 미술 시간에 39장을 썼다면 남은 도화지는 몇 장일까요?", "choices": ["46장", "35장", "55장", "45장"], "answer": 3, "exp": "일의 자리 4에서 9를 뺄 수 없어 십의 자리에서 10을 받아내림하면 84 - 39 = 45예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_adv_13", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "덧셈과 뺄셈", "code": "[2수01-08]", "prompt": "구슬 18개, 24개, 19개를 모두 모으면 몇 개일까요?", "choices": ["71개", "60개", "61개", "51개"], "answer": 2, "exp": "18 + 24 = 42이고, 42 + 19 = 61개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_14", "skillId": "s21_shape_len", "level": 3, "semester": "2-1", "unit": "여러 가지 도형", "code": "[2수03-05]", "prompt": "삼각형 2개와 사각형 1개를 서로 떨어지게 그렸어요. 변은 모두 몇 개일까요?", "choices": ["10개", "9개", "7개", "11개"], "answer": 0, "exp": "삼각형 2개의 변 3 + 3 = 6개와 사각형 변 4개를 더하면 10개예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_15", "skillId": "s21_shape_len", "level": 3, "semester": "2-1", "unit": "여러 가지 도형", "code": "[2수03-05]", "prompt": "삼각형 3개와 사각형 2개를 서로 떨어지게 그렸어요. 꼭짓점은 모두 몇 개일까요?", "choices": ["16개", "15개", "18개", "17개"], "answer": 3, "exp": "삼각형 3개의 꼭짓점 9개와 사각형 2개의 꼭짓점 8개를 더하면 9 + 8 = 17개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s1_adv_16", "skillId": "s21_shape_len", "level": 3, "semester": "2-1", "unit": "길이 재기", "code": "[2수03-10]", "prompt": "길이가 18cm인 색테이프 2장을 3cm 겹쳐서 이어 붙였어요. 이어 붙인 전체 길이는 몇 cm일까요?", "choices": ["33cm", "36cm", "39cm", "30cm"], "answer": 0, "exp": "18 + 18 = 36cm에서 겹친 부분 3cm를 빼면 33cm예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_17", "skillId": "s21_shape_len", "level": 3, "semester": "2-1", "unit": "길이 재기", "code": "[2수03-10]", "prompt": "자의 눈금 4에서 시작하여 길이가 9cm인 선분을 그으면 끝 눈금은 얼마일까요?", "choices": ["14", "12", "13", "5"], "answer": 2, "exp": "4 + 9 = 13이므로 끝 눈금은 13이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_18", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "곱셈", "code": "[2수01-10]", "prompt": "한 봉지에 귤이 6개씩 들어 있어요. 5봉지에는 귤이 모두 몇 개 들어 있을까요?", "choices": ["36개", "11개", "30개", "24개"], "answer": 2, "exp": "6씩 5묶음이므로 6 × 5 = 30개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_19", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "곱셈", "code": "[2수01-10]", "prompt": "4 + 4 + 4 + 4 + 4 + 4를 곱셈식으로 바르게 나타낸 것은 어느 것일까요?", "choices": ["4 + 6", "4 × 6", "6 × 6", "4 × 5"], "answer": 1, "exp": "4를 6번 더한 것이므로 4 × 6이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s1_adv_20", "skillId": "s21_mul_word", "level": 3, "semester": "2-1", "unit": "분류하기", "code": "[2수04-01]", "prompt": "학생 25명이 한 사람당 한 가지 계절만 골라 조사했더니 봄 7명, 여름 8명, 가을 6명이었어요. 겨울을 고른 학생은 몇 명일까요?", "choices": ["4명", "3명", "6명", "5명"], "answer": 0, "exp": "봄·여름·가을 합이 7 + 8 + 6 = 21명이므로 겨울은 25 - 21 = 4명이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_01", "skillId": "s22_num4", "level": 2, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-02]", "prompt": "1000이 3개, 100이 4개, 10이 2개, 1이 7개인 수는 얼마일까요?", "choices": ["3247", "3527", "3427", "3417"], "answer": 2, "exp": "천의 자리 3, 백의 자리 4, 십의 자리 2, 일의 자리 7이므로 3427이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_02", "skillId": "s22_num4", "level": 2, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-02]", "prompt": "1000이 6개, 100이 0개, 10이 5개, 1이 9개인 수는 얼마일까요?", "choices": ["6509", "6049", "6059", "6159"], "answer": 2, "exp": "천의 자리 6, 백의 자리 0, 십의 자리 5, 일의 자리 9이므로 6059예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_03", "skillId": "s22_num4", "level": 2, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-02]", "prompt": "5392에서 숫자 3이 나타내는 값은 얼마일까요?", "choices": ["3000", "300", "3", "30"], "answer": 1, "exp": "5392에서 3은 백의 자리 숫자이므로 300을 나타내요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_04", "skillId": "s22_num4", "level": 2, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-03]", "prompt": "4720, 4270, 4702, 4072 중에서 가장 큰 수는 어느 것일까요?", "choices": ["4270", "4072", "4702", "4720"], "answer": 3, "exp": "천·백의 자리가 47로 같은 4720과 4702 중 십의 자리가 큰 4720이 가장 커요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_basic_05", "skillId": "s22_gugu", "level": 2, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "7 × □ = 63일 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["7", "6", "8", "9"], "answer": 3, "exp": "7단 곱셈구구에서 7 × 9 = 63이므로 □는 9예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_basic_06", "skillId": "s22_gugu", "level": 2, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "□ × 9 = 54일 때, □ 안에 알맞은 수는 얼마일까요?", "choices": ["7", "6", "5", "8"], "answer": 1, "exp": "6 × 9 = 54이므로 □는 6이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_07", "skillId": "s22_gugu", "level": 2, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "7단 곱셈구구에서 7 × 5의 값보다 7만큼 더 큰 수는 얼마일까요?", "choices": ["35", "49", "42", "28"], "answer": 2, "exp": "7 × 5 = 35이고, 7만큼 더 큰 수는 7 × 6 = 42예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_08", "skillId": "s22_gugu", "level": 2, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "한 판에 달걀이 6개씩 들어 있어요. 9판에는 달걀이 모두 몇 개 들어 있을까요?", "choices": ["60개", "54개", "48개", "15개"], "answer": 1, "exp": "6씩 9묶음이므로 6 × 9 = 54개예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_09", "skillId": "s22_gugu", "level": 2, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "꽃병 하나에 장미를 8송이씩 꽂았어요. 꽃병 7개에 꽂힌 장미는 모두 몇 송이일까요?", "choices": ["48송이", "15송이", "56송이", "64송이"], "answer": 2, "exp": "8 × 7 = 56이므로 장미는 모두 56송이예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_10", "skillId": "s22_gugu", "level": 2, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "곱셈구구에서 곱이 72가 되는 식은 어느 것일까요?", "choices": ["8 × 9", "7 × 9", "8 × 8", "6 × 9"], "answer": 0, "exp": "8 × 9 = 72예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_11", "skillId": "s22_len_m", "level": 2, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-11]", "prompt": "3m 45cm는 몇 cm일까요?", "choices": ["3450cm", "48cm", "3045cm", "345cm"], "answer": 3, "exp": "1m = 100cm이므로 3m 45cm = 300cm + 45cm = 345cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_basic_12", "skillId": "s22_len_m", "level": 2, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-11]", "prompt": "508cm를 m와 cm로 바르게 나타낸 것은 어느 것일까요?", "choices": ["5m 80cm", "50m 8cm", "5m 8cm", "5m 800cm"], "answer": 2, "exp": "500cm = 5m이므로 508cm = 5m 8cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_13", "skillId": "s22_len_m", "level": 2, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-13]", "prompt": "2m 40cm + 1m 35cm = ?", "choices": ["3m 65cm", "3m 85cm", "4m 75cm", "3m 75cm"], "answer": 3, "exp": "m끼리 더하면 3m, cm끼리 더하면 75cm이므로 3m 75cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_basic_14", "skillId": "s22_len_m", "level": 2, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-13]", "prompt": "4m 85cm - 2m 30cm = ?", "choices": ["2m 45cm", "2m 55cm", "1m 55cm", "2m 65cm"], "answer": 1, "exp": "4m - 2m = 2m, 85cm - 30cm = 55cm이므로 2m 55cm예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_15", "skillId": "s22_time", "level": 2, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-08]", "prompt": "1시간 25분은 모두 몇 분일까요?", "choices": ["85분", "95분", "125분", "75분"], "answer": 0, "exp": "1시간 = 60분이므로 60 + 25 = 85분이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_16", "skillId": "s22_time", "level": 2, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-08]", "prompt": "100분은 몇 시간 몇 분일까요?", "choices": ["1시간 50분", "1시간 40분", "1시간 30분", "2시간"], "answer": 1, "exp": "100분 = 60분 + 40분 = 1시간 40분이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_17", "skillId": "s22_time", "level": 2, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-09]", "prompt": "3주일은 모두 며칠일까요?", "choices": ["21일", "14일", "30일", "28일"], "answer": 0, "exp": "1주일은 7일이므로 7 × 3 = 21일이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_18", "skillId": "s22_time", "level": 2, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-09]", "prompt": "2년은 모두 몇 개월일까요?", "choices": ["24개월", "12개월", "20개월", "36개월"], "answer": 0, "exp": "1년은 12개월이므로 12 × 2 = 24개월이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_basic_19", "skillId": "s22_data", "level": 2, "semester": "2-2", "unit": "표와 그래프", "code": "[2수04-02]", "prompt": "한 학생당 과일을 한 가지만 고른 학급 조사 표에서 사과 9명, 바나나 6명, 딸기 11명, 포도 4명이 나왔어요. 조사에 참여한 학생은 모두 몇 명일까요?", "choices": ["28명", "31명", "29명", "30명"], "answer": 3, "exp": "9 + 6 + 11 + 4 = 30명이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_basic_20", "skillId": "s22_data", "level": 2, "semester": "2-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "6씩 커지는 수 배열 6 - 12 - 18 - □ - 30에서 □ 안에 알맞은 수는 얼마일까요?", "choices": ["24", "25", "26", "22"], "answer": 0, "exp": "18 + 6 = 24예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_01", "skillId": "s22_num4", "level": 3, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-02]", "prompt": "1000이 5개, 100이 14개, 10이 3개, 1이 8개인 수는 얼마일까요?", "choices": ["6348", "51438", "5438", "6438"], "answer": 3, "exp": "100이 14개는 1400이므로 5000 + 1400 + 30 + 8 = 6438이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_adv_02", "skillId": "s22_num4", "level": 3, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-03]", "prompt": "숫자 카드 0, 2, 5, 9를 한 번씩만 써서 만들 수 있는 두 번째로 큰 네 자리 수는 얼마일까요?", "choices": ["9502", "9250", "9205", "9520"], "answer": 0, "exp": "가장 큰 수는 9520이고, 그다음으로 큰 수는 9502예요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_03", "skillId": "s22_num4", "level": 3, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-02]", "prompt": "7850에서 100씩 3번 뛰어 세면 얼마가 될까요?", "choices": ["7880", "8250", "8050", "8150"], "answer": 3, "exp": "7850 → 7950 → 8050 → 8150이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_adv_04", "skillId": "s22_num4", "level": 3, "semester": "2-2", "unit": "네 자리 수", "code": "[2수01-03]", "prompt": "4□82 > 4695가 되도록 □ 안에 들어갈 수 있는 숫자는 모두 몇 개일까요?", "choices": ["2개", "4개", "3개", "5개"], "answer": 2, "exp": "□ = 6이면 4682 < 4695이므로 □는 7, 8, 9로 모두 3개예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_05", "skillId": "s22_gugu", "level": 3, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "한 상자에 사탕이 8개씩 들어 있어요. 7상자를 사고 낱개로 5개를 더 사면 사탕은 모두 몇 개일까요?", "choices": ["56개", "61개", "51개", "64개"], "answer": 1, "exp": "8 × 7 = 56개에 5개를 더하면 56 + 5 = 61개예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_06", "skillId": "s22_gugu", "level": 3, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "자전거 1대에 바퀴가 2개, 세발자전거 1대에 바퀴가 3개예요. 자전거 6대와 세발자전거 7대의 바퀴는 모두 몇 개일까요?", "choices": ["26개", "33개", "35개", "31개"], "answer": 1, "exp": "2 × 6 = 12개, 3 × 7 = 21개이므로 모두 12 + 21 = 33개예요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_07", "skillId": "s22_gugu", "level": 3, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "9 × □ = 63일 때, □ × 8은 얼마일까요?", "choices": ["48", "64", "72", "56"], "answer": 3, "exp": "9 × 7 = 63이므로 □ = 7이고, 7 × 8 = 56이에요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_adv_08", "skillId": "s22_gugu", "level": 3, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "□ × 7 = 49일 때, □ × 9의 값은 얼마일까요?", "choices": ["63", "54", "72", "56"], "answer": 0, "exp": "7 × 7 = 49이므로 □ = 7이고, 7 × 9 = 63이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_09", "skillId": "s22_gugu", "level": 3, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "7 × 8은 7 × 6보다 얼마 더 클까요?", "choices": ["21", "14", "16", "7"], "answer": 1, "exp": "7이 2번 더 곱해지므로 7 × 2 = 14만큼 더 커요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_10", "skillId": "s22_gugu", "level": 3, "semester": "2-2", "unit": "곱셈구구", "code": "[2수01-11]", "prompt": "의자 한 줄에 6명씩 8줄로 앉아 있었는데 9명이 일어났어요. 앉아 있는 사람은 몇 명일까요?", "choices": ["39명", "48명", "57명", "37명"], "answer": 0, "exp": "6 × 8 = 48명에서 9명을 빼면 48 - 9 = 39명이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_11", "skillId": "s22_len_m", "level": 3, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-13]", "prompt": "1m 75cm + 2m 65cm = ?", "choices": ["4m 30cm", "3m 40cm", "4m 40cm", "4m 50cm"], "answer": 2, "exp": "75cm + 65cm = 140cm = 1m 40cm이므로 1m + 2m + 1m 40cm = 4m 40cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_12", "skillId": "s22_len_m", "level": 3, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-13]", "prompt": "5m 20cm - 2m 65cm = ?", "choices": ["3m 45cm", "2m 45cm", "2m 55cm", "3m 55cm"], "answer": 2, "exp": "5m 20cm = 4m 120cm이므로 4m - 2m = 2m, 120cm - 65cm = 55cm, 즉 2m 55cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_13", "skillId": "s22_len_m", "level": 3, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-13]", "prompt": "끈이 3m 있었어요. 선물을 묶는 데 1m 35cm를 썼다면 남은 끈의 길이는 얼마일까요?", "choices": ["2m 35cm", "2m 65cm", "1m 65cm", "1m 75cm"], "answer": 2, "exp": "3m = 2m 100cm이므로 2m 100cm - 1m 35cm = 1m 65cm예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_14", "skillId": "s22_len_m", "level": 3, "semester": "2-2", "unit": "길이 재기", "code": "[2수03-11]", "prompt": "245cm, 2m 54cm, 2m 40cm, 205cm 중에서 가장 긴 길이는 어느 것일까요?", "choices": ["245cm", "205cm", "2m 40cm", "2m 54cm"], "answer": 3, "exp": "모두 cm로 바꾸면 245cm, 254cm, 240cm, 205cm이므로 2m 54cm가 가장 길어요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}, {"id": "ext_g2s2_adv_15", "skillId": "s22_time", "level": 3, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-08]", "prompt": "영화가 오후 2시 40분에 시작하여 1시간 35분 동안 상영했어요. 영화가 끝난 시각은 오후 몇 시 몇 분일까요?", "choices": ["오후 4시 15분", "오후 4시 05분", "오후 3시 15분", "오후 4시 25분"], "answer": 0, "exp": "40분 + 35분 = 75분 = 1시간 15분이므로 2시 + 1시간 + 1시간 15분 = 오후 4시 15분이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_16", "skillId": "s22_time", "level": 3, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-08]", "prompt": "오전 9시 20분부터 오전 11시 05분까지 도서관에서 책을 읽었어요. 책을 읽은 시간은 모두 얼마일까요?", "choices": ["2시간 15분", "1시간 45분", "1시간 55분", "1시간 35분"], "answer": 1, "exp": "9시 20분부터 10시 20분까지 1시간, 10시 20분부터 11시 05분까지 45분이므로 1시간 45분이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_17", "skillId": "s22_time", "level": 3, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-09]", "prompt": "2일 5시간은 모두 몇 시간일까요?", "choices": ["65시간", "53시간", "48시간", "29시간"], "answer": 1, "exp": "1일 = 24시간이므로 2일 = 48시간, 48 + 5 = 53시간이에요.", "errorTags": ["단순 계산·개념 실수", "", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_18", "skillId": "s22_time", "level": 3, "semester": "2-2", "unit": "시각과 시간", "code": "[2수03-09]", "prompt": "1년 7개월과 2년 8개월을 합하면 모두 몇 년 몇 개월일까요?", "choices": ["4년 3개월", "4년 1개월", "4년 5개월", "3년 3개월"], "answer": 0, "exp": "7개월 + 8개월 = 15개월 = 1년 3개월이므로 1년 + 2년 + 1년 3개월 = 4년 3개월이에요.", "errorTags": ["", "단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_19", "skillId": "s22_data", "level": 3, "semester": "2-2", "unit": "표와 그래프", "code": "[2수04-03]", "prompt": "○ 하나로 2명을 나타내는 그래프에서 축구가 ○ 7개, 농구가 ○ 4개 그려져 있어요. 축구를 좋아하는 학생은 농구보다 몇 명 더 많을까요?", "choices": ["3명", "8명", "6명", "14명"], "answer": 2, "exp": "○ 개수의 차가 7 - 4 = 3개이고 ○ 하나가 2명이므로 3 × 2 = 6명 더 많아요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "", "단순 계산·개념 실수"]}, {"id": "ext_g2s2_adv_20", "skillId": "s22_data", "level": 3, "semester": "2-2", "unit": "규칙 찾기", "code": "[2수02-01]", "prompt": "수 배열 100 - 91 - 82 - 73 - □에서 □ 안에 알맞은 수는 얼마일까요?", "choices": ["65", "62", "63", "64"], "answer": 3, "exp": "9씩 작아지는 규칙이므로 73 - 9 = 64예요.", "errorTags": ["단순 계산·개념 실수", "단순 계산·개념 실수", "단순 계산·개념 실수", ""]}];
+
+  // =========================================================================
+  // 3. INLINE SVG VISUAL AIDS (ANALOG CLOCK, CM RULER, VERTICAL ARITHMETIC)
+  // =========================================================================
+  function renderClockSVG(hour, minute) {
+    const hAngle = ((hour % 12) + minute / 60) * 30;
+    const mAngle = minute * 6;
+    let ticks = '';
+    for (let i = 1; i <= 12; i++) {
+      const rad = (i * 30 - 90) * Math.PI / 180;
+      const nx = 80 + 54 * Math.cos(rad);
+      const ny = 80 + 54 * Math.sin(rad) + 4;
+      ticks += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">${i}</text>`;
+    }
+    return `
+      <svg width="160" height="160" viewBox="0 0 160 160" class="drop-shadow-xs" aria-label="시계 그림">
+        <circle cx="80" cy="80" r="74" fill="#FFFFFF" stroke="#6366F1" stroke-width="6"/>
+        <circle cx="80" cy="80" r="67" fill="#F8FAFC"/>
+        ${ticks}
+        <line x1="80" y1="80" x2="80" y2="38" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" transform="rotate(${mAngle} 80 80)"/>
+        <line x1="80" y1="80" x2="80" y2="50" stroke="#EF4444" stroke-width="6" stroke-linecap="round" transform="rotate(${hAngle} 80 80)"/>
+        <circle cx="80" cy="80" r="5" fill="#4F46E5"/>
+      </svg>`;
+  }
+
+  function renderRulerSVG(startCm, endCm) {
+    const maxCm = Math.max(15, endCm + 2);
+    const pxPerCm = 20;
+    const pad = 16;
+    const width = pad * 2 + maxCm * pxPerCm;
+    let marks = '';
+    for (let i = 0; i <= maxCm; i++) {
+      const x = pad + i * pxPerCm;
+      marks += `<line x1="${x}" y1="54" x2="${x}" y2="70" stroke="#334155" stroke-width="1.8"/>`;
+      marks += `<text x="${x}" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${i}</text>`;
+    }
+    const barX = pad + startCm * pxPerCm;
+    const barW = (endCm - startCm) * pxPerCm;
+    const tipLen = 14;
+    const bodyW = Math.max(12, barW - tipLen);
+    const tipBaseX = barX + bodyW;
+    const endX = barX + barW;
+    return `
+      <svg viewBox="0 0 ${width} 96" class="w-full max-w-md h-auto" aria-label="cm 자 그림">
+        <rect x="${barX}" y="14" width="${bodyW}" height="24" rx="5" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+        <polygon points="${tipBaseX},14 ${endX},26 ${tipBaseX},38" fill="#FDE68A" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="${endX - 5},21.7 ${endX},26 ${endX - 5},30.3" fill="#334155"/>
+        <line x1="${barX}" y1="38" x2="${barX}" y2="54" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <line x1="${endX}" y1="26" x2="${endX}" y2="54" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <rect x="6" y="54" width="${width - 12}" height="38" rx="6" fill="#E0E7FF" stroke="#6366F1" stroke-width="2"/>
+        ${marks}
+      </svg>`;
+  }
+
+  function renderVerticalMathHint(a, b, op) {
+    const t1 = Math.floor(a / 10), o1 = a % 10;
+    const t2 = Math.floor(b / 10), o2 = b % 10;
+    const isAdd = op === '+';
+    const carry = isAdd && (o1 + o2 >= 10);
+    const borrow = !isAdd && (o1 < o2);
+    const res = isAdd ? a + b : a - b;
+    const rt = Math.floor(res / 10), ro = res % 10;
+
+    return `
+      <div class="inline-flex flex-col items-end bg-white border border-amber-200 rounded-2xl px-5 py-3 font-mono text-lg font-extrabold shadow-2xs my-1">
+        <div class="flex gap-4 text-[11px] font-sans font-extrabold mb-1">
+          <span class="text-indigo-600">십의 자리</span>
+          <span class="text-rose-600">일의 자리</span>
+        </div>
+        ${carry ? `<div class="flex gap-6 text-xs text-rose-600 font-extrabold pr-7"><span>+1 (받아올림)</span></div>` : ''}
+        ${borrow ? `<div class="flex gap-4 text-xs text-rose-600 font-extrabold"><span>${t1 - 1}</span><span>+10 (받아내림)</span></div>` : ''}
+        <div class="flex gap-6 tracking-widest">
+          <span class="text-indigo-700">${t1}</span>
+          <span class="text-rose-700">${o1}</span>
+        </div>
+        <div class="flex gap-6 tracking-widest border-b-2 border-slate-800 pb-1">
+          <span class="text-slate-500 mr-1">${op}</span>
+          <span class="text-indigo-700">${t2}</span>
+          <span class="text-rose-700">${o2}</span>
+        </div>
+        <div class="flex gap-6 tracking-widest pt-1 text-emerald-700">
+          <span>${rt}</span>
+          <span>${ro}</span>
+        </div>
+      </div>`;
+  }
+
+  // =========================================================================
+  // 4. PARAMETRIC GENERATORS (14 SKILLS, MISCONCEPTION-TAGGED)
+  // =========================================================================
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  function hasBatchimDigit(n) { return ['0','1','3','6','7','8'].includes(String(n).slice(-1)); }
+  function ieyo(n) { return String(n) + (hasBatchimDigit(n) ? '이에요' : '예요'); }
+  function eul(n) { return String(n) + (hasBatchimDigit(n) ? '을' : '를'); }
+
+  function buildChoices(correctStr, distractorPairs) {
+    const seen = new Set([correctStr]);
+    const list = [{ text: correctStr, tag: '', isCorrect: true }];
+    for (const d of distractorPairs) {
+      if (!seen.has(d.text)) {
+        seen.add(d.text);
+        list.push({ text: d.text, tag: d.tag, isCorrect: false });
+      }
+      if (list.length === 4) break;
+    }
+    let pad = 1;
+    while (list.length < 4) {
+      const num = parseInt(correctStr, 10);
+      const cand = Number.isNaN(num) ? `${correctStr} (${pad})` : String(Math.max(0, num + pad));
+      if (!seen.has(cand)) {
+        seen.add(cand);
+        list.push({ text: cand, tag: '단순 계산 실수', isCorrect: false });
+      }
+      pad = pad > 0 ? -pad : -pad + 1;
+    }
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return {
+      choices: list.map(x => x.text),
+      answer: list.findIndex(x => x.isCorrect),
+      errorTags: list.map(x => x.tag),
+    };
+  }
+
+  function genParamQuestion(skillId, level) {
+    const lvl = Math.max(1, Math.min(4, level || 2));
+
+    if (skillId === 's11_addsub') {
+      const isAdd = Math.random() < 0.55;
+      if (isAdd) {
+        const a = randInt(2, 5), b = randInt(2, 9 - a);
+        const s = a + b;
+        const c = buildChoices(String(s), [
+          { text: String(s - 1), tag: '수 세기 실수' },
+          { text: String(s + 1), tag: '수 세기 실수' },
+          { text: String(Math.abs(a - b)), tag: '연산 기호 혼동' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '1-1',
+          prompt: `${a} + ${b} = ?`, ...c,
+          hint: `${a}에서 ${b}만큼 더 앞으로 세어 보세요.`,
+          exp: `${a}과(와) ${b}을(를) 모으면 ${ieyo(s)}.`,
+        };
+      } else {
+        const a = randInt(6, 9), b = randInt(2, a - 1);
+        const d = a - b;
+        const c = buildChoices(String(d), [
+          { text: String(d + 1), tag: '수 세기 실수' },
+          { text: String(Math.max(0, d - 1)), tag: '수 세기 실수' },
+          { text: String(a + b), tag: '연산 기호 혼동' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '1-1',
+          prompt: `${a} - ${b} = ?`, ...c,
+          hint: `${a}에서 ${b}만큼 뒤로 세어 보세요.`,
+          exp: `${a}에서 ${eul(b)} 빼면 ${ieyo(d)}.`,
+        };
+      }
+    }
+
+    if (skillId === 's12_clock') {
+      const h = randInt(1, 11);
+      const isHalf = Math.random() < 0.55;
+      const m = isHalf ? 30 : 0;
+      const ans = isHalf ? `${h}시 30분` : `${h}시`;
+      const c = buildChoices(ans, isHalf ? [
+        { text: `${h + 1}시 30분`, tag: '짧은바늘 읽기 오류' },
+        { text: `${h}시 6분`, tag: '긴바늘 눈금 혼동' },
+        { text: `${h}시`, tag: '30분 누락' },
+      ] : [
+        { text: `${h}시 30분`, tag: '긴바늘 읽기 오류' },
+        { text: `12시`, tag: '바늘 역할 혼동' },
+        { text: `${h + 1}시`, tag: '짧은바늘 읽기 오류' },
+      ]);
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '1-2',
+        prompt: `시계가 가리키는 시각은 몇 시 몇 분일까요?`,
+        visualHtml: renderClockSVG(h, m),
+        ...c,
+        hint: `빨간 짧은바늘이 '시', 검은 긴바늘이 '분'을 가리켜요. 긴바늘이 6에 있으면 30분이에요.`,
+        exp: isHalf
+          ? `짧은바늘이 ${h}과(와) ${h + 1} 사이에 있고 긴바늘이 6에 있으므로 ${h}시 30분이에요.`
+          : `짧은바늘이 ${h}에, 긴바늘이 12에 있으므로 ${h}시예요.`,
+      };
+    }
+
+    if (skillId === 's12_carry1') {
+      const isAdd = Math.random() < 0.55;
+      if (isAdd) {
+        const a = randInt(lvl <= 2 ? 6 : 7, 9);
+        const b = randInt(11 - a, 9);
+        const s = a + b;
+        const need = 10 - a;
+        const c = buildChoices(String(s), [
+          { text: String(s - 1), tag: '10 만들기 실수' },
+          { text: String(s + 1), tag: '단순 계산 실수' },
+          { text: String(s - 10), tag: '받아올림 누락' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '1-2',
+          prompt: `${a} + ${b} = ?`, ...c,
+          hint: `${eul(a)} 먼저 10으로 만들려면 ${need}이(가) 필요해요! ${b}에서 ${need}을(를) 떼어 줘 보세요.`,
+          exp: `${eul(a)} 10으로 만들려면 ${need}이(가) 필요하고, 남은 ${b - need}을(를) 더하면 ${ieyo(s)}.`,
+        };
+      } else {
+        const a = randInt(11, 18);
+        const b = randInt(a - 9, 9);
+        const d = a - b;
+        const c = buildChoices(String(d), [
+          { text: String(d + 1), tag: '받아내림 계산 실수' },
+          { text: String(d - 1), tag: '단순 계산 실수' },
+          { text: String(Math.abs((a % 10) - b) + 10), tag: '받아내림 누락' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '1-2',
+          prompt: `${a} - ${b} = ?`, ...c,
+          hint: `${eul(a)} 10과 ${a - 10}으로 가른 뒤, 10에서 ${eul(b)} 먼저 빼 보세요.`,
+          exp: `10에서 ${eul(b)} 빼면 ${10 - b}이고, 남은 ${a - 10}을(를) 더하면 ${ieyo(d)}.`,
+        };
+      }
+    }
+
+    if (skillId === 's12_addsub_no') {
+      const t1 = randInt(2, 6), t2 = randInt(1, 8 - t1);
+      const o1 = randInt(1, 5), o2 = randInt(1, 8 - o1);
+      const a = t1 * 10 + o1, b = t2 * 10 + o2;
+      const s = a + b;
+      const c = buildChoices(String(s), [
+        { text: String(s + 10), tag: '십의 자리 실수' },
+        { text: String(s - 10), tag: '십의 자리 실수' },
+        { text: String(s + 1), tag: '단순 계산 실수' },
+      ]);
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '1-2',
+        prompt: `${a} + ${b} = ?`, ...c,
+        hint: `일의 자리끼리(${o1}+${o2}), 십의 자리끼리(${t1}+${t2}) 따로 더해 보세요.`,
+        verticalHint: { a, b, op: '+' },
+        exp: `일의 자리 ${o1} + ${o2} = ${o1 + o2}(받아올림 없음), 십의 자리 ${t1} + ${t2} = ${t1 + t2}이므로 ${ieyo(s)}.`,
+      };
+    }
+
+    if (skillId === 's21_carry2') {
+      const t1 = randInt(lvl === 1 ? 1 : 2, lvl >= 3 ? 6 : 4);
+      const t2 = randInt(1, Math.min(7 - t1, lvl === 1 ? 2 : 5));
+      const o1 = randInt(3, 9);
+      const o2 = randInt(10 - o1, 9);
+      const a = t1 * 10 + o1, b = t2 * 10 + o2;
+      const s = a + b;
+      const noCarry = (t1 + t2) * 10 + ((o1 + o2) % 10);
+      const c = buildChoices(String(s), [
+        { text: String(noCarry), tag: '받아올림 누락' },
+        { text: String(s + 10), tag: '십의 자리 실수' },
+        { text: String(s - 1), tag: '단순 계산 실수' },
+      ]);
+      const prompt = lvl >= 3
+        ? `구슬이 ${a}개 있었는데 ${b}개를 더 모았어요. 구슬은 모두 몇 개일까요?`
+        : `${a} + ${b} = ?`;
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+        prompt, ...c,
+        hint: `일의 자리 ${o1} + ${o2} = ${o1 + o2}! 10이 넘으니 십의 자리에 1을 꼭 올려 주세요.`,
+        verticalHint: { a, b, op: '+' },
+        exp: `일의 자리 ${o1} + ${o2} = ${o1 + o2}에서 10을 십의 자리로 받아올림하면 ${a} + ${b} = ${ieyo(s)}.`,
+      };
+    }
+
+    if (skillId === 's21_borrow2') {
+      const t1 = randInt(lvl === 1 ? 3 : 4, 9);
+      const t2 = randInt(1, t1 - 2);
+      const o1 = randInt(0, 6);
+      const o2 = randInt(o1 + 1, 9);
+      const a = t1 * 10 + o1, b = t2 * 10 + o2;
+      const d = a - b;
+      const noBorrow = (t1 - t2) * 10 + Math.abs(o2 - o1);
+      const c = buildChoices(String(d), [
+        { text: String(d + 10), tag: '받아내림 누락' },
+        { text: String(noBorrow), tag: '거꾸로 빼기 실수' },
+        { text: String(d - 10), tag: '십의 자리 실수' },
+      ]);
+      const prompt = lvl >= 3
+        ? `색종이 ${a}장 중에서 ${b}장을 종이접기에 썼어요. 남은 색종이는 몇 장일까요?`
+        : `${a} - ${b} = ?`;
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+        prompt, ...c,
+        hint: `일의 자리 ${o1}에서 ${eul(o2)} 뺄 수 없어요! 십의 자리 ${t1}에서 10을 빌려와 ${10 + o1} - ${o2}부터 계산해 보세요.`,
+        verticalHint: { a, b, op: '-' },
+        exp: `일의 자리 ${o1}에서 ${eul(o2)} 뺄 수 없어 십의 자리에서 10을 받아내림하면 ${a} - ${b} = ${ieyo(d)}.`,
+      };
+    }
+
+    if (skillId === 's21_shape_len') {
+      const start = lvl <= 2 ? 0 : randInt(2, 5);
+      const len = randInt(5, 9);
+      const end = start + len;
+      const c = buildChoices(`${len}cm`, [
+        { text: `${end}cm`, tag: '시작 눈금 미반영' },
+        { text: `${len + 1}cm`, tag: '눈금 세기 실수' },
+        { text: `${len - 1}cm`, tag: '눈금 세기 실수' },
+      ]);
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+        prompt: `그림에서 연필의 길이는 몇 cm일까요?`,
+        visualHtml: renderRulerSVG(start, end),
+        ...c,
+        hint: start === 0
+          ? `0에서 시작했으니 연필 끝이 닿은 눈금을 그대로 읽으면 돼요.`
+          : `끝 눈금(${end})에서 시작 눈금(${start})을 빼 보세요!`,
+        exp: start === 0
+          ? `눈금 0에서 ${end}까지이므로 연필의 길이는 ${len}cm예요.`
+          : `눈금 ${start}에서 ${end}까지이므로 ${end} - ${start} = ${len}cm예요.`,
+      };
+    }
+
+    if (skillId === 's21_num3') {
+      const h = randInt(2, 9), t = randInt(0, 9), o = randInt(1, 9);
+      const n = h * 100 + t * 10 + o;
+      if (lvl <= 2) {
+        const c = buildChoices(String(n), [
+          { text: String(h * 100 + o * 10 + t), tag: '자릿값 혼동' },
+          { text: String(n + 10), tag: '십의 자리 실수' },
+          { text: String(n - 100), tag: '백의 자리 실수' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+          prompt: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는 얼마일까요?`, ...c,
+          hint: `백의 자리(${h}), 십의 자리(${t}), 일의 자리(${o}) 순서대로 써 보세요.`,
+          exp: `백의 자리 ${h}, 십의 자리 ${t}, 일의 자리 ${o}이므로 ${ieyo(n)}.`,
+        };
+      } else {
+        const extraTens = randInt(11, 15);
+        const val = h * 100 + extraTens * 10 + o;
+        const c = buildChoices(String(val), [
+          { text: String(h * 100 + (extraTens % 10) * 10 + o), tag: '받아올림 누락' },
+          { text: `${h}${extraTens}${o}`, tag: '자릿값 혼동' },
+          { text: String(val + 10), tag: '단순 계산 실수' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+          prompt: `100이 ${h}개, 10이 ${extraTens}개, 1이 ${o}개인 수는 얼마일까요?`, ...c,
+          hint: `10이 10개 모이면 100이 1개 더 늘어나요!`,
+          exp: `10이 ${extraTens}개는 ${extraTens * 10}이므로 ${h * 100} + ${extraTens * 10} + ${o} = ${ieyo(val)}.`,
+        };
+      }
+    }
+
+    if (skillId === 's21_mul_word') {
+      if (Math.random() < 0.5) {
+        const a = randInt(18, 45), ans = randInt(17, 42);
+        const s = a + ans;
+        const c = buildChoices(String(ans), [
+          { text: String(s + a), tag: '연산 기호 혼동' },
+          { text: String(ans + 10), tag: '받아내림 누락' },
+          { text: String(Math.max(1, ans - 10)), tag: '십의 자리 실수' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+          prompt: `${a} + □ = ${s} 일 때, □ 안에 알맞은 수는 얼마일까요?`, ...c,
+          hint: `덧셈과 뺄셈의 관계를 이용해 ${s}에서 ${eul(a)} 빼 보세요.`,
+          exp: `□ = ${s} - ${a} = ${ieyo(ans)}.`,
+        };
+      } else {
+        const g = randInt(3, 7), cnt = randInt(3, 6);
+        const p = g * cnt;
+        const c = buildChoices(`${p}개`, [
+          { text: `${g + cnt}개`, tag: '연산 기호 혼동' },
+          { text: `${p + g}개`, tag: '묶음 수 실수' },
+          { text: `${p - g}개`, tag: '묶음 수 실수' },
+        ]);
+        return {
+          id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-1',
+          prompt: `한 봉지에 귤이 ${g}개씩 들어 있어요. ${cnt}봉지에는 귤이 모두 몇 개일까요?`, ...c,
+          hint: `${g}개씩 ${cnt}묶음이니까 곱셈식 ${g} × ${cnt}으로 구해 보세요.`,
+          exp: `${g}씩 ${cnt}묶음이므로 ${g} × ${cnt} = ${p}개예요.`,
+        };
+      }
+    }
+
+    if (skillId === 's22_gugu') {
+      const a = randInt(lvl <= 2 ? 2 : 6, 9), b = randInt(3, 9);
+      const p = a * b;
+      const c = buildChoices(String(p), [
+        { text: String(p - a), tag: '곱셈구구 혼동' },
+        { text: String(p + a), tag: '곱셈구구 혼동' },
+        { text: String(a + b), tag: '연산 기호 혼동' },
+      ]);
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-2',
+        prompt: `${a} × ${b} = ?`, ...c,
+        hint: `${a}단 곱셈구구를 차근차근 외워 보세요.`,
+        exp: `${a}단 곱셈구구에서 ${a} × ${b} = ${ieyo(p)}.`,
+      };
+    }
+
+    if (skillId === 's22_len_m') {
+      const m = randInt(2, 6), cm = randInt(5, 85);
+      const total = m * 100 + cm;
+      const c = buildChoices(`${total}cm`, [
+        { text: `${m * 10 + cm}cm`, tag: '단위 환산 오류' },
+        { text: `${m * 1000 + cm}cm`, tag: '단위 환산 오류' },
+        { text: `${total + 10}cm`, tag: '단순 계산 실수' },
+      ]);
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-2',
+        prompt: `${m}m ${cm}cm는 모두 몇 cm일까요?`, ...c,
+        hint: `1m = 100cm예요. ${m}m는 몇 cm일까요?`,
+        exp: `1m = 100cm이므로 ${m}m ${cm}cm = ${m * 100}cm + ${cm}cm = ${total}cm예요.`,
+      };
+    }
+
+    if (skillId === 's22_time') {
+      const h = randInt(1, 2), min = randInt(10, 50);
+      const total = h * 60 + min;
+      const c = buildChoices(`${total}분`, [
+        { text: `${h * 100 + min}분`, tag: '시간 60진법 오류' },
+        { text: `${total - 10}분`, tag: '단순 계산 실수' },
+        { text: `${total + 10}분`, tag: '단순 계산 실수' },
+      ]);
+      return {
+        id: `gen_${skillId}_${Date.now()}_${randInt(10,99)}`, skillId, level: lvl, semester: '2-2',
+        prompt: `${h}시간 ${min}분은 모두 몇 분일까요?`, ...c,
+        hint: `1시간은 100분이 아니라 60분이에요!`,
+        exp: `1시간 = 60분이므로 ${h * 60}분 + ${min}분 = ${total}분이에요.`,
+      };
+    }
+
+    return null;
+  }
+
+  const PARAM_SKILLS = new Set([
+    's11_addsub','s12_clock','s12_carry1','s12_addsub_no',
+    's21_carry2','s21_borrow2','s21_shape_len','s21_num3','s21_mul_word',
+    's22_gugu','s22_len_m','s22_time'
+  ]);
+
+  function pickQuestionForSkill(skillId, level, usedPrompts) {
+    if (PARAM_SKILLS.has(skillId) && Math.random() < 0.7) {
+      for (let t = 0; t < 8; t++) {
+        const q = genParamQuestion(skillId, level);
+        if (q && !usedPrompts.has(q.prompt)) return q;
+      }
+    }
+    const pool = STATIC_BANK.filter(x => x.skillId === skillId && !usedPrompts.has(x.prompt));
+    if (pool.length > 0) {
+      pool.sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level));
+      const top = pool.slice(0, Math.min(4, pool.length));
+      return top[randInt(0, top.length - 1)];
+    }
+    if (PARAM_SKILLS.has(skillId)) {
+      const q = genParamQuestion(skillId, level);
+      if (q) return q;
+    }
+    const fallback = STATIC_BANK.filter(x => x.skillId === skillId);
+    return fallback[randInt(0, fallback.length - 1)];
+  }
+
+  // =========================================================================
+  // 5. PERSISTENT REAL-TIME MASTERY STATE (localStorage)
+  // =========================================================================
+  const STORAGE_KEY = 'haru_math_10_pro_v2';
+
+  function makeEmptySkillState() {
+    return {
+      score: 0, level: 1, attempts: 0, correct: 0,
+      streak: 0, wrongStreak: 0, totalSec: 0,
+      fastWrongCount: 0, errorTags: {}, lastAt: null,
+    };
+  }
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+  function buildPresetState(presetName, keepProfile = null) {
+    const skills = {};
+    for (const s of SKILLS) skills[s.id] = makeEmptySkillState();
+
+    if (presetName === 'g2s1_ready') {
+      for (const s of SKILLS) {
+        if (s.sem === '1-1') {
+          skills[s.id] = { ...makeEmptySkillState(), score: 92, level: 3, attempts: 6, correct: 6, streak: 4, totalSec: 42 };
+        } else if (s.sem === '1-2') {
+          const sc = s.id === 's12_carry1' ? 76 : 88;
+          skills[s.id] = { ...makeEmptySkillState(), score: sc, level: 3, attempts: 6, correct: 5, streak: 3, totalSec: 60 };
+        }
+      }
+      skills['s21_num3']      = { ...makeEmptySkillState(), score: 86, level: 3, attempts: 5, correct: 5, streak: 3, totalSec: 48 };
+      skills['s21_shape_len'] = { ...makeEmptySkillState(), score: 88, level: 3, attempts: 5, correct: 5, streak: 3, totalSec: 50 };
+      skills['s21_carry2']    = { ...makeEmptySkillState(), score: 45, level: 2, attempts: 4, correct: 2, streak: 0, totalSec: 84, errorTags: { '받아올림 누락': 2 } };
+      skills['s21_borrow2']   = { ...makeEmptySkillState(), score: 38, level: 1, attempts: 3, correct: 1, streak: 0, totalSec: 72, errorTags: { '받아내림 누락': 2 } };
+    } else if (presetName === 'g1s2_start') {
+      for (const s of SKILLS) {
+        if (s.sem === '1-1') {
+          skills[s.id] = { ...makeEmptySkillState(), score: 86, level: 3, attempts: 5, correct: 5, streak: 3, totalSec: 40 };
+        }
+      }
+    }
+
+    return {
+      profile: keepProfile || { name: '우리 아이', avatar: '🐿️', dailyGoal: 10 },
+      soundOn: true,
+      preset: presetName,
+      stars: presetName === 'fresh' ? 0 : 12,
+      streakDays: presetName === 'fresh' ? 0 : 1,
+      lastStudyDate: null,
+      attendanceDates: [],
+      todaySolved: 0,
+      totalSolved: 0,
+      skills,
+      wrongNotes: [],
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.skills) {
+          for (const s of SKILLS) {
+            if (!parsed.skills[s.id]) parsed.skills[s.id] = makeEmptySkillState();
+          }
+          if (!parsed.profile) parsed.profile = { name: '우리 아이', avatar: '🐿️', dailyGoal: 10 };
+          if (typeof parsed.soundOn !== 'boolean') parsed.soundOn = true;
+          if (!Array.isArray(parsed.attendanceDates)) parsed.attendanceDates = [];
+          if (!Array.isArray(parsed.wrongNotes)) parsed.wrongNotes = [];
+          if (parsed.lastStudyDate && parsed.lastStudyDate !== todayStr()) {
+            parsed.todaySolved = 0;
+          }
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return buildPresetState('g2s1_ready');
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+  }
+
+  let appState = loadState();
+
+  function getSkillStatus(skillId) {
+    const st = appState.skills[skillId];
+    const meta = SKILL_MAP[skillId];
+    if (!st || st.attempts === 0) return { key: 'idle', label: '대기', badge: 'bg-slate-100 text-slate-500' };
+    const avgSec = st.totalSec / Math.max(1, st.attempts);
+    if (st.score >= 80 && avgSec <= meta.targetSec * 1.15) return { key: 'strength', label: '강점 · 체화', badge: 'bg-emerald-100 text-emerald-800' };
+    if (st.score >= 70 && avgSec > meta.targetSec * 1.15) return { key: 'slow', label: '훈련 필요 · 느림', badge: 'bg-amber-100 text-amber-800' };
+    if (st.fastWrongCount >= 2 && st.score < 70) return { key: 'rushed', label: '습관 주의 · 덤벙', badge: 'bg-orange-100 text-orange-800' };
+    if (st.score < 60) return { key: 'weak', label: '약점 · 보강 중', badge: 'bg-rose-100 text-rose-800' };
+    return { key: 'learning', label: '도전 중', badge: 'bg-indigo-100 text-indigo-800' };
+  }
+
+  // =========================================================================
+  // 6. SCRATCHPAD (APPLE PENCIL + TOUCH + MOUSE, SPLIT VIEW ON TABLET/PC)
+  // =========================================================================
+  const scratchCanvas = document.getElementById('scratchCanvas');
+  const sCtx = scratchCanvas.getContext('2d');
+  let drawing = false;
+  let penColor = '#4F46E5';
+  let strokes = [];
+  let currentStroke = null;
+  let scratchGridOn = true;
+
+  function redrawStrokes() {
+    const rect = scratchCanvas.getBoundingClientRect();
+    if (rect.width === 0) return;
+    sCtx.clearRect(0, 0, rect.width, rect.height);
+    for (const st of strokes) {
+      if (!st.points.length) continue;
+      sCtx.strokeStyle = st.color;
+      sCtx.lineWidth = st.width || 3.2;
+      sCtx.lineCap = 'round';
+      sCtx.lineJoin = 'round';
+      sCtx.beginPath();
+      sCtx.moveTo(st.points[0].x * rect.width, st.points[0].y * rect.height);
+      for (let i = 1; i < st.points.length; i++) {
+        sCtx.lineTo(st.points[i].x * rect.width, st.points[i].y * rect.height);
+      }
+      if (st.points.length === 1) {
+        sCtx.lineTo(st.points[0].x * rect.width + 0.5, st.points[0].y * rect.height + 0.5);
+      }
+      sCtx.stroke();
+    }
+  }
+
+  function resizeScratch() {
+    const rect = scratchCanvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    scratchCanvas.width = Math.round(rect.width * dpr);
+    scratchCanvas.height = Math.round(rect.height * dpr);
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sCtx.lineCap = 'round';
+    sCtx.lineJoin = 'round';
+    redrawStrokes();
+  }
+
+  function clearScratch() {
+    strokes = [];
+    currentStroke = null;
+    const rect = scratchCanvas.getBoundingClientRect();
+    sCtx.clearRect(0, 0, rect.width || scratchCanvas.width, rect.height || scratchCanvas.height);
+  }
+
+  function getPos(e) {
+    const r = scratchCanvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width || 1, h: r.height || 1 };
+  }
+
+  scratchCanvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (scratchCanvas.setPointerCapture) {
+      try { scratchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    drawing = true;
+    const p = getPos(e);
+    currentStroke = { color: penColor, width: e.pointerType === 'pen' ? 2.6 : 3.4, points: [{ x: p.x / p.w, y: p.y / p.h }] };
+    strokes.push(currentStroke);
+    sCtx.strokeStyle = currentStroke.color;
+    sCtx.lineWidth = currentStroke.width;
+    sCtx.beginPath();
+    sCtx.moveTo(p.x, p.y);
+    sCtx.lineTo(p.x + 0.5, p.y + 0.5);
+    sCtx.stroke();
+  });
+  scratchCanvas.addEventListener('pointermove', (e) => {
+    if (!drawing || !currentStroke) return;
+    e.preventDefault();
+    const p = getPos(e);
+    currentStroke.points.push({ x: p.x / p.w, y: p.y / p.h });
+    sCtx.lineTo(p.x, p.y);
+    sCtx.stroke();
+  });
+  function endStroke() {
+    drawing = false;
+    currentStroke = null;
+  }
+  window.addEventListener('pointerup', endStroke);
+  window.addEventListener('pointercancel', endStroke);
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('scratchBox').classList.contains('hidden')) {
+      resizeScratch();
+    }
+  });
+
+  function setPenColor(color, activeBtnId) {
+    penColor = color;
+    ['btnPenIndigo', 'btnPenRose', 'btnPenEmerald'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === activeBtnId) {
+        el.classList.add('ring-2', 'ring-offset-1', 'ring-indigo-400');
+        el.classList.remove('opacity-80');
+      } else {
+        el.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-400');
+        el.classList.add('opacity-80');
+      }
+    });
+  }
+
+  function setScratchOpen(open) {
+    const box = document.getElementById('scratchBox');
+    const viewStudy = document.getElementById('viewStudy');
+    const ws = document.getElementById('studyWorkspace');
+    const qCard = document.getElementById('questionCard');
+    box.classList.toggle('hidden', !open);
+    document.getElementById('btnToggleScratch').textContent = open ? '✏️ 연습장 닫기' : '✏️ 연습장 열기';
+    if (open) {
+      viewStudy.classList.remove('max-w-3xl');
+      ws.className = 'space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start';
+      qCard.classList.add('lg:col-span-7');
+      box.classList.add('lg:col-span-5');
+      setTimeout(resizeScratch, 30);
+    } else {
+      viewStudy.classList.add('max-w-3xl');
+      ws.className = 'space-y-4';
+      qCard.classList.remove('lg:col-span-7');
+      box.classList.remove('lg:col-span-5');
+    }
+  }
+
+  document.getElementById('btnPenIndigo').addEventListener('click', () => setPenColor('#4F46E5', 'btnPenIndigo'));
+  document.getElementById('btnPenRose').addEventListener('click', () => setPenColor('#E11D48', 'btnPenRose'));
+  document.getElementById('btnPenEmerald').addEventListener('click', () => setPenColor('#059669', 'btnPenEmerald'));
+  document.getElementById('btnToggleGrid').addEventListener('click', () => {
+    scratchGridOn = !scratchGridOn;
+    const surf = document.getElementById('scratchSurface');
+    surf.classList.toggle('scratch-grid-bg', scratchGridOn);
+    surf.classList.toggle('scratch-blank-bg', !scratchGridOn);
+    document.getElementById('btnToggleGrid').textContent = scratchGridOn ? '▦ 모눈' : '□ 백지';
+  });
+  document.getElementById('btnScratchUndo').addEventListener('click', () => {
+    if (strokes.length > 0) {
+      strokes.pop();
+      redrawStrokes();
+    }
+  });
+  document.getElementById('btnScratchClear').addEventListener('click', clearScratch);
+  document.getElementById('btnToggleScratch').addEventListener('click', () => {
+    setScratchOpen(document.getElementById('scratchBox').classList.contains('hidden'));
+  });
+  document.getElementById('btnCloseScratch').addEventListener('click', () => setScratchOpen(false));
+
+  // =========================================================================
+  // 7. ADAPTIVE SESSION ENGINE
+  // =========================================================================
+  let session = {
+    mode: 'auto', focusSkillId: null, targetCount: 10,
+    slots: [], index: 0, results: [], usedPrompts: new Set(),
+    currentQ: null, qStartTime: 0, answered: false,
+    adaptNotice: null, combo: 0, starsEarned: 0,
+  };
+
+  function buildAdaptiveSlots(count, focusSkillId = null, weakOnly = false) {
+    if (focusSkillId) {
+      const st = appState.skills[focusSkillId];
+      return Array.from({ length: count }, () => ({
+        role: 'focus', roleLabel: '선택 스킬 집중',
+        skillId: focusSkillId, level: st.level || 2,
+      }));
+    }
+
+    const strong = SKILLS.filter(s => appState.skills[s.id].score >= 80);
+    const weak = SKILLS
+      .filter(s => appState.skills[s.id].attempts > 0 && appState.skills[s.id].score < 70)
+      .sort((a, b) => appState.skills[a.id].score - appState.skills[b.id].score);
+    const unlockedNext = SKILLS.filter(s => {
+      const st = appState.skills[s.id];
+      if (st.score >= 80) return false;
+      if (!s.prereq) return true;
+      return appState.skills[s.prereq].score >= 60;
+    });
+
+    if (weakOnly) {
+      const targetPool = weak.length > 0 ? weak : (unlockedNext.length > 0 ? unlockedNext : [SKILL_MAP['s21_carry2']]);
+      return Array.from({ length: count }, (_, i) => {
+        const sk = targetPool[i % targetPool.length].id;
+        return { role: 'weak', roleLabel: '약점 집중 복습', skillId: sk, level: Math.max(1, appState.skills[sk].level) };
+      });
+    }
+
+    const pickWarmup = () => strong.length > 0 ? strong[randInt(0, strong.length - 1)].id : (unlockedNext[0]?.id || 's11_num');
+    const pickWeak = (i) => weak.length > 0 ? weak[i % weak.length].id : (unlockedNext[i % Math.max(1, unlockedNext.length)]?.id || 's21_carry2');
+    const pickNext = (i) => {
+      const fresh = unlockedNext.filter(s => appState.skills[s.id].attempts === 0);
+      if (fresh.length > 0) return fresh[i % fresh.length].id;
+      return unlockedNext[i % Math.max(1, unlockedNext.length)]?.id || 's22_gugu';
+    };
+
+    const slots = [];
+    for (let i = 0; i < count; i++) {
+      if (count >= 10) {
+        if (i < 2) {
+          const sk = pickWarmup();
+          slots.push({ role: 'warmup', roleLabel: '강점 워밍업', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
+        } else if (i < count - 4) {
+          const sk = pickWeak(i - 2);
+          slots.push({ role: 'weak', roleLabel: '약점 집중 보강', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
+        } else if (i < count - 2) {
+          const sk = pickNext(i - (count - 4));
+          slots.push({ role: 'next', roleLabel: '새 진도 탐색', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
+        } else if (i === count - 2) {
+          const sk = pickWeak(0);
+          slots.push({ role: 'wrap', roleLabel: '성공 마무리', skillId: sk, level: 1 });
+        } else {
+          const sk = pickWarmup();
+          slots.push({ role: 'wrap', roleLabel: '성공 마무리', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
+        }
+      } else {
+        if (i === 0) {
+          const sk = pickWarmup();
+          slots.push({ role: 'warmup', roleLabel: '워밍업', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
+        } else if (i < count - 1) {
+          const sk = pickWeak(i - 1);
+          slots.push({ role: 'weak', roleLabel: '약점 집중 보강', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
+        } else {
+          const sk = pickWarmup();
+          slots.push({ role: 'wrap', roleLabel: '성공 마무리', skillId: sk, level: 1 });
+        }
+      }
+    }
+    return slots;
+  }
+
+  function startSession(count = null, focusSkillId = null, weakOnly = false) {
+    const goalCount = count || appState.profile.dailyGoal || 10;
+    session = {
+      mode: focusSkillId ? 'focus' : (weakOnly ? 'weak' : 'auto'),
+      focusSkillId, targetCount: goalCount,
+      slots: buildAdaptiveSlots(goalCount, focusSkillId, weakOnly),
+      index: 0, results: [], usedPrompts: new Set(),
+      currentQ: null, qStartTime: 0, answered: false,
+      adaptNotice: null, combo: 0, starsEarned: 0,
+    };
+    document.getElementById('completeCard').classList.add('hidden');
+    document.getElementById('questionCard').classList.remove('hidden');
+    switchTab('study');
+    loadCurrentQuestion();
+  }
+
+  function loadCurrentQuestion() {
+    if (session.index >= session.targetCount) {
+      showSessionComplete();
+      return;
+    }
+    const slot = session.slots[session.index];
+    const q = pickQuestionForSkill(slot.skillId, slot.level, session.usedPrompts);
+    session.usedPrompts.add(q.prompt);
+    session.currentQ = q;
+    session.answered = false;
+    session.qStartTime = Date.now();
+    clearScratch();
+    renderStudyUI();
+  }
+
+  function handleAnswer(choiceIdx, isDontKnow = false) {
+    if (session.answered) return;
+    session.answered = true;
+
+    const q = session.currentQ;
+    const slot = session.slots[session.index];
+    const meta = SKILL_MAP[slot.skillId];
+    const st = appState.skills[slot.skillId];
+
+    const sec = Math.max(1, Math.round((Date.now() - session.qStartTime) / 1000));
+    const isCorrect = !isDontKnow && choiceIdx === q.answer;
+    const pickedTag = isCorrect ? '' : (isDontKnow ? '개념 미숙(모르겠어요)' : (q.errorTags[choiceIdx] || '단순 계산·개념 실수'));
+
+    const prevScore = st.score;
+    st.attempts += 1;
+    st.totalSec += sec;
+    st.lastAt = Date.now();
+
+    let nextAdaptNotice = null;
+
+    if (isCorrect) {
+      st.correct += 1;
+      st.streak += 1;
+      st.wrongStreak = 0;
+      session.combo += 1;
+      const speedBonus = sec <= meta.targetSec ? 4 : 0;
+      st.score = Math.min(100, st.score + 14 + speedBonus);
+      if (st.streak >= 2 && st.level < 4) st.level += 1;
+      const starGain = session.combo >= 3 ? 2 : 1;
+      appState.stars += starGain;
+      session.starsEarned += starGain;
+      sfxCorrect(session.combo);
+      document.getElementById('mascotSpeech').textContent =
+        session.combo >= 3
+          ? `우와! ${session.combo}연속 정답이야! ${appState.profile.name} 최고!`
+          : `정답! ${meta.name} 실력이 쑥쑥 올라가고 있어!`;
+    } else {
+      st.streak = 0;
+      st.wrongStreak += 1;
+      session.combo = 0;
+      if (!isDontKnow && sec <= 3) st.fastWrongCount += 1;
+      st.score = Math.max(0, st.score - 10);
+      st.errorTags[pickedTag] = (st.errorTags[pickedTag] || 0) + 1;
+      sfxWrong();
+
+      // Save to wrong-answer notebook
+      appState.wrongNotes.unshift({
+        at: Date.now(),
+        sem: meta.sem,
+        skillId: slot.skillId,
+        skillName: meta.name,
+        prompt: q.prompt,
+        picked: isDontKnow ? '잘 모르겠어요' : q.choices[choiceIdx],
+        correct: q.choices[q.answer],
+        errorTag: pickedTag,
+        exp: q.exp,
+      });
+      if (appState.wrongNotes.length > 30) appState.wrongNotes.pop();
+
+      if (session.index + 1 < session.targetCount) {
+        if (st.wrongStreak >= 2 && meta.prereq) {
+          const preMeta = SKILL_MAP[meta.prereq];
+          session.slots[session.index + 1] = {
+            role: 'remediate', roleLabel: '선수 개념 보강',
+            skillId: meta.prereq, level: 1,
+          };
+          nextAdaptNotice = {
+            tone: 'amber',
+            text: `연속으로 헷갈렸어요! 다음 문제는 기초인 [${preMeta.sem} ${preMeta.name}]부터 1문제 풀고 돌아올게요.`,
+          };
+          document.getElementById('mascotSpeech').textContent = `괜찮아! 기초 ${preMeta.name}부터 같이 해보자!`;
+        } else {
+          if (st.level > 1) st.level -= 1;
+          session.slots[session.index + 1] = {
+            role: 'retry', roleLabel: '유사 레벨 재도전',
+            skillId: slot.skillId, level: Math.max(1, st.level),
+          };
+          nextAdaptNotice = {
+            tone: 'indigo',
+            text: `괜찮아요! 바로 다음 문제로 [${meta.name}] 비슷한 레벨의 변형 문제를 한 번 더 풀어 볼게요.`,
+          };
+          document.getElementById('mascotSpeech').textContent = `괜찮아, 비슷한 문제로 한 번 더 해보면 꼭 맞힐 수 있어!`;
+        }
+      }
+    }
+
+    const today = todayStr();
+    if (appState.lastStudyDate !== today) {
+      appState.streakDays = appState.lastStudyDate ? appState.streakDays + 1 : Math.max(1, appState.streakDays);
+      appState.lastStudyDate = today;
+    }
+    appState.todaySolved += 1;
+    appState.totalSolved += 1;
+    if (appState.todaySolved >= (appState.profile.dailyGoal || 10) && !appState.attendanceDates.includes(today)) {
+      appState.attendanceDates.push(today);
+    }
+    saveState();
+
+    session.results.push({ skillId: slot.skillId, isCorrect, sec, errorTag: pickedTag });
+    session.adaptNotice = nextAdaptNotice;
+
+    // Style choices
+    const btns = document.querySelectorAll('#choicesGrid button');
+    btns.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === q.answer) {
+        btn.className = 'w-full text-left px-4 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-black text-base sm:text-lg flex items-center gap-3';
+      } else if (!isDontKnow && idx === choiceIdx && !isCorrect) {
+        btn.className = 'w-full text-left px-4 py-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-bold text-base sm:text-lg flex items-center gap-3';
+      } else {
+        btn.className = 'w-full text-left px-4 py-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 font-semibold text-base sm:text-lg flex items-center gap-3';
+      }
+    });
+    document.getElementById('btnDontKnow').disabled = true;
+
+    const fb = document.getElementById('feedbackBox');
+    const fbTitle = document.getElementById('feedbackTitle');
+    const fbVis = document.getElementById('feedbackVisualHint');
+    const fbExp = document.getElementById('feedbackExp');
+    const fbDelta = document.getElementById('feedbackDelta');
+
+    fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+    if (isCorrect) {
+      fb.classList.add('bg-emerald-50', 'border-emerald-300');
+      fbTitle.className = 'font-black text-base sm:text-lg text-emerald-800';
+      fbTitle.textContent = sec <= meta.targetSec ? '정답이에요! 빠르고 정확해요 ⭐' : '정답이에요! 차근차근 잘 풀었어요 👍';
+      fbDelta.className = 'text-xs font-extrabold pt-1 text-emerald-700';
+      fbDelta.textContent = `[${meta.name}] 숙련도 ${prevScore}점 → ${st.score}점 (+${st.score - prevScore}) · 현재 L${st.level}`;
+      fbVis.classList.add('hidden');
+    } else {
+      fb.classList.add('bg-rose-50', 'border-rose-300');
+      fbTitle.className = 'font-black text-base sm:text-lg text-rose-800';
+      fbTitle.textContent = isDontKnow ? '솔직하게 눌러줘서 잘했어요! 풀이를 같이 볼까요?' : '아쉬워요! 풀이를 보고 다음 문제에 다시 도전해 봐요';
+      fbDelta.className = 'text-xs font-extrabold pt-1 text-rose-700';
+      const fastNote = (!isDontKnow && sec <= 3) ? ' · 너무 빨리 골랐어요(끝까지 읽어보기)' : '';
+      fbDelta.textContent = `감지된 원인: [${pickedTag}]${fastNote} · 숙련도 ${prevScore}점 → ${st.score}점`;
+      if (q.verticalHint) {
+        fbVis.innerHTML = renderVerticalMathHint(q.verticalHint.a, q.verticalHint.b, q.verticalHint.op);
+        fbVis.classList.remove('hidden');
+      } else {
+        fbVis.classList.add('hidden');
+      }
+    }
+    fbExp.textContent = q.exp;
+    document.getElementById('btnNextQuestion').textContent =
+      session.index + 1 >= session.targetCount ? '오늘 결과 보기 🏆' : '다음 문제 →';
+
+    updateHeaderStats();
+  }
+
+  // =========================================================================
+  // 8. UI RENDERING
+  // =========================================================================
+  function updateHeaderStats() {
+    document.getElementById('headerAvatar').textContent = appState.profile.avatar;
+    document.getElementById('mascotBubbleAvatar').textContent = appState.profile.avatar;
+    document.getElementById('headerChildTag').textContent = appState.profile.name;
+    document.getElementById('headerStars').textContent = `⭐ ${appState.stars}`;
+    document.getElementById('headerStreak').textContent = `🔥 ${appState.streakDays}일 연속`;
+    document.getElementById('btnToggleSound').textContent = appState.soundOn ? '🔊' : '🔇';
+    document.getElementById('todaySolvedBadge').textContent = `오늘 ${appState.todaySolved} / ${appState.profile.dailyGoal}문제`;
+    document.getElementById('sessionModeBadge').textContent =
+      session.mode === 'focus'
+        ? `집중: ${SKILL_MAP[session.focusSkillId].name}`
+        : (session.mode === 'weak' ? '약점 집중 복습' : `자동 맞춤 ${session.targetCount}문제`);
+
+    const comboEl = document.getElementById('comboPill');
+    if (session.combo >= 2) {
+      comboEl.textContent = `🔥 ${session.combo}연속!`;
+      comboEl.classList.remove('hidden');
+    } else {
+      comboEl.classList.add('hidden');
+    }
+  }
+
+  function renderStudyUI() {
+    updateHeaderStats();
+    const slot = session.slots[session.index];
+    const q = session.currentQ;
+    const meta = SKILL_MAP[slot.skillId];
+    const st = appState.skills[slot.skillId];
+
+    document.getElementById('progressLabel').textContent = `${session.index + 1} / ${session.targetCount}번째 문제`;
+    const roleBadge = document.getElementById('slotRoleBadge');
+    roleBadge.textContent = slot.roleLabel;
+    const roleColors = {
+      warmup: 'bg-emerald-50 text-emerald-700',
+      weak: 'bg-rose-50 text-rose-700',
+      retry: 'bg-indigo-50 text-indigo-700',
+      remediate: 'bg-amber-50 text-amber-800',
+      next: 'bg-sky-50 text-sky-700',
+      wrap: 'bg-emerald-50 text-emerald-700',
+      focus: 'bg-violet-50 text-violet-700',
+    };
+    roleBadge.className = `px-2.5 py-0.5 rounded-full font-extrabold text-[11px] ${roleColors[slot.role] || 'bg-slate-100 text-slate-700'}`;
+
+    const dots = document.getElementById('progressDots');
+    dots.style.gridTemplateColumns = `repeat(${session.targetCount}, minmax(0, 1fr))`;
+    dots.innerHTML = '';
+    for (let i = 0; i < session.targetCount; i++) {
+      const d = document.createElement('div');
+      if (i < session.results.length) {
+        d.className = session.results[i].isCorrect ? 'h-2.5 rounded-full bg-emerald-500' : 'h-2.5 rounded-full bg-rose-400';
+      } else if (i === session.index) {
+        d.className = 'h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200';
+      } else {
+        d.className = 'h-2.5 rounded-full bg-slate-200';
+      }
+      dots.appendChild(d);
+    }
+
+    const banner = document.getElementById('adaptBanner');
+    if (session.adaptNotice) {
+      banner.classList.remove('hidden', 'bg-indigo-50', 'border-indigo-200', 'text-indigo-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900');
+      if (session.adaptNotice.tone === 'amber') banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+      else banner.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-900');
+      document.getElementById('adaptText').textContent = session.adaptNotice.text;
+    } else {
+      banner.classList.add('hidden');
+    }
+
+    document.getElementById('qSemesterPill').textContent = meta.sem;
+    document.getElementById('qSkillPill').textContent = meta.name;
+    const lvlLabels = { 1: 'L1 기초', 2: 'L2 기본', 3: 'L3 응용', 4: 'L4 심화' };
+    document.getElementById('qLevelPill').textContent = lvlLabels[q.level] || 'L2 기본';
+    document.getElementById('qSkillScorePill').textContent = `숙련도 ${st.score}점`;
+
+    const visBox = document.getElementById('visualAidBox');
+    if (q.visualHtml) {
+      visBox.innerHTML = q.visualHtml;
+      visBox.classList.remove('hidden');
+    } else {
+      visBox.innerHTML = '';
+      visBox.classList.add('hidden');
+    }
+
+    document.getElementById('qPrompt').textContent = q.prompt;
+    document.getElementById('hintBox').classList.add('hidden');
+    document.getElementById('btnDontKnow').disabled = false;
+
+    const grid = document.getElementById('choicesGrid');
+    grid.innerHTML = '';
+    const labels = ['①', '②', '③', '④'];
+    q.choices.forEach((choiceText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tactile-choice w-full text-left px-4 py-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-900 font-extrabold text-base sm:text-lg flex items-center gap-3';
+      btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 text-sm font-black flex items-center justify-center shrink-0">${labels[idx]}</span><span class="break-keep">${choiceText}</span>`;
+      btn.addEventListener('click', () => handleAnswer(idx, false));
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('feedbackBox').classList.add('hidden');
+  }
+
+  function showSessionComplete() {
+    setScratchOpen(false);
+    document.getElementById('questionCard').classList.add('hidden');
+    document.getElementById('adaptBanner').classList.add('hidden');
+    document.getElementById('completeCard').classList.remove('hidden');
+
+    const bonusStars = 5;
+    appState.stars += bonusStars;
+    session.starsEarned += bonusStars;
+    saveState();
+    sfxComplete();
+    if (typeof confetti === 'function') {
+      confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+    }
+
+    const correctCnt = session.results.filter(r => r.isCorrect).length;
+    const avgSec = Math.round(session.results.reduce((a, b) => a + b.sec, 0) / Math.max(1, session.results.length));
+
+    document.getElementById('completeTitle').textContent = `${appState.profile.name}, ${session.targetCount}문제 완료!`;
+    document.getElementById('statCorrect').textContent = `${correctCnt} / ${session.targetCount}`;
+    document.getElementById('statStarsEarned').textContent = `+${session.starsEarned} ⭐`;
+    document.getElementById('statAvgSec').textContent = `${avgSec}초`;
+
+    const wrongTags = {};
+    session.results.forEach(r => {
+      if (!r.isCorrect && r.errorTag) wrongTags[r.errorTag] = (wrongTags[r.errorTag] || 0) + 1;
+    });
+    const topWrong = Object.entries(wrongTags).sort((a, b) => b[1] - a[1]);
+    const insightEl = document.getElementById('completeInsight');
+    if (topWrong.length === 0) {
+      insightEl.innerHTML = `<div class="font-extrabold text-emerald-700">완벽하게 통과했어요!</div><div>다음 세트에서는 도전 스킬의 난이도가 자동으로 한 단계 올라가고, 새 진도가 더 열립니다.</div>`;
+    } else {
+      insightEl.innerHTML = `<div class="font-extrabold text-indigo-800">실시간 약점 분석 완료</div><div>이번 세트에서 주로 <strong>${topWrong[0][0]}</strong>(${topWrong[0][1]}회)이(가) 나왔어요. 다음 세트에서 이 유형의 변형 문제가 자동으로 먼저 배정됩니다.</div>`;
+    }
+    updateHeaderStats();
+  }
+
+  let activeSemFilter = 'ALL';
+
+  function renderReportUI() {
+    document.getElementById('reportChildHeading').textContent = `${appState.profile.avatar} ${appState.profile.name}의 이번 주 수학 습관`;
+    document.getElementById('reportTotalSolved').textContent = `누적 ${appState.totalSolved}문제`;
+    document.getElementById('reportTotalStars').textContent = `⭐ ${appState.stars}`;
+
+    // 7-day weekly attendance stamps (Mon..Sun of current week)
+    const stampsEl = document.getElementById('weeklyStamps');
+    const dayNames = ['월','화','수','목','금','토','일'];
+    const now = new Date();
+    const dow = (now.getDay() + 6) % 7; // Mon=0..Sun=6
+    stampsEl.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - dow + i);
+      const iso = d.toISOString().slice(0, 10);
+      const done = appState.attendanceDates.includes(iso);
+      const isToday = iso === todayStr();
+      const box = document.createElement('div');
+      box.className = `rounded-2xl py-2.5 text-center border ${
+        done ? 'bg-amber-50 border-amber-300' : (isToday ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-50 border-slate-200')
+      }`;
+      box.innerHTML = `
+        <div class="text-[11px] font-extrabold ${isToday ? 'text-indigo-700' : 'text-slate-500'}">${dayNames[i]}</div>
+        <div class="text-lg mt-0.5">${done ? '⭐' : (isToday ? '✏️' : '·')}</div>
+      `;
+      stampsEl.appendChild(box);
+    }
+
+    // Strengths
+    const strengthItems = SKILLS
+      .filter(s => getSkillStatus(s.id).key === 'strength')
+      .sort((a, b) => appState.skills[b.id].score - appState.skills[a.id].score);
+    const strengthEl = document.getElementById('strengthList');
+    strengthEl.innerHTML = strengthItems.length === 0
+      ? `<p class="text-slate-500">아직 체화 완료된 스킬이 없어요. 문제를 풀면 빠르고 정확한 강점이 자동으로 표시됩니다.</p>`
+      : strengthItems.slice(0, 4).map(s => {
+          const st = appState.skills[s.id];
+          const avg = Math.round(st.totalSec / Math.max(1, st.attempts));
+          return `<div class="flex items-center justify-between bg-emerald-50/80 rounded-xl px-3 py-2">
+            <span class="font-extrabold text-emerald-950">[${s.sem}] ${s.name}</span>
+            <span class="text-xs font-extrabold text-emerald-700">${st.score}점 · ${avg}초</span>
+          </div>`;
+        }).join('');
+
+    // Weaknesses & Error Tags
+    const weakItems = SKILLS
+      .filter(s => ['weak', 'rushed', 'slow'].includes(getSkillStatus(s.id).key))
+      .sort((a, b) => appState.skills[a.id].score - appState.skills[b.id].score);
+    const allErrors = {};
+    SKILLS.forEach(s => {
+      Object.entries(appState.skills[s.id].errorTags || {}).forEach(([tag, cnt]) => {
+        allErrors[tag] = (allErrors[tag] || 0) + cnt;
+      });
+    });
+    const topErrors = Object.entries(allErrors).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const weakEl = document.getElementById('weaknessList');
+    if (weakItems.length === 0 && topErrors.length === 0) {
+      weakEl.innerHTML = `<p class="text-slate-500">현재 잡힌 약점이 없어요. 문제를 풀면서 오답 원인이 자동으로 기록됩니다.</p>`;
+    } else {
+      let html = weakItems.slice(0, 3).map(s => {
+        const st = appState.skills[s.id];
+        const status = getSkillStatus(s.id);
+        return `<div class="flex items-center justify-between bg-rose-50/80 rounded-xl px-3 py-2">
+          <span class="font-extrabold text-rose-950">[${s.sem}] ${s.name}</span>
+          <span class="text-xs font-extrabold text-rose-700">${st.score}점 · ${status.label}</span>
+        </div>`;
+      }).join('');
+      if (topErrors.length > 0) {
+        html += `<div class="pt-1 flex flex-wrap gap-1.5">` +
+          topErrors.map(([tag, cnt]) => `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-[11px] font-extrabold">원인: ${tag} (${cnt}회)</span>`).join('') +
+          `</div>`;
+      }
+      weakEl.innerHTML = html;
+    }
+
+    // 5 Domain Bars
+    document.getElementById('domainBars').innerHTML = Object.values(DOMAINS).map(dom => {
+      const domSkills = SKILLS.filter(s => s.domain === dom.id);
+      const active = domSkills.filter(s => appState.skills[s.id].attempts > 0);
+      const avgScore = active.length > 0
+        ? Math.round(active.reduce((acc, s) => acc + appState.skills[s.id].score, 0) / active.length)
+        : 0;
+      return `<div>
+        <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+          <span class="text-slate-800">${dom.label} <span class="text-slate-400 font-semibold">(${active.length}/${domSkills.length} 측정)</span></span>
+          <span class="text-slate-700">${avgScore}점</span>
+        </div>
+        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full ${dom.color} rounded-full transition-all duration-300" style="width:${avgScore}%"></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Wrong-Answer Notebook
+    const notes = appState.wrongNotes || [];
+    document.getElementById('wrongNoteCount').textContent = `${notes.length}건`;
+    const noteEl = document.getElementById('wrongNoteList');
+    if (notes.length === 0) {
+      noteEl.innerHTML = `<div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs sm:text-sm text-slate-500 text-center">아직 틀린 문제가 없어요! 틀리거나 '잘 모르겠어요'를 누른 문제가 여기에 자동으로 정리됩니다.</div>`;
+    } else {
+      noteEl.innerHTML = notes.slice(0, 6).map(n => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-extrabold text-indigo-700">[${n.sem}] ${n.skillName}</span>
+            <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px] font-extrabold">${n.errorTag}</span>
+          </div>
+          <div class="font-extrabold text-slate-900 text-sm">${n.prompt}</div>
+          <div class="text-xs font-bold flex flex-wrap gap-3">
+            <span class="text-rose-600">아이 답: ${n.picked}</span>
+            <span class="text-emerald-700">정답: ${n.correct}</span>
+          </div>
+          <div class="text-xs text-slate-600 bg-white rounded-xl px-3 py-2 border border-slate-200/80">${n.exp}</div>
+        </div>
+      `).join('');
+    }
+
+    // Skill Tree Grid
+    const gridEl = document.getElementById('skillTreeGrid');
+    const filtered = activeSemFilter === 'ALL' ? SKILLS : SKILLS.filter(s => s.sem === activeSemFilter);
+    gridEl.innerHTML = '';
+    filtered.forEach(s => {
+      const st = appState.skills[s.id];
+      const status = getSkillStatus(s.id);
+      const avgSec = st.attempts > 0 ? `${Math.round(st.totalSec / st.attempts)}초` : '-';
+      const preName = s.prereq ? `${SKILL_MAP[s.prereq].sem} ${SKILL_MAP[s.prereq].name}` : '기초 출발점';
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl border border-slate-200 p-3.5 hover:border-indigo-300 transition flex flex-col justify-between gap-2.5 bg-slate-50/40';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-extrabold">${s.sem}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${status.badge}">${status.label}</span>
+          </div>
+          <div class="font-extrabold text-slate-900 text-sm">${s.name}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">선수: ${preName}</div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+            <span>숙련도 ${st.score}점 · L${st.level}</span>
+            <span>풀이 ${st.attempts}회 · 평균 ${avgSec}</span>
+          </div>
+          <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 rounded-full" style="width:${st.score}%"></div>
+          </div>
+          <button type="button" class="w-full mt-1 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:text-indigo-700 text-slate-700 text-xs font-extrabold transition">
+            이 스킬 5문제 바로 연습 →
+          </button>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => startSession(5, s.id));
+      gridEl.appendChild(card);
+    });
+  }
+
+  // =========================================================================
+  // 9. MODALS, TABS, KEYBOARD SHORTCUTS, EVENTS
+  // =========================================================================
+  function switchTab(tab) {
+    const isStudy = tab === 'study';
+    document.getElementById('viewStudy').classList.toggle('hidden', !isStudy);
+    document.getElementById('viewReport').classList.toggle('hidden', isStudy);
+    document.getElementById('tabBtnStudy').className = isStudy
+      ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-indigo-700 shadow-xs'
+      : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+    document.getElementById('tabBtnReport').className = !isStudy
+      ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-indigo-700 shadow-xs'
+      : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+    if (!isStudy) renderReportUI();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+  }
+
+  function openProfileModal() {
+    document.getElementById('modalTitle').textContent = '아이 프로필 · 하루 목표';
+    const body = document.getElementById('modalBody');
+    const avatars = ['🐿️','🐰','🐱','🦕','🐻','🦊'];
+    let pickedAvatar = appState.profile.avatar;
+    let pickedGoal = appState.profile.dailyGoal || 10;
+
+    body.innerHTML = `
+      <div>
+        <label class="block text-xs font-extrabold text-slate-600 mb-1">아이 이름 (별명)</label>
+        <input id="inputChildName" type="text" maxlength="10" value="${appState.profile.name}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-sm" placeholder="예: 서준이" />
+      </div>
+      <div>
+        <div class="text-xs font-extrabold text-slate-600 mb-1.5">응원 캐릭터</div>
+        <div id="avatarPicker" class="grid grid-cols-6 gap-2">
+          ${avatars.map(a => `<button type="button" data-av="${a}" class="py-2 rounded-xl border-2 text-2xl ${a === pickedAvatar ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200'}">${a}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="text-xs font-extrabold text-slate-600 mb-1.5">하루 기본 목표</div>
+        <div id="goalPicker" class="grid grid-cols-3 gap-2">
+          ${[10, 15, 20].map(g => `<button type="button" data-goal="${g}" class="py-2 rounded-xl border-2 text-xs font-extrabold ${g === pickedGoal ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-700'}">하루 ${g}문제</button>`).join('')}
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnSaveProfile" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">저장하기</button>
+      </div>
+    `;
+    body.querySelectorAll('#avatarPicker button').forEach(b => {
+      b.addEventListener('click', () => {
+        pickedAvatar = b.dataset.av;
+        body.querySelectorAll('#avatarPicker button').forEach(x => {
+          x.className = `py-2 rounded-xl border-2 text-2xl ${x.dataset.av === pickedAvatar ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200'}`;
+        });
+      });
+    });
+    body.querySelectorAll('#goalPicker button').forEach(b => {
+      b.addEventListener('click', () => {
+        pickedGoal = Number(b.dataset.goal);
+        body.querySelectorAll('#goalPicker button').forEach(x => {
+          x.className = `py-2 rounded-xl border-2 text-xs font-extrabold ${Number(x.dataset.goal) === pickedGoal ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-700'}`;
+        });
+      });
+    });
+    document.getElementById('btnSaveProfile').addEventListener('click', () => {
+      const nm = document.getElementById('inputChildName').value.trim() || '우리 아이';
+      appState.profile = { name: nm, avatar: pickedAvatar, dailyGoal: pickedGoal };
+      saveState();
+      closeModal();
+      updateHeaderStats();
+      renderReportUI();
+      showToast('아이 프로필을 저장했어요!');
+    });
+    document.getElementById('modalOverlay').classList.remove('hidden');
+  }
+
+  function openPresetModal() {
+    document.getElementById('modalTitle').textContent = '아이 시작 레벨 선택';
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <p class="text-xs text-slate-500">아이가 현재 어디쯤인지 고르면 그 지점부터 실시간 레벨이 이어집니다.</p>
+      <button type="button" data-preset="g2s1_ready" class="w-full text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 transition">
+        <div class="font-extrabold text-indigo-900 text-sm">1-2 완료 · 2-1 도전 중 (추천)</div>
+        <div class="text-xs text-slate-600 mt-0.5">1학년 기초는 강점으로 두고, 2-1 받아올림·받아내림을 집중 보강해요.</div>
+      </button>
+      <button type="button" data-preset="g1s2_start" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
+        <div class="font-extrabold text-slate-900 text-sm">1-1 완료 · 1-2 복습부터 시작</div>
+        <div class="text-xs text-slate-600 mt-0.5">100까지의 수, 받아올림 한 자리 덧뺄셈부터 탄탄히 다져요.</div>
+      </button>
+      <button type="button" data-preset="fresh" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
+        <div class="font-extrabold text-slate-900 text-sm">초1-1 완전 처음부터 시작</div>
+        <div class="text-xs text-slate-600 mt-0.5">모든 스킬을 0점에서 시작해 풀면서 레벨을 쌓아 올려요.</div>
+      </button>
+    `;
+    body.querySelectorAll('button[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState = buildPresetState(btn.dataset.preset, appState.profile);
+        saveState();
+        closeModal();
+        startSession(appState.profile.dailyGoal, null);
+        showToast('시작 레벨이 적용되었어요!');
+      });
+    });
+    document.getElementById('modalOverlay').classList.remove('hidden');
+  }
+
+  function openResetModal() {
+    document.getElementById('modalTitle').textContent = '학습 기록 초기화';
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <p class="text-sm text-slate-700">저장된 모든 스킬 숙련도, 오답 노트, 출석 기록이 초기화됩니다. 계속할까요?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelReset" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">취소</button>
+        <button id="btnDoReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs">초기화하기</button>
+      </div>
+    `;
+    document.getElementById('btnCancelReset').addEventListener('click', closeModal);
+    document.getElementById('btnDoReset').addEventListener('click', () => {
+      appState = buildPresetState('fresh', appState.profile);
+      saveState();
+      closeModal();
+      renderReportUI();
+      showToast('모든 기록을 초기화했어요.');
+    });
+    document.getElementById('modalOverlay').classList.remove('hidden');
+  }
+
+  function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+
+  // Hint button handler
+  document.getElementById('btnShowHint').addEventListener('click', () => {
+    const q = session.currentQ;
+    if (!q) return;
+    const hBox = document.getElementById('hintBox');
+    const hintText = q.hint || `차근차근 조건을 다시 읽고, 알맞은 식을 떠올려 보세요.`;
+    let html = `<div class="font-extrabold text-amber-900 mb-1">💡 힌트</div><div>${hintText}</div>`;
+    if (q.verticalHint) {
+      html += `<div class="mt-2 text-xs text-amber-800 font-bold">세로셈 자리 맞춤: 일의 자리부터 계산해 보세요!</div>`;
+    }
+    hBox.innerHTML = html;
+    hBox.classList.remove('hidden');
+  });
+
+  document.getElementById('btnDontKnow').addEventListener('click', () => handleAnswer(-1, true));
+  document.getElementById('btnToggleSound').addEventListener('click', () => {
+    appState.soundOn = !appState.soundOn;
+    saveState();
+    updateHeaderStats();
+    showToast(appState.soundOn ? '효과음을 켰어요 🔊' : '효과음을 껐어요 🔇');
+  });
+
+  document.getElementById('tabBtnStudy').addEventListener('click', () => switchTab('study'));
+  document.getElementById('tabBtnReport').addEventListener('click', () => switchTab('report'));
+  document.getElementById('btnNextQuestion').addEventListener('click', () => {
+    session.index += 1;
+    loadCurrentQuestion();
+  });
+  document.getElementById('btnMore5').addEventListener('click', () => startSession(5, null));
+  document.getElementById('btnMore10').addEventListener('click', () => startSession(10, null));
+  document.getElementById('btnGoReport').addEventListener('click', () => switchTab('report'));
+  document.getElementById('btnPracticeWeak').addEventListener('click', () => startSession(5, null, true));
+  document.getElementById('btnOpenProfile').addEventListener('click', openProfileModal);
+  document.getElementById('btnProfileFromReport').addEventListener('click', openProfileModal);
+  document.getElementById('btnOpenPreset').addEventListener('click', openPresetModal);
+  document.getElementById('btnPresetFromReport').addEventListener('click', openPresetModal);
+  document.getElementById('btnResetConfirm').addEventListener('click', openResetModal);
+  document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modalOverlay') closeModal();
+  });
+
+  // Export & Import JSON backup
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `haru-math-10-backup-${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('백업 JSON 파일을 저장했어요.');
+  });
+
+  document.getElementById('inputImportJson').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (parsed && parsed.skills) {
+          appState = parsed;
+          saveState();
+          renderReportUI();
+          updateHeaderStats();
+          showToast('백업 기록을 복원했어요!');
+        } else {
+          showToast('올바른 하루수학 백업 파일이 아니에요.');
+        }
+      } catch (err) {
+        showToast('파일을 읽지 못했어요.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.querySelectorAll('.sem-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeSemFilter = btn.dataset.sem;
+      document.querySelectorAll('.sem-filter-btn').forEach(b => {
+        b.className = b.dataset.sem === activeSemFilter
+          ? 'sem-filter-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-xs'
+          : 'sem-filter-btn px-2.5 py-1 rounded-lg text-slate-600';
+      });
+      renderReportUI();
+    });
+  });
+
+  // Keyboard shortcuts for PC (1-4 to pick, Enter for next, H for hint, D for scratchpad)
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (!document.getElementById('modalOverlay').classList.contains('hidden')) return;
+    if (document.getElementById('viewStudy').classList.contains('hidden')) return;
+    if (!session.answered && ['1','2','3','4'].includes(e.key)) {
+      handleAnswer(Number(e.key) - 1, false);
+    } else if (session.answered && e.key === 'Enter') {
+      session.index += 1;
+      loadCurrentQuestion();
+    } else if (e.key === 'h' || e.key === 'H') {
+      document.getElementById('btnShowHint').click();
+    } else if (e.key === 'd' || e.key === 'D') {
+      document.getElementById('btnToggleScratch').click();
+    }
+  });
+
+  // Boot directly into today's adaptive session
+  startSession(appState.profile.dailyGoal || 10, null);
+})();
+</script>
+</body>
+</html>
