@@ -113,8 +113,8 @@
     <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2.5">
       <!-- Brand + Child Profile Pill -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-sm shadow-indigo-500/25 relative">
+        <button id="btnBrandHome" type="button" class="flex items-center gap-2 shrink-0 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-sm shadow-indigo-500/25 relative group-hover:scale-105 transition">
             <span class="text-white font-black text-[15px] tracking-tighter leading-none">10</span>
             <span class="w-2 h-2 rounded-full bg-amber-300 absolute -top-0.5 -right-0.5 ring-2 ring-white"></span>
           </div>
@@ -122,7 +122,7 @@
             <div class="font-extrabold text-[#191F28] text-[15px] sm:text-base tracking-tight">하루수학</div>
             <div class="hidden sm:block text-[10px] font-semibold text-slate-400 tracking-tight">매일 10문제 맞춤 수학</div>
           </div>
-        </div>
+        </button>
 
         <button id="btnOpenProfile" type="button" class="hidden sm:inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-[#F5F4EF] hover:bg-indigo-50 border border-[#E7E5DE] hover:border-indigo-200 transition group" title="아이 프로필·목표 설정">
           <span id="headerAvatar" class="w-6 h-6 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-2xs"></span>
@@ -138,10 +138,13 @@
         </div>
 
         <nav class="flex items-center bg-[#F1F0EA] p-1 rounded-2xl" role="tablist">
-          <button id="tabBtnStudy" type="button" class="px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs">
-            오늘의 학습
+          <button id="tabBtnHome" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs">
+            홈
           </button>
-          <button id="tabBtnReport" type="button" class="px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition">
+          <button id="tabBtnStudy" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition">
+            학습하기
+          </button>
+          <button id="tabBtnReport" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition">
             학부모 리포트
           </button>
         </nav>
@@ -156,13 +159,109 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7 safe-bottom">
 
+    <!-- ==================== TAB 0: HUB MAIN PAGE ==================== -->
+    <section id="viewHome" class="space-y-5 fade-in">
+
+      <!-- Hero Daily Mission Card -->
+      <div class="brand-card rounded-[28px] p-5 sm:p-8 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-indigo-50/90 pointer-events-none"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex items-start gap-4">
+            <div id="homeMascotAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#FAF9F5] border border-[#E7E5DE] flex items-center justify-center shrink-0 shadow-xs overflow-hidden"></div>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="homeDiagBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">2022 개정 초1~2 맞춤</span>
+                <span id="homeGoalBadge" class="text-xs font-bold text-[#6B7684]">오늘 0 / 10문제</span>
+              </div>
+              <h1 id="homeGreeting" class="text-xl sm:text-2xl font-black text-[#191F28] tracking-tight break-keep">
+                우리 아이, 오늘의 10문제 시작해 볼까요?
+              </h1>
+              <p id="homeSubMsg" class="text-xs sm:text-sm text-[#4E5968] font-medium leading-relaxed break-keep">
+                3분 실력 진단으로 정확한 출발점을 찾고, 교과서 단원별 시각 개념 카드와 맞춤 10문제로 매일 성장해요.
+              </p>
+              <!-- Daily Goal Progress Bar -->
+              <div class="pt-1 max-w-md">
+                <div class="h-2.5 w-full rounded-full bg-[#EFECE5] overflow-hidden">
+                  <div id="homeGoalBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0 md:min-w-[220px]">
+            <button id="btnHomeStartDaily" type="button" class="tactile-primary w-full px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-[15px] flex items-center justify-center gap-2">
+              오늘의 10문제 시작 →
+            </button>
+            <button id="btnHomeStartDiag" type="button" class="w-full px-5 py-3 rounded-2xl bg-[#FAF9F5] hover:bg-indigo-50 border-2 border-[#E7E5DE] hover:border-indigo-200 text-[#191F28] hover:text-indigo-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              3분 실력 진단하기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column Action Strip: Wrong-Note Clinic + Weekly Habit -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Wrong-Answer Twin Clinic -->
+        <div class="brand-card rounded-[24px] p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-extrabold mb-1.5">오답 쌍둥이 클리닉</div>
+              <h2 class="text-base sm:text-[17px] font-black text-[#191F28]">틀린 유형만 콕 집어 복습해요</h2>
+              <p id="homeWrongSummary" class="text-xs text-[#6B7684] mt-1 font-medium">아직 틀린 문제가 없어요. 약점 단원 5문제로 워밍업할 수 있어요.</p>
+            </div>
+            <span id="homeWrongCount" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold shrink-0">0개</span>
+          </div>
+          <button id="btnHomeStartWeak" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-extrabold text-xs sm:text-[13px] transition">
+            약점·오답 쌍둥이 5문제 풀기 →
+          </button>
+        </div>
+
+        <!-- Weekly Attendance & Stars -->
+        <div class="brand-card rounded-[24px] p-5 flex flex-col justify-between gap-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-emerald-700 mb-0.5">이번 주 수학 습관</div>
+              <h2 class="text-base sm:text-[17px] font-black text-[#191F28]">매일 10문제 출석 도장</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="homeStreakBadge" class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-extrabold">0일 연속</span>
+              <span id="homeStarsBadge" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-extrabold">★ 0</span>
+            </div>
+          </div>
+          <div id="homeWeeklyStamps" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 2022 Curriculum Unit Roadmap with Concept Cards -->
+      <div class="brand-card rounded-[28px] p-5 sm:p-7 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-extrabold text-indigo-600 mb-0.5">2022 개정 교육과정 · 4대 영역</div>
+            <h2 class="text-lg sm:text-xl font-black text-[#191F28] tracking-tight">교과서 단원별 개념 카드 &amp; 집중 학습</h2>
+          </div>
+          <div id="homeSemTabs" class="inline-flex bg-[#F1F0EA] p-1 rounded-xl self-start sm:self-auto">
+            <button type="button" data-hsem="1-1" class="home-sem-btn px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] transition">초1-1</button>
+            <button type="button" data-hsem="1-2" class="home-sem-btn px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] transition">초1-2</button>
+            <button type="button" data-hsem="2-1" class="home-sem-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition">초2-1</button>
+            <button type="button" data-hsem="2-2" class="home-sem-btn px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] transition">초2-2</button>
+          </div>
+        </div>
+        <div id="homeCurriculumGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+    </section>
+
     <!-- ==================== TAB 1: KID STUDY VIEW ==================== -->
-    <section id="viewStudy" class="space-y-4 max-w-[760px] mx-auto transition-all duration-200">
+    <section id="viewStudy" class="hidden space-y-4 max-w-[760px] mx-auto transition-all duration-200">
 
       <!-- Slim Integrated Progress Rail -->
       <div class="px-1">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnBackToHome" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#F4F3EE] border border-[#E7E5DE] text-[#4E5968] text-xs font-extrabold transition shadow-2xs">
+              ← 홈
+            </button>
             <span id="progressLabel" class="text-sm sm:text-[15px] font-extrabold text-[#191F28] tracking-tight">1 / 10</span>
             <span id="slotRoleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">강점 워밍업</span>
             <span id="comboPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">2연속 정답</span>
@@ -221,11 +320,23 @@
           <!-- Collapsible Hint Box -->
           <div id="hintBox" class="hidden mb-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 p-4 text-xs sm:text-sm text-amber-950 fade-in"></div>
 
-          <!-- 4 Tactile Game-Grade Choices -->
+          <!-- 4 Tactile Game-Grade Choices (Step 1: Select without immediate grading) -->
           <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mt-2"></div>
 
-          <!-- Clean Bottom Action Toolbar (Hint + Scratchpad + Don't Know) -->
+          <!-- Step 2: Explicit Confirm Button (Prevents mis-taps) -->
+          <div id="confirmRow" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <span id="selectedChoiceHint" class="text-xs font-semibold text-[#6B7684]">보기를 먼저 고른 뒤 아래 버튼을 눌러 정답을 확인해요.</span>
+            <button id="btnConfirmAnswer" type="button" disabled class="tactile-primary w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-[#E7E5DE] disabled:text-[#8B95A1] disabled:shadow-none disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base transition">
+              정답 확인하기
+            </button>
+          </div>
+
+          <!-- Clean Bottom Action Toolbar (Concept Card + Hint + Scratchpad + Don't Know) -->
           <div class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-[#F1EFEA]">
+            <button id="btnShowConcept" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-xs sm:text-[13px] font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              개념 카드
+            </button>
             <button id="btnShowHint" type="button" aria-controls="hintBox" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs sm:text-[13px] font-bold transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
               <span id="hintToggleLabel">힌트 열기</span>
@@ -241,7 +352,7 @@
 
           <!-- Subtle PC Keyboard Shortcut Bar -->
           <div class="hidden lg:flex items-center justify-between text-[11px] font-medium text-[#8B95A1] mt-3">
-            <span>단축키 <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">4</kbd> 선택 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">Enter</kbd> 다음 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">H</kbd> 힌트 열기/닫기 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">D</kbd> 연습장</span>
+            <span>단축키 <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">4</kbd> 보기 고르기 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">Enter</kbd> 정답 확인 / 다음 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">H</kbd> 힌트 열기/닫기 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">D</kbd> 연습장</span>
             <span>실시간 레벨 자동 저장</span>
           </div>
 
@@ -323,6 +434,44 @@
           <button id="btnGoReport" type="button" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm transition">
             부모 리포트 보기
           </button>
+          <button id="btnCompleteGoHome" type="button" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[#FAF9F5] hover:bg-[#EFECE5] border border-[#E7E5DE] text-[#333D4B] font-extrabold text-sm transition">
+            홈으로
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Minute Diagnostic Result Card -->
+      <div id="diagnosticResultCard" class="hidden brand-card rounded-[28px] p-6 sm:p-8 space-y-5 pop-in">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">3분 실력 진단 완료</div>
+          <h2 id="diagResultTitle" class="text-2xl sm:text-3xl font-black text-[#191F28] tracking-tight">맞춤 출발점이 설정되었어요!</h2>
+          <p id="diagResultSub" class="text-sm text-[#4E5968] font-medium">초1-1~초2-2 핵심 8문항 결과를 바탕으로 실시간 레벨을 자동 보정했어요.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-4 text-center">
+            <div class="text-[11px] font-bold text-indigo-600">추천 시작 학기</div>
+            <div id="diagRecSem" class="text-xl font-black text-indigo-800 mt-1">초2-1</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-4 text-center">
+            <div class="text-[11px] font-bold text-emerald-700">진단 정답 수</div>
+            <div id="diagScoreStat" class="text-xl font-black text-emerald-800 mt-1">0 / 8</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-100 p-4 text-center">
+            <div class="text-[11px] font-bold text-amber-700">우선 보강 단원</div>
+            <div id="diagWeakUnit" class="text-sm sm:text-base font-black text-amber-900 mt-1.5 break-keep">-</div>
+          </div>
+        </div>
+
+        <div id="diagBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+          <button id="btnDiagStartDaily" type="button" class="tactile-primary w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base">
+            맞춤 10문제 바로 시작 →
+          </button>
+          <button id="btnDiagGoHome" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#FAF9F5] hover:bg-[#EFECE5] border border-[#E7E5DE] text-[#333D4B] font-extrabold text-sm transition">
+            허브 홈으로
+          </button>
         </div>
       </div>
 
@@ -375,7 +524,7 @@
       <!-- 5 Domain Balance + Recent Wrong-Answer Notebook (Side-by-Side on Tablet Landscape / PC) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="brand-card rounded-[24px] p-5 sm:p-6">
-          <h3 class="font-black text-slate-900 text-sm sm:text-base mb-1">📊 5대 영역 실시간 밸런스</h3>
+          <h3 class="font-black text-slate-900 text-sm sm:text-base mb-1">📊 2022 개정 4대 영역 실시간 밸런스</h3>
           <p class="text-xs text-slate-500 mb-3.5">각 영역에 속한 세부 스킬의 실시간 숙련도 평균입니다.</p>
           <div id="domainBars" class="space-y-3"></div>
         </div>
@@ -441,7 +590,7 @@
 
   <!-- In-Page Modal -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 pop-in">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-full overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4 pop-in">
       <div class="flex items-center justify-between">
         <h3 id="modalTitle" class="text-lg font-black text-slate-900">설정</h3>
         <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
@@ -499,6 +648,10 @@
     playTone(230, 0.22, 'sine', 0.11, 0.10);
   }
 
+  function sfxSelect() {
+    playTone(440, 0.06, 'sine', 0, 0.08);
+  }
+
   function sfxComplete() {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       playTone(f, 0.26, 'triangle', i * 0.1, 0.16);
@@ -506,41 +659,40 @@
   }
 
   // =========================================================================
-  // 2. SKILL TREE (20 MICRO-SKILLS, 초1-1 ~ 초2-2)
+  // 2. SKILL TREE (20 MICRO-SKILLS, 2022 개정 수학과 4대 영역, 초1-1 ~ 초2-2)
   // =========================================================================
   const DOMAINS = {
-    calc:    { id: 'calc',    label: '수와 연산',      color: 'bg-indigo-500' },
-    geo:     { id: 'geo',     label: '도형',           color: 'bg-emerald-500' },
-    measure: { id: 'measure', label: '측정(시각·길이)', color: 'bg-amber-500' },
-    data:    { id: 'data',    label: '규칙·자료',      color: 'bg-sky-500' },
-    word:    { id: 'word',    label: '문장제·응용',    color: 'bg-violet-500' },
+    calc:     { id: 'calc',     label: '수와 연산',   color: 'bg-indigo-500' },
+    relation: { id: 'relation', label: '변화와 관계', color: 'bg-violet-500' },
+    geo_meas: { id: 'geo_meas', label: '도형과 측정', color: 'bg-emerald-500' },
+    data:     { id: 'data',     label: '자료와 가능성', color: 'bg-sky-500' },
   };
 
   const SKILLS = [
     // 1-1
-    { id: 's11_num',       sem: '1-1', name: '9·50까지의 수',              domain: 'calc',    prereq: null,            targetSec: 10 },
-    { id: 's11_addsub',    sem: '1-1', name: '9 이하 모으기·덧뺄셈',        domain: 'calc',    prereq: 's11_num',       targetSec: 10 },
-    { id: 's11_shape',     sem: '1-1', name: '입체 모양 찾기',              domain: 'geo',     prereq: null,            targetSec: 12 },
-    { id: 's11_compare',   sem: '1-1', name: '길이·무게·들이 비교',         domain: 'measure', prereq: null,            targetSec: 12 },
-    { id: 's11_word',      sem: '1-1', name: '1-1 덧뺄셈 문장제',           domain: 'word',    prereq: 's11_addsub',    targetSec: 18 },
+    { id: 's11_num',       sem: '1-1', name: '9·50까지의 수',              domain: 'calc',     prereq: null,            targetSec: 10 },
+    { id: 's11_addsub',    sem: '1-1', name: '9 이하 모으기·덧뺄셈',        domain: 'calc',     prereq: 's11_num',       targetSec: 10 },
+    { id: 's11_shape',     sem: '1-1', name: '입체 모양 찾기',              domain: 'geo_meas', prereq: null,            targetSec: 12 },
+    { id: 's11_compare',   sem: '1-1', name: '길이·무게·들이 비교',         domain: 'geo_meas', prereq: null,            targetSec: 12 },
+    { id: 's11_word',      sem: '1-1', name: '1-1 덧뺄셈 문장제',           domain: 'relation', prereq: 's11_addsub',    targetSec: 18 },
     // 1-2
-    { id: 's12_num',       sem: '1-2', name: '100까지의 수',                domain: 'calc',    prereq: 's11_num',       targetSec: 10 },
-    { id: 's12_addsub_no', sem: '1-2', name: '받아올림 없는 두 자리 덧뺄셈',  domain: 'calc',    prereq: 's12_num',       targetSec: 14 },
-    { id: 's12_carry1',    sem: '1-2', name: '받아올림·내림 한 자리 덧뺄셈',  domain: 'calc',    prereq: 's11_addsub',    targetSec: 12 },
-    { id: 's12_clock',     sem: '1-2', name: '평면 모양과 시각 읽기',        domain: 'measure', prereq: 's11_shape',     targetSec: 14 },
-    { id: 's12_pattern',   sem: '1-2', name: '수·모양 규칙 찾기',           domain: 'data',    prereq: 's12_num',       targetSec: 15 },
+    { id: 's12_num',       sem: '1-2', name: '100까지의 수',                domain: 'calc',     prereq: 's11_num',       targetSec: 10 },
+    { id: 's12_addsub_no', sem: '1-2', name: '받아올림 없는 두 자리 덧뺄셈',  domain: 'calc',     prereq: 's12_num',       targetSec: 14 },
+    { id: 's12_carry1',    sem: '1-2', name: '받아올림·내림 한 자리 덧뺄셈',  domain: 'calc',     prereq: 's11_addsub',    targetSec: 12 },
+    { id: 's12_clock',     sem: '1-2', name: '평면 모양과 시각 읽기',        domain: 'geo_meas', prereq: 's11_shape',     targetSec: 14 },
+    { id: 's12_pattern',   sem: '1-2', name: '수·모양 규칙 찾기',           domain: 'relation', prereq: 's12_num',       targetSec: 15 },
     // 2-1
-    { id: 's21_num3',      sem: '2-1', name: '세 자리 수·자릿값',           domain: 'calc',    prereq: 's12_num',       targetSec: 12 },
-    { id: 's21_carry2',    sem: '2-1', name: '받아올림 두 자리 덧셈',        domain: 'calc',    prereq: 's12_carry1',    targetSec: 18 },
-    { id: 's21_borrow2',   sem: '2-1', name: '받아내림 두 자리 뺄셈',        domain: 'calc',    prereq: 's12_carry1',    targetSec: 20 },
-    { id: 's21_shape_len', sem: '2-1', name: '도형·cm 길이 재기',           domain: 'geo',     prereq: 's12_clock',     targetSec: 15 },
-    { id: 's21_mul_word',  sem: '2-1', name: '곱셈 의미·□ 구하기·문장제',    domain: 'word',    prereq: 's21_carry2',    targetSec: 22 },
+    { id: 's21_num3',      sem: '2-1', name: '세 자리 수·자릿값',           domain: 'calc',     prereq: 's12_num',       targetSec: 12 },
+    { id: 's21_carry2',    sem: '2-1', name: '받아올림 두 자리 덧셈',        domain: 'calc',     prereq: 's12_carry1',    targetSec: 18 },
+    { id: 's21_borrow2',   sem: '2-1', name: '받아내림 두 자리 뺄셈',        domain: 'calc',     prereq: 's12_carry1',    targetSec: 20 },
+    { id: 's21_shape_len', sem: '2-1', name: '도형·cm 길이 재기',           domain: 'geo_meas', prereq: 's12_clock',     targetSec: 15 },
+    { id: 's21_mul_word',  sem: '2-1', name: '곱셈 의미·□ 구하기·문장제',    domain: 'relation', prereq: 's21_carry2',    targetSec: 22 },
     // 2-2
-    { id: 's22_num4',      sem: '2-2', name: '네 자리 수·크기 비교',         domain: 'calc',    prereq: 's21_num3',      targetSec: 14 },
-    { id: 's22_gugu',      sem: '2-2', name: '곱셈구구 (2~9단)',            domain: 'calc',    prereq: 's21_mul_word',  targetSec: 10 },
-    { id: 's22_len_m',     sem: '2-2', name: 'm·cm 길이 환산과 계산',        domain: 'measure', prereq: 's21_shape_len', targetSec: 18 },
-    { id: 's22_time',      sem: '2-2', name: '시각과 시간 (60분·1일)',       domain: 'measure', prereq: 's12_clock',     targetSec: 18 },
-    { id: 's22_data',      sem: '2-2', name: '표·그래프·수 배열 규칙',       domain: 'data',    prereq: 's12_pattern',   targetSec: 18 },
+    { id: 's22_num4',      sem: '2-2', name: '네 자리 수·크기 비교',         domain: 'calc',     prereq: 's21_num3',      targetSec: 14 },
+    { id: 's22_gugu',      sem: '2-2', name: '곱셈구구 (2~9단)',            domain: 'calc',     prereq: 's21_mul_word',  targetSec: 10 },
+    { id: 's22_len_m',     sem: '2-2', name: 'm·cm 길이 환산과 계산',        domain: 'geo_meas', prereq: 's21_shape_len', targetSec: 18 },
+    { id: 's22_time',      sem: '2-2', name: '시각과 시간 (60분·1일)',       domain: 'geo_meas', prereq: 's12_clock',     targetSec: 18 },
+    { id: 's22_data',      sem: '2-2', name: '표·그래프·수 배열 규칙',       domain: 'data',     prereq: 's12_pattern',   targetSec: 18 },
   ];
 
   const SKILL_MAP = Object.fromEntries(SKILLS.map(s => [s.id, s]));
@@ -1055,6 +1207,8 @@
       totalSolved: 0,
       skills,
       wrongNotes: [],
+      diagnosticDone: false,
+      lastDiagnostic: null,
     };
   }
 
@@ -1071,6 +1225,8 @@
           if (typeof parsed.soundOn !== 'boolean') parsed.soundOn = true;
           if (!Array.isArray(parsed.attendanceDates)) parsed.attendanceDates = [];
           if (!Array.isArray(parsed.wrongNotes)) parsed.wrongNotes = [];
+          if (typeof parsed.diagnosticDone !== 'boolean') parsed.diagnosticDone = false;
+          if (!('lastDiagnostic' in parsed)) parsed.lastDiagnostic = null;
           if (parsed.lastStudyDate && parsed.lastStudyDate !== todayStr()) {
             parsed.todaySolved = 0;
           }
@@ -1289,6 +1445,8 @@
       });
     }
 
+    const diagnosedStart = SKILLS.filter(s => s.sem === appState.lastDiagnostic?.recommendedSem)
+      .sort((a, b) => appState.skills[a.id].score - appState.skills[b.id].score);
     const pickWarmup = () => strong.length > 0 ? strong[randInt(0, strong.length - 1)].id : (unlockedNext[0]?.id || 's11_num');
     const pickWeak = (i) => weak.length > 0 ? weak[i % weak.length].id : (unlockedNext[i % Math.max(1, unlockedNext.length)]?.id || 's21_carry2');
     const pickNext = (i) => {
@@ -1301,7 +1459,7 @@
     for (let i = 0; i < count; i++) {
       if (count >= 10) {
         if (i < 2) {
-          const sk = pickWarmup();
+          const sk = diagnosedStart[i]?.id || pickWarmup();
           slots.push({ role: 'warmup', roleLabel: '강점 워밍업', skillId: sk, level: Math.max(1, appState.skills[sk].level) });
         } else if (i < count - 4) {
           const sk = pickWeak(i - 2);
@@ -1332,6 +1490,17 @@
     return slots;
   }
 
+  const DIAGNOSTIC_PLAN = [
+    { skillId: 's11_addsub',    level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 1-1' },
+    { skillId: 's12_carry1',    level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 1-2' },
+    { skillId: 's12_clock',     level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 1-2' },
+    { skillId: 's21_num3',      level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 2-1' },
+    { skillId: 's21_carry2',    level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 2-1' },
+    { skillId: 's21_borrow2',   level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 2-1' },
+    { skillId: 's21_shape_len', level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 2-1' },
+    { skillId: 's22_gugu',      level: 2, role: 'diag', roleLabel: '3분 실력 진단 · 2-2' },
+  ];
+
   function startSession(count = null, focusSkillId = null, weakOnly = false) {
     const goalCount = count || appState.profile.dailyGoal || 10;
     session = {
@@ -1340,17 +1509,42 @@
       slots: buildAdaptiveSlots(goalCount, focusSkillId, weakOnly),
       index: 0, results: [], usedPrompts: new Set(),
       currentQ: null, qStartTime: 0, answered: false,
+      selectedChoice: null,
       adaptNotice: null, combo: 0, starsEarned: 0,
     };
     document.getElementById('completeCard').classList.add('hidden');
+    document.getElementById('diagnosticResultCard').classList.add('hidden');
     document.getElementById('questionCard').classList.remove('hidden');
-    switchTab('study');
+    switchTab('study', false);
+    loadCurrentQuestion();
+  }
+
+  function startDiagnostic() {
+    session = {
+      mode: 'diagnostic',
+      focusSkillId: null,
+      targetCount: DIAGNOSTIC_PLAN.length,
+      slots: DIAGNOSTIC_PLAN.map(item => ({ ...item })),
+      index: 0, results: [], usedPrompts: new Set(),
+      currentQ: null, qStartTime: 0, answered: false,
+      selectedChoice: null,
+      adaptNotice: { tone: 'indigo', text: '초1-1~초2-2 핵심 8문항으로 정확한 출발점을 찾아요. 중간 채점 없이 차분하게 풀어보세요!' },
+      combo: 0, starsEarned: 0,
+    };
+    document.getElementById('completeCard').classList.add('hidden');
+    document.getElementById('diagnosticResultCard').classList.add('hidden');
+    document.getElementById('questionCard').classList.remove('hidden');
+    switchTab('study', false);
     loadCurrentQuestion();
   }
 
   function loadCurrentQuestion() {
     if (session.index >= session.targetCount) {
-      showSessionComplete();
+      if (session.mode === 'diagnostic') {
+        finishDiagnostic();
+      } else {
+        showSessionComplete();
+      }
       return;
     }
     const slot = session.slots[session.index];
@@ -1358,9 +1552,115 @@
     session.usedPrompts.add(q.prompt);
     session.currentQ = q;
     session.answered = false;
+    session.selectedChoice = null;
     session.qStartTime = Date.now();
     clearScratch();
     renderStudyUI();
+  }
+
+  function selectChoice(idx) {
+    if (session.answered || !session.currentQ || !(idx in session.currentQ.choices)) return;
+    session.selectedChoice = idx;
+    sfxSelect();
+    const btns = document.querySelectorAll('#choicesGrid button');
+    btns.forEach((btn, i) => {
+      const numBadge = btn.querySelector('.choice-num-badge');
+      btn.setAttribute('aria-pressed', String(i === idx));
+      if (i === idx) {
+        btn.className = 'tactile-choice w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/85 ring-4 ring-indigo-100 text-indigo-950 font-extrabold text-base sm:text-[18px] flex items-center gap-3.5 group';
+        if (numBadge) numBadge.className = 'choice-num-badge w-8 h-8 rounded-xl bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 transition';
+      } else {
+        btn.className = 'tactile-choice w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl text-[#191F28] font-extrabold text-base sm:text-[18px] flex items-center gap-3.5 group';
+        if (numBadge) numBadge.className = 'choice-num-badge w-8 h-8 rounded-xl bg-[#F4F3EE] group-hover:bg-indigo-100 text-[#4E5968] group-hover:text-indigo-700 text-xs font-extrabold flex items-center justify-center shrink-0 transition';
+      }
+    });
+    const confirmBtn = document.getElementById('btnConfirmAnswer');
+    confirmBtn.disabled = false;
+    const hintEl = document.getElementById('selectedChoiceHint');
+    hintEl.textContent = session.mode === 'diagnostic'
+      ? `${idx + 1}번 보기를 골랐어요. 바꿀 수 있고, 준비되면 제출하세요.`
+      : `${idx + 1}번 보기를 골랐어요. 다른 보기를 눌러 바꿀 수도 있어요!`;
+  }
+
+  function finishDiagnostic() {
+    setScratchOpen(false);
+    document.getElementById('questionCard').classList.add('hidden');
+    document.getElementById('adaptBanner').classList.add('hidden');
+    document.getElementById('diagnosticResultCard').classList.remove('hidden');
+
+    const total = session.results.length;
+    const correctCnt = session.results.filter(r => r.isCorrect).length;
+
+    const semStats = { '1-1': { ok: 0, n: 0 }, '1-2': { ok: 0, n: 0 }, '2-1': { ok: 0, n: 0 }, '2-2': { ok: 0, n: 0 } };
+    const weakNames = [];
+    session.results.forEach(r => {
+      const meta = SKILL_MAP[r.skillId];
+      const st = appState.skills[r.skillId];
+      st.attempts += 1;
+      st.totalSec += r.sec;
+      st.lastAt = Date.now();
+      if (r.isCorrect) st.correct += 1;
+      else st.errorTags[r.errorTag] = (st.errorTags[r.errorTag] || 0) + 1;
+      semStats[meta.sem].n += 1;
+      if (r.isCorrect) {
+        semStats[meta.sem].ok += 1;
+        st.score = Math.max(st.score, 82);
+        st.level = Math.max(st.level, 3);
+      } else {
+        st.score = Math.min(st.score || 38, 38);
+        st.level = 1;
+        weakNames.push(meta.name);
+      }
+    });
+
+    let recSem = '1-1';
+    if (semStats['1-1'].ok === semStats['1-1'].n) {
+      recSem = '1-2';
+      SKILLS.filter(s => s.sem === '1-1').forEach(s => { appState.skills[s.id].score = Math.max(appState.skills[s.id].score, 85); appState.skills[s.id].level = Math.max(appState.skills[s.id].level, 3); });
+      if (semStats['1-2'].ok >= 2) {
+        recSem = '2-1';
+        SKILLS.filter(s => s.sem === '1-2' && !session.results.some(r => r.skillId === s.id && !r.isCorrect)).forEach(s => { appState.skills[s.id].score = Math.max(appState.skills[s.id].score, 82); appState.skills[s.id].level = Math.max(appState.skills[s.id].level, 3); });
+        if (semStats['2-1'].ok >= 3) {
+          recSem = '2-2';
+        }
+      }
+    }
+
+    appState.diagnosticDone = true;
+    appState.lastDiagnostic = {
+      at: Date.now(),
+      correct: correctCnt,
+      total,
+      recommendedSem: recSem,
+      weakUnit: weakNames[0] || '전 단원 고르게 탄탄해요',
+    };
+    activeHomeSem = recSem;
+    saveState();
+    sfxComplete();
+    if (typeof confetti === 'function') {
+      confetti({ disableForReducedMotion: true, particleCount: 55, spread: 60, origin: { y: 0.6 } });
+    }
+
+    document.getElementById('diagResultTitle').textContent = `${appState.profile.name}의 추천 출발점은 초${recSem}이에요!`;
+    document.getElementById('diagRecSem').textContent = `초${recSem}`;
+    document.getElementById('diagScoreStat').textContent = `${correctCnt} / ${total}`;
+    document.getElementById('diagWeakUnit').textContent = appState.lastDiagnostic.weakUnit;
+
+    const bd = document.getElementById('diagBreakdown');
+    bd.innerHTML = session.results.map((r, i) => {
+      const m = SKILL_MAP[r.skillId];
+      return `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${r.isCorrect ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-rose-50/60 border-rose-200/80'}">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-[#6B7684]">${i + 1}번 · 초${m.sem}</div>
+            <div class="text-xs sm:text-[13px] font-extrabold text-[#191F28] truncate">${m.name}</div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${r.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+            ${r.isCorrect ? '통과' : '보강 필요'}
+          </span>
+        </div>`;
+    }).join('');
+    updateHeaderStats();
   }
 
   function handleAnswer(choiceIdx, isDontKnow = false) {
@@ -1375,6 +1675,16 @@
     const sec = Math.max(1, Math.round((Date.now() - session.qStartTime) / 1000));
     const isCorrect = !isDontKnow && choiceIdx === q.answer;
     const pickedTag = isCorrect ? '' : (isDontKnow ? '개념 미숙(모르겠어요)' : (q.errorTags[choiceIdx] || '단순 계산·개념 실수'));
+
+    if (session.mode === 'diagnostic') {
+      session.results.push({ skillId: slot.skillId, isCorrect, sec, errorTag: pickedTag });
+      sfxSelect();
+      session.index += 1;
+      loadCurrentQuestion();
+      return;
+    }
+
+    document.getElementById('confirmRow').classList.add('hidden');
 
     const prevScore = st.score;
     st.attempts += 1;
@@ -1507,6 +1817,7 @@
       }
     }
     fbExp.textContent = q.exp;
+    document.getElementById('btnNextQuestion').focus({ preventScroll: true });
     document.getElementById('btnNextQuestion').textContent =
       session.index + 1 >= session.targetCount ? '오늘 결과 보기 🏆' : '다음 문제 →';
 
@@ -1542,9 +1853,11 @@
     document.getElementById('btnToggleSound').innerHTML = appState.soundOn ? SOUND_ON_SVG : SOUND_OFF_SVG;
     document.getElementById('todaySolvedBadge').textContent = `오늘 ${appState.todaySolved} / ${appState.profile.dailyGoal}`;
     document.getElementById('sessionModeBadge').textContent =
-      session.mode === 'focus'
-        ? `집중 · ${SKILL_MAP[session.focusSkillId].name}`
-        : (session.mode === 'weak' ? '약점 집중 복습' : `자동 맞춤 ${session.targetCount}문제`);
+      session.mode === 'diagnostic'
+        ? '3분 실력 진단'
+        : (session.mode === 'focus'
+          ? `집중 · ${SKILL_MAP[session.focusSkillId].name}`
+          : (session.mode === 'weak' ? '약점 집중 복습' : `자동 맞춤 ${session.targetCount}문제`));
 
     const comboEl = document.getElementById('comboPill');
     if (session.combo >= 2) {
@@ -1582,7 +1895,9 @@
     for (let i = 0; i < session.targetCount; i++) {
       const d = document.createElement('div');
       if (i < session.results.length) {
-        d.className = session.results[i].isCorrect ? 'h-2.5 rounded-full bg-emerald-500' : 'h-2.5 rounded-full bg-rose-400';
+        d.className = session.mode === 'diagnostic'
+          ? 'h-2.5 rounded-full bg-indigo-400'
+          : (session.results[i].isCorrect ? 'h-2.5 rounded-full bg-emerald-500' : 'h-2.5 rounded-full bg-rose-400');
       } else if (i === session.index) {
         d.className = 'h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200';
       } else {
@@ -1620,14 +1935,28 @@
     setHintOpen(false);
     document.getElementById('btnDontKnow').disabled = false;
 
+    const isDiag = session.mode === 'diagnostic';
+    document.getElementById('btnShowHint').classList.toggle('hidden', isDiag);
+    document.getElementById('btnShowConcept').classList.toggle('hidden', isDiag);
+
+    const confirmRow = document.getElementById('confirmRow');
+    confirmRow.classList.remove('hidden');
+    const confirmBtn = document.getElementById('btnConfirmAnswer');
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = isDiag ? '답안 제출하고 다음으로 →' : '정답 확인하기';
+    document.getElementById('selectedChoiceHint').textContent = isDiag
+      ? '보기를 고른 뒤 제출 버튼을 눌러 다음 진단 문항으로 이동해요.'
+      : '보기를 먼저 고른 뒤 아래 버튼을 눌러 정답을 확인해요.';
+
     const grid = document.getElementById('choicesGrid');
     grid.innerHTML = '';
     q.choices.forEach((choiceText, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tactile-choice w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl text-[#191F28] font-extrabold text-base sm:text-[18px] flex items-center gap-3.5 group';
-      btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-[#F4F3EE] group-hover:bg-indigo-100 text-[#4E5968] group-hover:text-indigo-700 text-xs font-extrabold flex items-center justify-center shrink-0 transition">${idx + 1}</span><span class="break-keep leading-snug">${choiceText}</span>`;
-      btn.addEventListener('click', () => handleAnswer(idx, false));
+      btn.innerHTML = `<span class="choice-num-badge w-8 h-8 rounded-xl bg-[#F4F3EE] group-hover:bg-indigo-100 text-[#4E5968] group-hover:text-indigo-700 text-xs font-extrabold flex items-center justify-center shrink-0 transition">${idx + 1}</span><span class="break-keep leading-snug">${choiceText}</span>`;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => selectChoice(idx));
       grid.appendChild(btn);
     });
 
@@ -1830,17 +2159,385 @@
   // =========================================================================
   // 9. MODALS, TABS, KEYBOARD SHORTCUTS, EVENTS
   // =========================================================================
-  function switchTab(tab) {
+  let activeHomeSem = appState.lastDiagnostic?.recommendedSem || '2-1';
+
+  // =========================================================================
+  // 8.5. 15-SECOND VISUAL CONCEPT CARDS (SVG TEACHING DIAGRAMS)
+  // =========================================================================
+  function getConceptCard(skillId) {
+    const meta = SKILL_MAP[skillId] || SKILLS[0];
+    const examples = {
+      s11_num: ['물건을 하나씩 짝지어 세고, 10개씩 묶으면 큰 수도 쉽게 셀 수 있어요.', ['● ● ● ● ●', '● ● ● ● ●', '● ● ●'], ['점을 하나씩 빠짐없이 세어요.', '열 점을 한 묶음으로 봐요.', '10개와 3개를 합하면 13개예요.'], '같은 점을 두 번 세지 않도록 손가락으로 하나씩 짚어요.'],
+      s11_shape: ['입체 모양은 평평한 면과 둥근 부분을 살펴 구별해요.', ['▣ 상자 모양', '▤ 캔 모양', '● 공 모양'], ['상자는 모든 면이 평평해요.', '캔에는 평평한 두 면과 둥근 옆면이 있어요.', '공은 모난 곳이 없고 어느 쪽으로도 굴러요.'], '공 모양과 종이에 그린 동그라미를 구별해요.'],
+      s11_compare: ['무엇을 비교하는지에 따라 방법을 골라요.', ['길이: 시작점을 나란히', '무게: 저울로 비교', '들이: 같은 컵으로 비교'], ['길이는 시작점을 맞춰 더 멀리 닿는 쪽을 봐요.', '무게는 저울에서 내려간 쪽이 더 무거워요.', '들이는 같은 컵 몇 잔이 들어가는지 비교해요.'], '키가 큰 컵이 언제나 물을 더 많이 담는 것은 아니에요.'],
+      s12_addsub_no: ['받아올림 없는 덧셈은 일의 자리끼리, 십의 자리끼리 더해요.', ['23 + 14', '20 + 10 = 30', '3 + 4 = 7   →   37'], ['두 수를 십과 일로 나누어요.', '같은 자리끼리 더해요.', '30과 7을 합쳐 37을 만들어요.'], '십의 자리와 일의 자리를 섞어 더하지 않아요.'],
+      s12_pattern: ['반복되는 가장 짧은 묶음을 찾으면 다음 모양을 알 수 있어요.', ['● ▲ ▲  |  ● ▲ ▲', '● ▲ ?', '다음은 ▲'], ['앞부분부터 같은 순서가 반복되는지 봐요.', '● ▲ ▲를 한 묶음으로 나눠요.', '마지막 묶음에서 빈 자리에 올 모양을 골라요.'], '모양뿐 아니라 묶음 안에서 나오는 순서도 살펴요.'],
+      s22_data: ['표나 그래프를 볼 때는 먼저 항목과 한 칸의 크기를 확인해요.', ['사과  ■ ■ ■', '배     ■ ■', '■ 한 칸 = 1개'], ['제목에서 무엇을 비교하는지, 범례에서 한 칸의 크기를 확인해요.', '항목마다 칸을 세어 사과 3개, 배 2개를 읽어요.', '3 − 2 = 1, 사과가 1개 더 많아요.'], '한 칸이 항상 1개를 뜻하는 것은 아니에요.'],
+    };
+    if (examples[skillId]) {
+      const [oneLiner, rows, steps, pitfall] = examples[skillId];
+      return {
+        title: `${meta.name} 핵심 개념`, oneLiner, steps, pitfall,
+        svg: `<svg viewBox="0 0 320 120" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="${meta.name} 도식">${rows.map((text, i) => {
+          const y = 8 + i * 36;
+          return `<rect x="30" y="${y}" width="260" height="30" rx="8" fill="${['#EEF2FF','#ECFDF5','#FEF3C7'][i]}"/><text x="160" y="${y + 20}" text-anchor="middle" font-size="14" font-weight="800" fill="#191F28">${text}</text>`;
+        }).join('')}</svg>`,
+      };
+    }
+    if (skillId === 's21_carry2' || skillId === 's12_carry1') {
+      return {
+        title: `${meta.name} 핵심 개념`,
+        oneLiner: '일의 자리 합이 10 이상이면, 10개를 묶어 십의 자리로 1 올려요!',
+        svg: `<svg viewBox="0 0 320 132" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="받아올림 덧셈 도식">
+          <rect x="8" y="10" width="142" height="112" rx="14" fill="#EEF2FF" stroke="#C7D2FE"/>
+          <text x="79" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#4338CA">10개 묶어 올리기</text>
+          <rect x="22" y="42" width="14" height="58" rx="4" fill="#6366F1"/>
+          <rect x="42" y="42" width="14" height="58" rx="4" fill="#6366F1"/>
+          <rect x="68" y="42" width="66" height="34" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-dasharray="4 3"/>
+          <text x="101" y="63" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">7 + 5 = 12</text>
+          <text x="101" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#4338CA">→ 십 1개 + 일 2개</text>
+          <rect x="168" y="10" width="144" height="112" rx="14" fill="#FFFFFF" stroke="#E7E5DE"/>
+          <text x="240" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#333D4B">세로셈 자리 맞춤</text>
+          <circle cx="222" cy="46" r="10" fill="#EEF2FF" stroke="#4F46E5"/>
+          <text x="222" y="50" text-anchor="middle" font-size="11" font-weight="900" fill="#4338CA">1</text>
+          <text x="222" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">2</text>
+          <text x="252" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">7</text>
+          <text x="196" y="92" text-anchor="middle" font-size="16" font-weight="800" fill="#6B7684">+</text>
+          <text x="222" y="92" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">1</text>
+          <text x="252" y="92" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">5</text>
+          <line x1="188" y1="98" x2="274" y2="98" stroke="#191F28" stroke-width="2"/>
+          <text x="222" y="116" text-anchor="middle" font-size="18" font-weight="900" fill="#4F46E5">4</text>
+          <text x="252" y="116" text-anchor="middle" font-size="18" font-weight="900" fill="#059669">2</text>
+        </svg>`,
+        steps: [
+          '일의 자리 숫자끼리 먼저 더해요.',
+          '합이 10 이상이면 10을 십의 자리 위에 작게 1로 적어요.',
+          '십의 자리 숫자와 받아올림한 1을 빠뜨리지 않고 더해요.',
+        ],
+        pitfall: '주의! 일의 자리에서 올라온 1을 십의 자리에 더하는 것을 가장 자주 깜빡해요.',
+      };
+    }
+    if (skillId === 's21_borrow2') {
+      return {
+        title: `${meta.name} 핵심 개념`,
+        oneLiner: '일의 자리에서 못 빼면, 십의 자리에서 10을 빌려와서 빼요!',
+        svg: `<svg viewBox="0 0 320 132" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="받아내림 뺄셈 도식">
+          <rect x="8" y="10" width="144" height="112" rx="14" fill="#FFF1F2" stroke="#FECDD3"/>
+          <text x="80" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">십 1개를 일 10개로!</text>
+          <rect x="24" y="44" width="22" height="56" rx="5" fill="#FB7185" stroke="#E11D48"/>
+          <text x="35" y="76" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">10</text>
+          <path d="M52 72 L78 72" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="76,67 85,72 76,77" fill="#E11D48"/>
+          <rect x="90" y="46" width="48" height="52" rx="8" fill="#FFFFFF" stroke="#FDA4AF"/>
+          <text x="114" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#BE123C">10 + 2</text>
+          <text x="114" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#191F28">= 12</text>
+          <rect x="168" y="10" width="144" height="112" rx="14" fill="#FFFFFF" stroke="#E7E5DE"/>
+          <text x="240" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#333D4B">42 - 17 세로셈</text>
+          <text x="218" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#E11D48">3</text>
+          <text x="254" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#4F46E5">10</text>
+          <text x="218" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#9CA3AF">4</text>
+          <line x1="210" y1="68" x2="226" y2="62" stroke="#E11D48" stroke-width="2"/>
+          <text x="254" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">2</text>
+          <text x="194" y="92" text-anchor="middle" font-size="16" font-weight="800" fill="#6B7684">-</text>
+          <text x="218" y="92" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">1</text>
+          <text x="254" y="92" text-anchor="middle" font-size="18" font-weight="900" fill="#191F28">7</text>
+          <line x1="188" y1="98" x2="274" y2="98" stroke="#191F28" stroke-width="2"/>
+          <text x="218" y="116" text-anchor="middle" font-size="18" font-weight="900" fill="#E11D48">2</text>
+          <text x="254" y="116" text-anchor="middle" font-size="18" font-weight="900" fill="#059669">5</text>
+        </svg>`,
+        steps: [
+          '2에서 7을 못 빼므로 십의 자리 4에 빗금을 긋고 3으로 바꿔요.',
+          '빌려온 10과 2를 합친 12에서 7을 빼면 5가 돼요.',
+          '남은 십의 자리 3에서 1을 빼면 2 → 정답은 25!',
+        ],
+        pitfall: '주의! 7에서 2를 거꾸로 빼거나(큰 수 - 작은 수), 빌려준 십의 자리를 1 줄이지 않는 실수를 조심해요.',
+      };
+    }
+    if (skillId === 's12_clock' || skillId === 's22_time') {
+      return {
+        title: `${meta.name} 핵심 개념`,
+        oneLiner: '짧은 바늘은 시(시간), 긴 바늘은 분(큰 눈금 1칸 = 5분)을 가리켜요!',
+        svg: `<svg viewBox="0 0 320 132" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="시계 읽기 도식">
+          <circle cx="88" cy="66" r="52" fill="#FFFFFF" stroke="#4F46E5" stroke-width="4"/>
+          <text x="88" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#191F28">12</text>
+          <text x="128" y="70" text-anchor="middle" font-size="11" font-weight="900" fill="#191F28">3</text>
+          <text x="88" y="111" text-anchor="middle" font-size="11" font-weight="900" fill="#191F28">6</text>
+          <text x="48" y="70" text-anchor="middle" font-size="11" font-weight="900" fill="#191F28">9</text>
+          <line x1="88" y1="66" x2="112" y2="66" stroke="#E11D48" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="88" y1="66" x2="88" y2="32" stroke="#4F46E5" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="88" cy="66" r="4.5" fill="#191F28"/>
+          <rect x="160" y="18" width="150" height="96" rx="14" fill="#FAF9F5" stroke="#E7E5DE"/>
+          <text x="174" y="42" font-size="12" font-weight="900" fill="#E11D48">● 짧은 바늘 = 시</text>
+          <text x="174" y="64" font-size="12" font-weight="900" fill="#4F46E5">● 긴 바늘 = 분 (×5)</text>
+          <text x="174" y="86" font-size="11" font-weight="800" fill="#333D4B">1시간 = 60분</text>
+          <text x="174" y="103" font-size="11" font-weight="800" fill="#333D4B">하루(1일) = 24시간</text>
+        </svg>`,
+        steps: [
+          '짧은 바늘이 두 숫자 사이에 있으면 방금 지나온 숫자를 읽어요. (12와 1 사이에서는 12시)',
+          '긴 바늘이 숫자 6에 있으면 30분(반), 12에 있으면 정각이에요.',
+          '긴 바늘이 큰 눈금 한 칸 움직일 때마다 5분씩 늘어나요.',
+        ],
+        pitfall: '주의! 짧은 바늘이 다음 숫자에 가까워져도 아직 지나지 않았다면 앞의 시각으로 읽어요.',
+      };
+    }
+    if (skillId === 's21_shape_len' || skillId === 's22_len_m') {
+      return {
+        title: `${meta.name} 핵심 개념`,
+        oneLiner: '자의 눈금 0에 끝을 맞추어 재고, 1 m = 100 cm 관계를 기억해요!',
+        svg: `<svg viewBox="0 0 320 120" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="길이 재기 도식">
+          <rect x="26" y="24" width="176" height="22" rx="6" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+          <polygon points="202,24 222,35 202,46" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+          <rect x="26" y="56" width="268" height="36" rx="8" fill="#EEF2FF" stroke="#818CF8" stroke-width="2"/>
+          <line x1="26" y1="56" x2="26" y2="74" stroke="#4338CA" stroke-width="2.5"/>
+          <line x1="75" y1="56" x2="75" y2="72" stroke="#4338CA" stroke-width="2"/>
+          <line x1="124" y1="56" x2="124" y2="72" stroke="#4338CA" stroke-width="2"/>
+          <line x1="173" y1="56" x2="173" y2="72" stroke="#4338CA" stroke-width="2"/>
+          <line x1="222" y1="56" x2="222" y2="74" stroke="#E11D48" stroke-width="2.5"/>
+          <text x="26" y="86" text-anchor="middle" font-size="11" font-weight="900" fill="#4338CA">0</text>
+          <text x="75" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#4338CA">1</text>
+          <text x="124" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#4338CA">2</text>
+          <text x="173" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#4338CA">3</text>
+          <text x="222" y="86" text-anchor="middle" font-size="11" font-weight="900" fill="#E11D48">4 cm</text>
+          <text x="160" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">눈금 0에서 시작하지 않았다면 (끝 눈금 - 시작 눈금)!</text>
+        </svg>`,
+        steps: [
+          '물건의 한쪽 끝을 자의 눈금 0에 정확히 맞추어요.',
+          '만약 눈금 2에서 시작해 6에서 끝나면 6 - 2 = 4 cm예요.',
+          '100 cm는 1 m와 같고, 같은 단위끼리 더하고 빼요.',
+        ],
+        pitfall: '주의! 눈금 0이 아니라 1이나 2에서 시작한 물건의 길이를 끝 눈금 그대로 읽는 실수를 조심해요.',
+      };
+    }
+    if (skillId === 's22_gugu' || skillId === 's21_mul_word') {
+      return {
+        title: `${meta.name} 핵심 개념`,
+        oneLiner: '곱셈은 같은 수를 여러 번 더하는 묶음 계산이에요! (3씩 4묶음 = 3 × 4)',
+        svg: `<svg viewBox="0 0 320 124" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="곱셈 묶음 도식">
+          <rect x="14" y="14" width="64" height="72" rx="12" fill="#EEF2FF" stroke="#A5B4FC"/>
+          <rect x="88" y="14" width="64" height="72" rx="12" fill="#EEF2FF" stroke="#A5B4FC"/>
+          <rect x="162" y="14" width="64" height="72" rx="12" fill="#EEF2FF" stroke="#A5B4FC"/>
+          <rect x="236" y="14" width="64" height="72" rx="12" fill="#EEF2FF" stroke="#A5B4FC"/>
+          ${[46, 120, 194, 268].map(cx => `<circle cx="${cx}" cy="32" r="7" fill="#4F46E5"/><circle cx="${cx}" cy="50" r="7" fill="#4F46E5"/><circle cx="${cx}" cy="68" r="7" fill="#4F46E5"/>`).join('')}
+          <text x="160" y="110" text-anchor="middle" font-size="14" font-weight="900" fill="#191F28">3 + 3 + 3 + 3  =  3 × 4  =  12</text>
+        </svg>`,
+        steps: [
+          '한 묶음에 몇 개씩 들어 있는지 먼저 세어 봐요.',
+          '그 묶음이 모두 몇 묶음인지 곱해요.',
+          '같은 단에서 묶음이 하나 늘 때마다 한 묶음의 수만큼 더해져요.',
+        ],
+        pitfall: '주의! 3 × 4를 3 + 4 = 7로 더하는 실수와, 6×7·7×8·8×9처럼 헷갈리는 단을 조심해요.',
+      };
+    }
+    if (skillId === 's21_num3' || skillId === 's22_num4' || skillId === 's12_num') {
+      return {
+        title: `${meta.name} 핵심 개념`,
+        oneLiner: '숫자가 놓인 자리(천·백·십·일)에 따라 나타내는 값이 달라져요!',
+        svg: `<svg viewBox="0 0 320 120" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="자릿값 표 도식">
+          <rect x="14" y="14" width="90" height="88" rx="12" fill="#EEF2FF" stroke="#A5B4FC"/>
+          <text x="59" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#4338CA">백의 자리</text>
+          <text x="59" y="68" text-anchor="middle" font-size="24" font-weight="900" fill="#191F28">3</text>
+          <text x="59" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#4338CA">300</text>
+          <rect x="115" y="14" width="90" height="88" rx="12" fill="#ECFDF5" stroke="#6EE7B7"/>
+          <text x="160" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">십의 자리</text>
+          <text x="160" y="68" text-anchor="middle" font-size="24" font-weight="900" fill="#191F28">0</text>
+          <text x="160" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">0 (자리 지킴)</text>
+          <rect x="216" y="14" width="90" height="88" rx="12" fill="#FEF3C7" stroke="#FCD34D"/>
+          <text x="261" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">일의 자리</text>
+          <text x="261" y="68" text-anchor="middle" font-size="24" font-weight="900" fill="#191F28">5</text>
+          <text x="261" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">5</text>
+        </svg>`,
+        steps: [
+          '높은 자리(천·백의 자리)부터 차례대로 크기를 비교해요.',
+          '비어 있는 자리에는 반드시 0을 써서 자리를 지켜야 해요 (예: 305).',
+          '뛰어 세기를 할 때는 어느 자리 숫자가 바뀌는지 확인해요.',
+        ],
+        pitfall: '주의! 305를 35로 적거나, 백의 자리 숫자 3이 나타내는 값(300)을 그냥 3으로 답하지 않도록 조심해요.',
+      };
+    }
+    return {
+      title: `${meta.name} 핵심 개념`,
+      oneLiner: '전체와 부분, 또는 반복되는 규칙을 그림·표로 정리하면 답이 한눈에 보여요!',
+      svg: `<svg viewBox="0 0 320 116" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="전체와 부분 도식">
+        <rect x="108" y="10" width="104" height="36" rx="12" fill="#4F46E5"/>
+        <text x="160" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">전체 (합)</text>
+        <line x1="138" y1="46" x2="86" y2="70" stroke="#94A3B8" stroke-width="2.5"/>
+        <line x1="182" y1="46" x2="234" y2="70" stroke="#94A3B8" stroke-width="2.5"/>
+        <rect x="34" y="70" width="104" height="36" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="2"/>
+        <text x="86" y="93" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">부분 1</text>
+        <rect x="182" y="70" width="104" height="36" rx="12" fill="#FEF3C7" stroke="#FBBF24" stroke-width="2"/>
+        <text x="234" y="93" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E">부분 2</text>
+      </svg>`,
+      steps: [
+        '문제에서 알려준 수와 구해야 할 것을 먼저 동그라미 쳐요.',
+        '모으기(합)인지 가르기(차)인지, 또는 어떤 규칙이 반복되는지 찾아요.',
+        '구한 답을 문제에 다시 넣어 말이 되는지 확인해요.',
+      ],
+      pitfall: '주의! "모두 몇 개"인지 "몇 개 더 많은지" 끝말을 끝까지 읽고 식을 세워요.',
+    };
+  }
+
+  function openConceptModal(skillId, fromStudy = false) {
+    const card = getConceptCard(skillId);
+    const meta = SKILL_MAP[skillId] || SKILLS[0];
+    document.getElementById('modalTitle').textContent = `15초 시각 개념 카드 · 초${meta.sem}`;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <div class="space-y-3.5">
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 px-4 py-3">
+          <div class="text-xs font-extrabold text-indigo-700">${card.title}</div>
+          <div class="text-sm sm:text-[15px] font-black text-[#191F28] mt-0.5 break-keep">${card.oneLiner}</div>
+        </div>
+        <div class="rounded-2xl bg-[#FAF9F5] border border-[#E7E5DE] p-3">
+          ${card.svg}
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold text-[#4E5968]">3단계 풀이 비법</div>
+          ${card.steps.map((st, idx) => `
+            <div class="flex items-start gap-2 text-xs sm:text-[13px] text-[#333D4B] font-semibold">
+              <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+              <span class="break-keep">${st}</span>
+            </div>`).join('')}
+        </div>
+        <div class="rounded-xl bg-amber-50 border border-amber-200/80 px-3.5 py-2.5 text-xs font-bold text-amber-900 break-keep">
+          ${card.pitfall}
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          ${fromStudy
+            ? `<button id="btnConceptBackStudy" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">문제 풀기로 돌아가기</button>`
+            : `<button id="btnConceptStart5" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">이 단원 5문제 바로 풀기 →</button>`}
+        </div>
+      </div>
+    `;
+    const btnBack = document.getElementById('btnConceptBackStudy');
+    if (btnBack) btnBack.addEventListener('click', closeModal);
+    const btnStart5 = document.getElementById('btnConceptStart5');
+    if (btnStart5) btnStart5.addEventListener('click', () => { closeModal(); startSession(5, skillId); });
+    document.getElementById('modalOverlay').classList.remove('hidden');
+  }
+
+  // =========================================================================
+  // 8.6. HUB MAIN PAGE RENDERER
+  // =========================================================================
+  function renderHomeUI() {
+    updateHeaderStats();
+    const goal = appState.profile.dailyGoal || 10;
+    const pct = Math.min(100, Math.round((appState.todaySolved / goal) * 100));
+    document.getElementById('homeMascotAvatar').innerHTML = mascotSvg(appState.profile.avatar);
+    document.getElementById('homeGoalBadge').textContent = `오늘 ${appState.todaySolved} / ${goal}문제`;
+    document.getElementById('homeGoalBar').style.width = `${pct}%`;
+
+    const diagBadge = document.getElementById('homeDiagBadge');
+    const greeting = document.getElementById('homeGreeting');
+    const subMsg = document.getElementById('homeSubMsg');
+    const diagBtn = document.getElementById('btnHomeStartDiag');
+
+    if (appState.diagnosticDone && appState.lastDiagnostic) {
+      diagBadge.textContent = `진단 완료 · 추천 출발점 초${appState.lastDiagnostic.recommendedSem}`;
+      greeting.textContent = `${appState.profile.name}, 오늘의 ${goal}문제 시작해 볼까요?`;
+      subMsg.textContent = `최근 실력 진단(${appState.lastDiagnostic.correct}/${appState.lastDiagnostic.total})을 바탕으로 초${appState.lastDiagnostic.recommendedSem} 맞춤 문제가 준비되어 있어요.`;
+      diagBtn.innerHTML = `<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>3분 실력 진단 다시 하기`;
+    } else {
+      diagBadge.textContent = '2022 개정 초1~2 맞춤';
+      greeting.textContent = `${appState.profile.name}, 오늘의 ${goal}문제 시작해 볼까요?`;
+      subMsg.textContent = '3분 실력 진단으로 정확한 출발점을 찾고, 교과서 단원별 시각 개념 카드와 맞춤 10문제로 매일 성장해요.';
+      diagBtn.innerHTML = `<svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>3분 실력 진단하기`;
+    }
+    document.getElementById('btnHomeStartDaily').textContent = appState.todaySolved >= goal
+      ? `목표 달성! ${goal}문제 더 풀기 →`
+      : `오늘의 ${goal}문제 시작 →`;
+
+    const wrongCnt = (appState.wrongNotes || []).length;
+    document.getElementById('homeWrongCount').textContent = `${wrongCnt}개`;
+    const weakSkills = SKILLS.filter(s => appState.skills[s.id].attempts > 0 && appState.skills[s.id].score < 70)
+      .sort((a, b) => appState.skills[a.id].score - appState.skills[b.id].score);
+    if (wrongCnt > 0) {
+      const latest = appState.wrongNotes[0];
+      document.getElementById('homeWrongSummary').textContent = `최근 오답: [${latest.skillName}] (${latest.errorTag}). 쌍둥이 변형 문제로 바로 잡아요.`;
+    } else if (weakSkills.length > 0) {
+      document.getElementById('homeWrongSummary').textContent = `현재 보강 추천: [${weakSkills[0].name}] (${appState.skills[weakSkills[0].id].score}점). 5문제로 탄탄히 다져요.`;
+    } else {
+      document.getElementById('homeWrongSummary').textContent = '아직 틀린 문제가 없어요. 약점·보강 5문제로 가볍게 워밍업할 수 있어요.';
+    }
+
+    document.getElementById('homeStreakBadge').textContent = `${appState.streakDays}일 연속`;
+    document.getElementById('homeStarsBadge').textContent = `★ ${appState.stars}`;
+    const stampsEl = document.getElementById('homeWeeklyStamps');
+    stampsEl.innerHTML = '';
+    const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+    const now = new Date();
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - offset);
+      const iso = d.toISOString().slice(0, 10);
+      const done = appState.attendanceDates.includes(iso);
+      const isToday = offset === 0;
+      const cell = document.createElement('div');
+      cell.className = `rounded-xl p-2 text-center border ${done ? 'bg-emerald-50 border-emerald-200' : (isToday ? 'bg-indigo-50/70 border-indigo-200' : 'bg-[#FAF9F5] border-[#EFECE5]')}`;
+      cell.innerHTML = `
+        <div class="text-[10px] font-bold ${isToday ? 'text-indigo-700' : 'text-[#6B7684]'}">${dayNames[d.getDay()]}</div>
+        <div class="text-sm mt-0.5 font-black ${done ? 'text-emerald-600' : 'text-[#C5C2B8]'}">${done ? '★' : '·'}</div>`;
+      stampsEl.appendChild(cell);
+    }
+
+    document.querySelectorAll('.home-sem-btn').forEach(b => {
+      b.className = b.dataset.hsem === activeHomeSem
+        ? 'home-sem-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition'
+        : 'home-sem-btn px-3 py-1.5 rounded-lg text-xs font-bold text-[#6B7684] hover:text-[#191F28] transition';
+    });
+
+    const grid = document.getElementById('homeCurriculumGrid');
+    grid.innerHTML = '';
+    SKILLS.filter(s => s.sem === activeHomeSem).forEach(s => {
+      const st = appState.skills[s.id];
+      const dom = DOMAINS[s.domain] || DOMAINS.calc;
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl border border-[#EAE8E0] bg-[#FCFBF8] hover:border-indigo-200 p-4 flex flex-col justify-between gap-3 transition';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-white border border-[#E7E5DE] text-[10px] font-extrabold text-[#4E5968]">${dom.label}</span>
+            <span class="text-[11px] font-extrabold ${st.score >= 80 ? 'text-emerald-600' : (st.score > 0 && st.score < 60 ? 'text-rose-600' : 'text-[#6B7684]')}">L${st.level} · ${st.score}점</span>
+          </div>
+          <div class="font-extrabold text-[#191F28] text-sm break-keep">${s.name}</div>
+          <div class="mt-2 h-1.5 w-full rounded-full bg-[#EFECE5] overflow-hidden">
+            <div class="h-full rounded-full ${st.score >= 80 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width: ${st.score}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" data-concept="${s.id}" class="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-xs font-extrabold transition">
+            개념 카드
+          </button>
+          <button type="button" data-play="${s.id}" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+            5문제 풀기
+          </button>
+        </div>
+      `;
+      card.querySelector('[data-concept]').addEventListener('click', () => openConceptModal(s.id, false));
+      card.querySelector('[data-play]').addEventListener('click', () => startSession(5, s.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function switchTab(tab, autoStart = true) {
+    if (document.getElementById(tab === 'home' ? 'viewHome' : tab === 'study' ? 'viewStudy' : 'viewReport').classList.contains('hidden')) window.scrollTo(0, 0);
+    const isHome = tab === 'home';
     const isStudy = tab === 'study';
+    const isReport = tab === 'report';
+    document.getElementById('viewHome').classList.toggle('hidden', !isHome);
     document.getElementById('viewStudy').classList.toggle('hidden', !isStudy);
-    document.getElementById('viewReport').classList.toggle('hidden', isStudy);
-    document.getElementById('tabBtnStudy').className = isStudy
-      ? 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs'
-      : 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition';
-    document.getElementById('tabBtnReport').className = !isStudy
-      ? 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs'
-      : 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition';
-    if (!isStudy) renderReportUI();
+    document.getElementById('viewReport').classList.toggle('hidden', !isReport);
+
+    const activeCls = 'px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs';
+    const idleCls = 'px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition';
+    document.getElementById('tabBtnHome').className = isHome ? activeCls : idleCls;
+    document.getElementById('tabBtnStudy').className = isStudy ? activeCls : idleCls;
+    document.getElementById('tabBtnReport').className = isReport ? activeCls : idleCls;
+
+    if (isHome) renderHomeUI();
+    if (isReport) renderReportUI();
+    if (isStudy && autoStart && !session.currentQ && document.getElementById('completeCard').classList.contains('hidden') && document.getElementById('diagnosticResultCard').classList.contains('hidden')) {
+      startSession(appState.profile.dailyGoal || 10, null);
+    }
   }
 
   function showToast(msg) {
@@ -1861,7 +2558,7 @@
     body.innerHTML = `
       <div>
         <label class="block text-xs font-extrabold text-slate-600 mb-1">아이 이름 (별명)</label>
-        <input id="inputChildName" type="text" maxlength="10" value="${appState.profile.name}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-sm" placeholder="예: 서준이" />
+        <input id="inputChildName" type="text" maxlength="10" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 outline-none font-bold text-sm" placeholder="예: 서준이" />
       </div>
       <div>
         <div class="text-xs font-extrabold text-slate-600 mb-1.5">응원 캐릭터</div>
@@ -1879,6 +2576,7 @@
         <button id="btnSaveProfile" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs">저장하기</button>
       </div>
     `;
+    body.querySelector('#inputChildName').value = appState.profile.name;
     body.querySelectorAll('#avatarPicker button').forEach(b => {
       b.addEventListener('click', () => {
         pickedAvatar = b.dataset.av;
@@ -1901,6 +2599,7 @@
       saveState();
       closeModal();
       updateHeaderStats();
+      renderHomeUI();
       renderReportUI();
       showToast('아이 프로필을 저장했어요!');
     });
@@ -1970,7 +2669,7 @@
   }
   document.getElementById('btnShowHint').addEventListener('click', () => {
     const q = session.currentQ;
-    if (!q) return;
+    if (!q || session.mode === 'diagnostic') return;
     const hBox = document.getElementById('hintBox');
     if (!hBox.classList.contains('hidden')) {
       setHintOpen(false);
@@ -1993,9 +2692,36 @@
     showToast(appState.soundOn ? '효과음을 켰어요 🔊' : '효과음을 껐어요 🔇');
   });
 
+  document.getElementById('btnBrandHome').addEventListener('click', () => switchTab('home'));
+  document.getElementById('tabBtnHome').addEventListener('click', () => switchTab('home'));
   document.getElementById('tabBtnStudy').addEventListener('click', () => switchTab('study'));
   document.getElementById('tabBtnReport').addEventListener('click', () => switchTab('report'));
+  document.getElementById('btnBackToHome').addEventListener('click', () => switchTab('home'));
+  document.getElementById('btnCompleteGoHome').addEventListener('click', () => switchTab('home'));
+  document.getElementById('btnDiagGoHome').addEventListener('click', () => switchTab('home'));
+  document.getElementById('btnDiagStartDaily').addEventListener('click', () => startSession(appState.profile.dailyGoal || 10, null));
+  document.getElementById('btnHomeStartDaily').addEventListener('click', () => startSession(appState.profile.dailyGoal || 10, null));
+  document.getElementById('btnHomeStartDiag').addEventListener('click', startDiagnostic);
+  document.getElementById('btnHomeStartWeak').addEventListener('click', () => startSession(5, null, true));
+
+  document.getElementById('btnConfirmAnswer').addEventListener('click', () => {
+    if (session.selectedChoice !== null && !session.answered) {
+      handleAnswer(session.selectedChoice, false);
+    }
+  });
+  document.getElementById('btnShowConcept').addEventListener('click', () => {
+    const slot = session.slots[session.index];
+    if (slot) openConceptModal(slot.skillId, true);
+  });
+  document.querySelectorAll('.home-sem-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeHomeSem = btn.dataset.hsem;
+      renderHomeUI();
+    });
+  });
+
   document.getElementById('btnNextQuestion').addEventListener('click', () => {
+    if (!session.answered || session.index >= session.targetCount) return;
     session.index += 1;
     loadCurrentQuestion();
   });
@@ -2063,26 +2789,34 @@
     });
   });
 
-  // Keyboard shortcuts for PC (1-4 to pick, Enter for next, H for hint, D for scratchpad)
+  // Keyboard shortcuts for PC (1-4 to select, Enter to confirm/next, H for hint, D for scratchpad)
   window.addEventListener('keydown', (e) => {
-    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target?.closest?.('input, textarea, select, [contenteditable]')) return;
     if (!document.getElementById('modalOverlay').classList.contains('hidden')) return;
     if (document.getElementById('viewStudy').classList.contains('hidden') || document.getElementById('questionCard').classList.contains('hidden')) return;
-    if (!session.answered && ['1','2','3','4'].includes(e.key)) {
-      handleAnswer(Number(e.key) - 1, false);
-    } else if (session.answered && e.key === 'Enter' && !e.repeat && !e.target?.closest?.('button, a')) {
+    if (e.repeat && ['Enter', 'h', 'H', 'd', 'D'].includes(e.key)) {
       e.preventDefault();
-      session.index += 1;
-      loadCurrentQuestion();
-    } else if (e.key === 'h' || e.key === 'H') {
-      if (!e.repeat) document.getElementById('btnShowHint').click();
+      return;
+    }
+    if (!session.answered && ['1','2','3','4'].includes(e.key)) {
+      selectChoice(Number(e.key) - 1);
+    } else if (e.key === 'Enter') {
+      const control = e.target?.closest?.('button, a');
+      if (control && !control.closest('#choicesGrid') && !['btnConfirmAnswer', 'btnNextQuestion'].includes(control.id)) return;
+      e.preventDefault();
+      if (session.answered) document.getElementById('btnNextQuestion').click();
+      else if (session.selectedChoice !== null) document.getElementById('btnConfirmAnswer').click();
+      else if (control?.closest('#choicesGrid')) control.click();
+    } else if ((e.key === 'h' || e.key === 'H') && session.mode !== 'diagnostic') {
+      document.getElementById('btnShowHint').click();
     } else if (e.key === 'd' || e.key === 'D') {
       document.getElementById('btnToggleScratch').click();
     }
   });
 
-  // Boot directly into today's adaptive session
-  startSession(appState.profile.dailyGoal || 10, null);
+  // Boot onto the commercial Study Hub Main Page
+  switchTab('home');
 })();
 </script>
 </body>
