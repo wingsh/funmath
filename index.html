@@ -11,32 +11,65 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='82' font-family='sans-serif' font-weight='900' font-size='56' fill='white' text-anchor='middle'%3E10%3C/text%3E%3Ccircle cx='98' cy='28' r='10' fill='%23FBBF24'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>하루수학 10 — 매일 즐거운 실시간 맞춤 수학</title>
+  <title>하루수학 10 — 매일 10문제 실시간 맞춤 수학</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --bg-paper: #F7F6F2;
+      --ink: #191F28;
+      --ink-soft: #4E5968;
+      --border-warm: #E7E5DE;
+      --brand: #4F46E5;
+      --brand-deep: #3730A3;
+    }
+    html, body {
+      overscroll-behavior-y: none;
+    }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      background: linear-gradient(180deg, #F4F7FE 0%, #F8FAFC 50%, #F1F5F9 100%);
-      color: #0F172A;
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse 90% 42% at 50% -8%, rgba(79, 70, 229, 0.085), transparent 70%),
+        radial-gradient(ellipse 60% 35% at 88% 4%, rgba(245, 158, 11, 0.065), transparent 65%);
+      color: var(--ink);
       -webkit-tap-highlight-color: transparent;
+      font-feature-settings: "tnum" 1;
+    }
+    button, label {
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .safe-bottom {
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    }
+    .brand-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 10px 30px -14px rgba(25, 31, 40, 0.09), 0 1px 2px rgba(25, 31, 40, 0.03);
     }
     .tactile-choice {
-      box-shadow: 0 4px 0 0 #E2E8F0;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+      background: #FFFFFF;
+      border: 2px solid #E5E7EB;
+      border-bottom-width: 5px;
+      border-bottom-color: #D8DCE3;
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
     }
     .tactile-choice:hover:not(:disabled) {
       border-color: #6366F1;
-      background-color: #EEF2FF;
-      box-shadow: 0 4px 0 0 #C7D2FE;
+      border-bottom-color: #4F46E5;
+      background-color: #F5F7FF;
+      box-shadow: 0 8px 20px -12px rgba(79, 70, 229, 0.35);
     }
     .tactile-choice:active:not(:disabled) {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 0 #C7D2FE;
+      border-bottom-width: 2px;
     }
     .tactile-primary {
-      box-shadow: 0 4px 0 0 #3730A3;
+      box-shadow: 0 4px 0 0 #3730A3, 0 10px 20px -10px rgba(79, 70, 229, 0.55);
       transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
     }
     .tactile-primary:active:not(:disabled) {
@@ -51,176 +84,174 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .pop-in {
-      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.92); }
+      from { opacity: 0; transform: scale(0.94); }
       to { opacity: 1; transform: scale(1); }
-    }
-    html, body {
-      overscroll-behavior-y: none;
-    }
-    button, label {
-      touch-action: manipulation;
-    }
-    .safe-top {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-    .safe-bottom {
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
     }
     #scratchCanvas {
       touch-action: none;
       cursor: crosshair;
     }
     .scratch-grid-bg {
-      background-color: #FFFFFF;
+      background-color: #FCFBF9;
       background-image:
-        linear-gradient(to right, rgba(99, 102, 241, 0.13) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(99, 102, 241, 0.13) 1px, transparent 1px);
+        linear-gradient(to right, rgba(79, 70, 229, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(79, 70, 229, 0.11) 1px, transparent 1px);
       background-size: 28px 28px;
     }
     .scratch-blank-bg {
-      background-color: #FFFFFF;
+      background-color: #FCFBF9;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Navigation -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 safe-top">
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+  <!-- Top Navigation (Clean Brand Bar) -->
+  <header class="bg-white/85 backdrop-blur-xl border-b border-[#E7E5DE]/90 sticky top-0 z-30 safe-top">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2.5">
+      <!-- Brand + Child Profile Pill -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="btnOpenProfile" type="button" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-xl shadow-sm hover:scale-105 transition shrink-0" title="아이 프로필 설정">
-          <span id="headerAvatar">🐿️</span>
-        </button>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="font-black text-slate-900 text-sm sm:text-base tracking-tight truncate">하루수학 10</span>
-            <span id="headerChildTag" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">우리 아이</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-sm shadow-indigo-500/25 relative">
+            <span class="text-white font-black text-[15px] tracking-tighter leading-none">10</span>
+            <span class="w-2 h-2 rounded-full bg-amber-300 absolute -top-0.5 -right-0.5 ring-2 ring-white"></span>
           </div>
-          <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
-            <span id="headerStars" class="text-amber-600">⭐ 0</span>
-            <span>·</span>
-            <span id="headerStreak">🔥 0일 연속</span>
+          <div class="leading-tight">
+            <div class="font-extrabold text-[#191F28] text-[15px] sm:text-base tracking-tight">하루수학</div>
+            <div class="hidden sm:block text-[10px] font-semibold text-slate-400 tracking-tight">매일 10문제 맞춤 수학</div>
           </div>
         </div>
+
+        <button id="btnOpenProfile" type="button" class="hidden sm:inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-[#F5F4EF] hover:bg-indigo-50 border border-[#E7E5DE] hover:border-indigo-200 transition group" title="아이 프로필·목표 설정">
+          <span id="headerAvatar" class="w-6 h-6 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-2xs"></span>
+          <span id="headerChildTag" class="text-xs font-bold text-[#333D4B] group-hover:text-indigo-700">우리 아이</span>
+        </button>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnToggleSound" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base transition" title="효과음 켜기/끄기" aria-label="효과음 토글">
-          🔊
-        </button>
-        <nav class="flex items-center bg-slate-100 p-1 rounded-xl" role="tablist">
-          <button id="tabBtnStudy" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-indigo-700 shadow-xs">
-            오늘의 10문제
+      <!-- Center / Right Nav + Compact Gamification Pills -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden md:flex items-center gap-1.5 mr-1">
+          <span id="headerStars" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-extrabold">★ 0</span>
+          <span id="headerStreak" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-extrabold">0일 연속</span>
+        </div>
+
+        <nav class="flex items-center bg-[#F1F0EA] p-1 rounded-2xl" role="tablist">
+          <button id="tabBtnStudy" type="button" class="px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs">
+            오늘의 학습
           </button>
-          <button id="tabBtnReport" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
-            부모 리포트
+          <button id="tabBtnReport" type="button" class="px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition">
+            학부모 리포트
           </button>
         </nav>
+
+        <button id="btnToggleSound" type="button" class="w-9 h-9 rounded-xl bg-[#F5F4EF] hover:bg-[#EAE8E0] text-[#4E5968] flex items-center justify-center transition" title="효과음 켜기/끄기" aria-label="효과음 토글">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 safe-bottom">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-7 safe-bottom">
 
     <!-- ==================== TAB 1: KID STUDY VIEW ==================== -->
-    <section id="viewStudy" class="space-y-4 max-w-3xl mx-auto transition-all duration-200">
+    <section id="viewStudy" class="space-y-4 max-w-[760px] mx-auto transition-all duration-200">
 
-      <!-- Companion + Progress Strip -->
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-3.5 sm:p-4 shadow-xs">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="mascotBubbleAvatar" class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shrink-0">🐿️</div>
-            <div class="min-w-0">
-              <div id="mascotSpeech" class="text-xs sm:text-sm font-bold text-slate-800 leading-snug truncate">
-                오늘도 10문제 가볍게 시작해 볼까?
-              </div>
-              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span id="todaySolvedBadge" class="text-[11px] font-bold text-indigo-600">오늘 0문제 완료</span>
-                <span class="text-slate-300">•</span>
-                <span id="sessionModeBadge" class="text-[11px] font-semibold text-slate-500">자동 맞춤 10문제</span>
-                <span id="comboPill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">🔥 2연속!</span>
-              </div>
-            </div>
+      <!-- Slim Integrated Progress Rail -->
+      <div class="px-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="progressLabel" class="text-sm sm:text-[15px] font-extrabold text-[#191F28] tracking-tight">1 / 10</span>
+            <span id="slotRoleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px]">강점 워밍업</span>
+            <span id="comboPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">2연속 정답</span>
           </div>
-          <button id="btnOpenPreset" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 text-[11px] font-bold shrink-0 transition">
-            레벨 설정
-          </button>
-        </div>
-
-        <!-- Step Progress -->
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <span id="progressLabel" class="font-extrabold text-slate-700">1 / 10번째 문제</span>
-          <span id="slotRoleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-[11px]">강점 워밍업</span>
+          <div class="flex items-center gap-2">
+            <span id="todaySolvedBadge" class="text-xs font-bold text-indigo-600">오늘 0 / 10</span>
+            <span class="text-[#D4D1C7]">|</span>
+            <span id="sessionModeBadge" class="hidden sm:inline text-xs font-semibold text-[#6B7684]">자동 맞춤</span>
+            <button id="btnOpenPreset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-[#E7E5DE] hover:border-indigo-200 text-[#4E5968] hover:text-indigo-700 text-[11px] font-bold transition shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              레벨 설정
+            </button>
+          </div>
         </div>
         <div id="progressDots" class="grid gap-1.5"></div>
       </div>
 
       <!-- Adaptive Notice Banner -->
-      <div id="adaptBanner" class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold flex items-start gap-2.5 fade-in">
-        <span class="text-base leading-none mt-0.5">⚡</span>
+      <div id="adaptBanner" class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold flex items-center gap-2.5 fade-in">
+        <span class="w-6 h-6 rounded-full bg-white/80 flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </span>
         <span id="adaptText" class="leading-snug"></span>
       </div>
 
-      <!-- Split Workspace: Question Card + Tablet/PC Side-by-Side Scratchpad -->
+      <!-- Split Workspace: Hero Question Card + Tablet/PC Side-by-Side Scratchpad -->
       <div id="studyWorkspace" class="space-y-4">
-        <!-- Question Card -->
-        <div id="questionCard" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 lg:p-8 shadow-sm fade-in">
-          <!-- Skill Metadata Row -->
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <!-- Hero Question Stage -->
+        <div id="questionCard" class="brand-card rounded-[28px] p-5 sm:p-8 lg:p-9 fade-in">
+          <!-- Top Metadata + Mastery Pill -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="qSemesterPill" class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold">2-1</span>
-              <span id="qSkillPill" class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold">받아올림 두 자리 덧셈</span>
-              <span id="qLevelPill" class="px-2 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">L2 기본</span>
+              <span id="qSemesterPill" class="px-2.5 py-1 rounded-lg bg-[#191F28] text-white text-xs font-extrabold tracking-tight">2-1</span>
+              <span id="qSkillPill" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold">받아올림 두 자리 덧셈</span>
+              <span id="qLevelPill" class="px-2.5 py-1 rounded-lg bg-[#F4F3EE] text-[#4E5968] text-xs font-bold">L2 기본</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="qSkillScorePill" class="text-xs font-extrabold text-slate-500">숙련도 45점</span>
-            </div>
+            <span id="qSkillScorePill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F7F6F2] text-xs font-bold text-[#4E5968]">숙련도 45점</span>
           </div>
 
           <!-- Optional Visual Aid Container (SVG Clock / SVG Ruler) -->
-          <div id="visualAidBox" class="hidden my-3 flex justify-center"></div>
+          <div id="visualAidBox" class="hidden my-4 p-4 rounded-2xl bg-[#FAF9F5] border border-[#EFECE5] flex justify-center"></div>
 
           <!-- Question Prompt -->
-          <div id="qPrompt" class="text-xl sm:text-2xl lg:text-[26px] font-black text-slate-900 leading-snug tracking-tight py-2.5 sm:py-3.5 break-keep">
+          <div id="qPrompt" class="text-[22px] sm:text-[26px] lg:text-[29px] font-extrabold text-[#191F28] leading-[1.4] tracking-[-0.02em] py-2 sm:py-3 break-keep">
             문제를 불러오는 중...
           </div>
 
-          <!-- Utility Row: Hint + Scratchpad + Don't Know -->
-          <div class="flex flex-wrap items-center gap-2 mt-1 mb-4">
-            <button id="btnShowHint" type="button" aria-controls="hintBox" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-extrabold transition">
-              💡 힌트 열기
+          <!-- Compact Mascot Coach Pill -->
+          <div class="flex items-center gap-2.5 my-4 px-3.5 py-2.5 rounded-2xl bg-[#FAF9F5] border border-[#EFECE5]">
+            <div id="mascotBubbleAvatar" class="w-8 h-8 rounded-full bg-white border border-[#E7E5DE] flex items-center justify-center overflow-hidden shrink-0"></div>
+            <div id="mascotSpeech" class="text-xs sm:text-[13px] font-semibold text-[#4E5968] leading-snug">
+              오늘도 10문제 가볍게 시작해 볼까?
+            </div>
+          </div>
+
+          <!-- Collapsible Hint Box -->
+          <div id="hintBox" class="hidden mb-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 p-4 text-xs sm:text-sm text-amber-950 fade-in"></div>
+
+          <!-- 4 Tactile Game-Grade Choices -->
+          <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mt-2"></div>
+
+          <!-- Clean Bottom Action Toolbar (Hint + Scratchpad + Don't Know) -->
+          <div class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-[#F1EFEA]">
+            <button id="btnShowHint" type="button" aria-controls="hintBox" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs sm:text-[13px] font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              <span id="hintToggleLabel">힌트 열기</span>
             </button>
-            <button id="btnToggleScratch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-extrabold transition">
-              ✏️ 연습장 열기
+            <button id="btnToggleScratch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs sm:text-[13px] font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              연습장 열기
             </button>
-            <button id="btnDontKnow" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 text-xs sm:text-sm font-bold transition ml-auto">
-              🤔 잘 모르겠어요
+            <button id="btnDontKnow" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-transparent hover:bg-rose-50 text-[#6B7684] hover:text-rose-600 text-xs sm:text-[13px] font-bold transition ml-auto">
+              잘 모르겠어요
             </button>
           </div>
 
-          <!-- Collapsible Hint Box (including 세로셈 visual hint for 2-digit math!) -->
-          <div id="hintBox" class="hidden mb-4 rounded-2xl bg-amber-50/80 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 fade-in"></div>
-
-          <!-- 4 Tactile Choices -->
-          <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5"></div>
-
-          <!-- PC Keyboard Shortcut Hint -->
-          <div class="hidden lg:flex items-center justify-between text-[11px] font-semibold text-slate-400 mt-4 pt-3 border-t border-slate-100">
-            <span>⌨️ 키보드 단축키: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">4</kbd> 보기 선택 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">Enter</kbd> 다음 문제 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">H</kbd> 힌트 열기/닫기 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">D</kbd> 연습장</span>
-            <span>태블릿·PC 자동 최적화</span>
+          <!-- Subtle PC Keyboard Shortcut Bar -->
+          <div class="hidden lg:flex items-center justify-between text-[11px] font-medium text-[#8B95A1] mt-3">
+            <span>단축키 <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">4</kbd> 선택 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">Enter</kbd> 다음 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">H</kbd> 힌트 열기/닫기 · <kbd class="px-1.5 py-0.5 rounded bg-[#F4F3EE] text-[#4E5968] font-bold">D</kbd> 연습장</span>
+            <span>실시간 레벨 자동 저장</span>
           </div>
 
           <!-- Feedback & Next Area -->
-          <div id="feedbackBox" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border-2 fade-in">
-            <div class="space-y-2">
-              <div id="feedbackTitle" class="font-black text-base sm:text-lg"></div>
+          <div id="feedbackBox" class="hidden mt-5 rounded-2xl p-5 border-2 fade-in">
+            <div class="space-y-2.5">
+              <div id="feedbackTitle" class="font-extrabold text-base sm:text-lg tracking-tight"></div>
               <div id="feedbackVisualHint" class="hidden"></div>
-              <p id="feedbackExp" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium"></p>
-              <div id="feedbackDelta" class="text-xs font-extrabold pt-1"></div>
+              <p id="feedbackExp" class="text-sm sm:text-[15px] text-[#333D4B] leading-relaxed font-medium"></p>
+              <div id="feedbackDelta" class="text-xs font-extrabold pt-0.5"></div>
             </div>
             <div class="mt-4 flex justify-end">
               <button id="btnNextQuestion" type="button" class="tactile-primary w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base">
@@ -231,28 +262,28 @@
         </div>
 
         <!-- Tablet/PC Split-Pane & Mobile Collapsible Scratchpad -->
-        <aside id="scratchBox" class="hidden bg-white rounded-3xl border-2 border-indigo-200/90 p-4 shadow-sm fade-in lg:sticky lg:top-20">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <aside id="scratchBox" class="hidden brand-card rounded-[28px] p-4 sm:p-5 fade-in lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <div>
-              <div class="text-xs sm:text-sm font-black text-indigo-900">✏️ 손글씨 연습장</div>
-              <div class="text-[11px] text-slate-500 font-medium">펜·손가락·마우스로 세로셈을 써 보세요</div>
+              <div class="text-sm font-extrabold text-[#191F28]">손글씨 연습장</div>
+              <div class="text-[11px] text-[#6B7684] font-medium">펜·손가락·마우스로 세로셈을 적어 보세요</div>
             </div>
-            <button id="btnCloseScratch" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">닫기</button>
+            <button id="btnCloseScratch" type="button" class="px-2.5 py-1 rounded-lg bg-[#F4F3EE] hover:bg-[#EAE8E0] text-[#4E5968] text-xs font-bold transition">닫기</button>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-3">
             <div class="flex items-center gap-1.5">
               <button id="btnPenIndigo" type="button" class="w-7 h-7 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-indigo-400 transition" title="파란 펜" aria-label="파란 펜"></button>
               <button id="btnPenRose" type="button" class="w-7 h-7 rounded-full bg-rose-500 opacity-80 hover:opacity-100 transition" title="빨간 펜" aria-label="빨간 펜"></button>
               <button id="btnPenEmerald" type="button" class="w-7 h-7 rounded-full bg-emerald-600 opacity-80 hover:opacity-100 transition" title="초록 펜" aria-label="초록 펜"></button>
-              <button id="btnToggleGrid" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold">▦ 모눈</button>
+              <button id="btnToggleGrid" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold">모눈</button>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="btnScratchUndo" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">↩ 되돌리기</button>
-              <button id="btnScratchClear" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200">지우기</button>
+              <button id="btnScratchUndo" type="button" class="px-2.5 py-1 rounded-lg bg-[#F4F3EE] hover:bg-[#EAE8E0] text-[#4E5968] text-[11px] font-bold">되돌리기</button>
+              <button id="btnScratchClear" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-[#E7E5DE] text-[#4E5968] text-[11px] font-bold hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200">지우기</button>
             </div>
           </div>
-          <div id="scratchSurface" class="scratch-grid-bg rounded-2xl border border-indigo-100 overflow-hidden shadow-inner">
-            <canvas id="scratchCanvas" class="w-full h-56 sm:h-64 lg:h-[400px] block"></canvas>
+          <div id="scratchSurface" class="scratch-grid-bg rounded-2xl border border-[#E7E5DE] overflow-hidden shadow-inner">
+            <canvas id="scratchCanvas" class="w-full h-56 sm:h-64 lg:h-[420px] block"></canvas>
           </div>
         </aside>
       </div>
@@ -301,7 +332,7 @@
     <section id="viewReport" class="hidden space-y-5 fade-in">
 
       <!-- Weekly Attendance & Stars Card -->
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+      <div class="brand-card rounded-[24px] p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 id="reportChildHeading" class="font-black text-slate-900 text-base sm:text-lg">우리 아이의 이번 주 수학 습관</h3>
@@ -317,7 +348,7 @@
 
       <!-- Strengths & Weaknesses Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white rounded-3xl border border-emerald-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+        <div class="brand-card rounded-[24px] border-emerald-200/80 p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-black text-emerald-900 text-sm sm:text-base">🌟 우리 아이 강점</h3>
@@ -327,7 +358,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-rose-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div class="brand-card rounded-[24px] border-rose-200/80 p-5 sm:p-6 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-black text-rose-900 text-sm sm:text-base">🎯 집중 보강 약점 · 원인</h3>
@@ -343,13 +374,13 @@
 
       <!-- 5 Domain Balance + Recent Wrong-Answer Notebook (Side-by-Side on Tablet Landscape / PC) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="brand-card rounded-[24px] p-5 sm:p-6">
           <h3 class="font-black text-slate-900 text-sm sm:text-base mb-1">📊 5대 영역 실시간 밸런스</h3>
           <p class="text-xs text-slate-500 mb-3.5">각 영역에 속한 세부 스킬의 실시간 숙련도 평균입니다.</p>
           <div id="domainBars" class="space-y-3"></div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="brand-card rounded-[24px] p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="font-black text-slate-900 text-sm sm:text-base">📝 최근 오답 · 모르겠어요 노트</h3>
@@ -362,7 +393,7 @@
       </div>
 
       <!-- Full 20-Skill Tree -->
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+      <div class="brand-card rounded-[24px] p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="font-black text-slate-900 text-sm sm:text-base">🗺️ 초1-1 ~ 초2-2 세부 스킬 맵 (20개)</h3>
@@ -380,7 +411,7 @@
       </div>
 
       <!-- Parent Management Tools -->
-      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div class="brand-card rounded-[24px] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="font-extrabold text-slate-900 text-sm">⚙️ 부모님 설정 · 데이터 관리</div>
           <div class="text-xs text-slate-500">모든 기록은 이 기기에 자동 저장되며 JSON으로 백업/복원할 수 있어요.</div>
@@ -1182,15 +1213,16 @@
     const ws = document.getElementById('studyWorkspace');
     const qCard = document.getElementById('questionCard');
     box.classList.toggle('hidden', !open);
-    document.getElementById('btnToggleScratch').textContent = open ? '✏️ 연습장 닫기' : '✏️ 연습장 열기';
+    const sb = document.getElementById('btnToggleScratch');
+    sb.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>${open ? '연습장 닫기' : '연습장 열기'}`;
     if (open) {
-      viewStudy.classList.remove('max-w-3xl');
+      viewStudy.classList.remove('max-w-[760px]');
       ws.className = 'space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start';
       qCard.classList.add('lg:col-span-7');
       box.classList.add('lg:col-span-5');
       setTimeout(resizeScratch, 30);
     } else {
-      viewStudy.classList.add('max-w-3xl');
+      viewStudy.classList.add('max-w-[760px]');
       ws.className = 'space-y-4';
       qCard.classList.remove('lg:col-span-7');
       box.classList.remove('lg:col-span-5');
@@ -1205,7 +1237,7 @@
     const surf = document.getElementById('scratchSurface');
     surf.classList.toggle('scratch-grid-bg', scratchGridOn);
     surf.classList.toggle('scratch-blank-bg', !scratchGridOn);
-    document.getElementById('btnToggleGrid').textContent = scratchGridOn ? '▦ 모눈' : '□ 백지';
+    document.getElementById('btnToggleGrid').textContent = scratchGridOn ? '모눈' : '백지';
   });
   document.getElementById('btnScratchUndo').addEventListener('click', () => {
     if (strokes.length > 0) {
@@ -1437,11 +1469,11 @@
     btns.forEach((btn, idx) => {
       btn.disabled = true;
       if (idx === q.answer) {
-        btn.className = 'w-full text-left px-4 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-black text-base sm:text-lg flex items-center gap-3';
+        btn.className = 'w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl border-2 border-emerald-500 border-b-4 bg-emerald-50/90 text-emerald-950 font-extrabold text-base sm:text-[18px] flex items-center gap-3.5';
       } else if (!isDontKnow && idx === choiceIdx && !isCorrect) {
-        btn.className = 'w-full text-left px-4 py-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-bold text-base sm:text-lg flex items-center gap-3';
+        btn.className = 'w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl border-2 border-rose-400 border-b-4 bg-rose-50/90 text-rose-950 font-bold text-base sm:text-[18px] flex items-center gap-3.5';
       } else {
-        btn.className = 'w-full text-left px-4 py-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 font-semibold text-base sm:text-lg flex items-center gap-3';
+        btn.className = 'w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl border-2 border-[#F1EFEA] bg-[#FAF9F5] text-[#9AA2AC] font-bold text-base sm:text-[18px] flex items-center gap-3.5 opacity-75';
       }
     });
     document.getElementById('btnDontKnow').disabled = true;
@@ -1484,22 +1516,39 @@
   // =========================================================================
   // 8. UI RENDERING
   // =========================================================================
+  const MASCOT_SVGS = {
+    '🐿️': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#FEF3C7"/><circle cx="12" cy="12" r="5" fill="#D97706"/><circle cx="28" cy="12" r="5" fill="#D97706"/><circle cx="20" cy="22" r="11" fill="#F59E0B"/><ellipse cx="20" cy="25" rx="7.5" ry="6" fill="#FDE68A"/><circle cx="16" cy="20" r="1.6" fill="#1F2937"/><circle cx="24" cy="20" r="1.6" fill="#1F2937"/><ellipse cx="20" cy="23" rx="2" ry="1.4" fill="#92400E"/><circle cx="13.5" cy="23.5" r="2" fill="#FDA4AF" opacity="0.65"/><circle cx="26.5" cy="23.5" r="2" fill="#FDA4AF" opacity="0.65"/></svg>`,
+    '🦕': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#DCFCE7"/><path d="M11 26c0-8 4-14 11-14s9 5 9 11-4 9-10 9h-5c-3 0-5-2-5-6z" fill="#10B981"/><circle cx="17" cy="19" r="1.7" fill="#1F2937"/><circle cx="24" cy="19" r="1.7" fill="#1F2937"/><path d="M17 24q3.5 2.5 7 0" stroke="#065F46" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="14" cy="22" r="1.8" fill="#FDA4AF" opacity="0.6"/><circle cx="27" cy="22" r="1.8" fill="#FDA4AF" opacity="0.6"/></svg>`,
+    '🦊': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#FFEDD5"/><polygon points="10,18 13,8 20,14" fill="#EA580C"/><polygon points="30,18 27,8 20,14" fill="#EA580C"/><ellipse cx="20" cy="23" rx="11" ry="9.5" fill="#F97316"/><path d="M11 25c3-2 6 0 9 3 3-3 6-5 9-3-2 5-6 7.5-9 7.5S13 30 11 25z" fill="#FFF7ED"/><circle cx="16" cy="21" r="1.6" fill="#1F2937"/><circle cx="24" cy="21" r="1.6" fill="#1F2937"/><circle cx="20" cy="25" r="1.6" fill="#1F2937"/></svg>`,
+    '🐰': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#FCE7F3"/><ellipse cx="15" cy="12" rx="3.2" ry="7.5" fill="#FFFFFF" stroke="#F472B6" stroke-width="1.2"/><ellipse cx="25" cy="12" rx="3.2" ry="7.5" fill="#FFFFFF" stroke="#F472B6" stroke-width="1.2"/><circle cx="20" cy="24" r="10" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="1.2"/><circle cx="16.5" cy="22.5" r="1.6" fill="#1F2937"/><circle cx="23.5" cy="22.5" r="1.6" fill="#1F2937"/><circle cx="20" cy="25.5" r="1.4" fill="#F472B6"/><circle cx="13.5" cy="25.5" r="2" fill="#FDA4AF" opacity="0.6"/><circle cx="26.5" cy="25.5" r="2" fill="#FDA4AF" opacity="0.6"/></svg>`,
+    '🦁': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#FEF3C7"/><circle cx="20" cy="21" r="12.5" fill="#D97706"/><circle cx="20" cy="21" r="8.8" fill="#FBBF24"/><circle cx="16.5" cy="20" r="1.6" fill="#1F2937"/><circle cx="23.5" cy="20" r="1.6" fill="#1F2937"/><polygon points="18.2,23 21.8,23 20,25.2" fill="#92400E"/></svg>`,
+    '🐱': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#F3E8FF"/><path d="M9 20V9l9 6h4l9-6v11c0 7-5 11-11 11S9 27 9 20z" fill="#A78BFA"/><circle cx="16" cy="21" r="1.5" fill="#1F2937"/><circle cx="24" cy="21" r="1.5" fill="#1F2937"/><path d="M18 24h4l-2 2z" fill="#6D28D9"/><path d="M9 24l5 1m-5 2l5-1m17-2l-5 1m5 2l-5-1" stroke="#6D28D9" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    '🐻': `<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="20" r="20" fill="#F5E6D3"/><circle cx="12" cy="12" r="5" fill="#966D54"/><circle cx="28" cy="12" r="5" fill="#966D54"/><circle cx="20" cy="22" r="11" fill="#AE8262"/><ellipse cx="20" cy="25" rx="6.5" ry="5" fill="#F5D6B7"/><circle cx="16" cy="20" r="1.5" fill="#1F2937"/><circle cx="24" cy="20" r="1.5" fill="#1F2937"/><ellipse cx="20" cy="24" rx="2" ry="1.4" fill="#573829"/></svg>`,
+  };
+  function mascotSvg(av) {
+    if (av === '🦖') av = '🦕';
+    return MASCOT_SVGS[av] || MASCOT_SVGS['🐿️'];
+  }
+
+  const SOUND_ON_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>`;
+  const SOUND_OFF_SVG = `<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>`;
+
   function updateHeaderStats() {
-    document.getElementById('headerAvatar').textContent = appState.profile.avatar;
-    document.getElementById('mascotBubbleAvatar').textContent = appState.profile.avatar;
+    document.getElementById('headerAvatar').innerHTML = mascotSvg(appState.profile.avatar);
+    document.getElementById('mascotBubbleAvatar').innerHTML = mascotSvg(appState.profile.avatar);
     document.getElementById('headerChildTag').textContent = appState.profile.name;
-    document.getElementById('headerStars').textContent = `⭐ ${appState.stars}`;
-    document.getElementById('headerStreak').textContent = `🔥 ${appState.streakDays}일 연속`;
-    document.getElementById('btnToggleSound').textContent = appState.soundOn ? '🔊' : '🔇';
-    document.getElementById('todaySolvedBadge').textContent = `오늘 ${appState.todaySolved} / ${appState.profile.dailyGoal}문제`;
+    document.getElementById('headerStars').textContent = `★ ${appState.stars}`;
+    document.getElementById('headerStreak').textContent = `${appState.streakDays}일 연속`;
+    document.getElementById('btnToggleSound').innerHTML = appState.soundOn ? SOUND_ON_SVG : SOUND_OFF_SVG;
+    document.getElementById('todaySolvedBadge').textContent = `오늘 ${appState.todaySolved} / ${appState.profile.dailyGoal}`;
     document.getElementById('sessionModeBadge').textContent =
       session.mode === 'focus'
-        ? `집중: ${SKILL_MAP[session.focusSkillId].name}`
+        ? `집중 · ${SKILL_MAP[session.focusSkillId].name}`
         : (session.mode === 'weak' ? '약점 집중 복습' : `자동 맞춤 ${session.targetCount}문제`);
 
     const comboEl = document.getElementById('comboPill');
     if (session.combo >= 2) {
-      comboEl.textContent = `🔥 ${session.combo}연속!`;
+      comboEl.textContent = `${session.combo}연속 정답!`;
       comboEl.classList.remove('hidden');
     } else {
       comboEl.classList.add('hidden');
@@ -1537,7 +1586,7 @@
       } else if (i === session.index) {
         d.className = 'h-2.5 rounded-full bg-indigo-600 ring-2 ring-indigo-200';
       } else {
-        d.className = 'h-2.5 rounded-full bg-slate-200';
+        d.className = 'h-2.5 rounded-full bg-[#E7E5DE]';
       }
       dots.appendChild(d);
     }
@@ -1573,12 +1622,11 @@
 
     const grid = document.getElementById('choicesGrid');
     grid.innerHTML = '';
-    const labels = ['①', '②', '③', '④'];
     q.choices.forEach((choiceText, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'tactile-choice w-full text-left px-4 py-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-900 font-extrabold text-base sm:text-lg flex items-center gap-3';
-      btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 text-sm font-black flex items-center justify-center shrink-0">${labels[idx]}</span><span class="break-keep">${choiceText}</span>`;
+      btn.className = 'tactile-choice w-full min-h-[74px] sm:min-h-[82px] text-left px-4 sm:px-5 py-4 rounded-2xl text-[#191F28] font-extrabold text-base sm:text-[18px] flex items-center gap-3.5 group';
+      btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-[#F4F3EE] group-hover:bg-indigo-100 text-[#4E5968] group-hover:text-indigo-700 text-xs font-extrabold flex items-center justify-center shrink-0 transition">${idx + 1}</span><span class="break-keep leading-snug">${choiceText}</span>`;
       btn.addEventListener('click', () => handleAnswer(idx, false));
       grid.appendChild(btn);
     });
@@ -1787,11 +1835,11 @@
     document.getElementById('viewStudy').classList.toggle('hidden', !isStudy);
     document.getElementById('viewReport').classList.toggle('hidden', isStudy);
     document.getElementById('tabBtnStudy').className = isStudy
-      ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-indigo-700 shadow-xs'
-      : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      ? 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs'
+      : 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition';
     document.getElementById('tabBtnReport').className = !isStudy
-      ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-white text-indigo-700 shadow-xs'
-      : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      ? 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-extrabold transition bg-white text-[#191F28] shadow-xs'
+      : 'px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-[#6B7684] hover:text-[#191F28] transition';
     if (!isStudy) renderReportUI();
   }
 
@@ -1917,10 +1965,9 @@
     const hBox = document.getElementById('hintBox');
     hBox.classList.toggle('hidden', !open);
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? '💡 힌트 닫기' : '💡 힌트 열기';
+    document.getElementById('hintToggleLabel').textContent = open ? '힌트 닫기' : '힌트 열기';
     if (!open) hBox.replaceChildren();
   }
-
   document.getElementById('btnShowHint').addEventListener('click', () => {
     const q = session.currentQ;
     if (!q) return;
@@ -2020,10 +2067,11 @@
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (!document.getElementById('modalOverlay').classList.contains('hidden')) return;
-    if (document.getElementById('viewStudy').classList.contains('hidden')) return;
+    if (document.getElementById('viewStudy').classList.contains('hidden') || document.getElementById('questionCard').classList.contains('hidden')) return;
     if (!session.answered && ['1','2','3','4'].includes(e.key)) {
       handleAnswer(Number(e.key) - 1, false);
-    } else if (session.answered && e.key === 'Enter' && e.target?.id !== 'btnShowHint') {
+    } else if (session.answered && e.key === 'Enter' && !e.repeat && !e.target?.closest?.('button, a')) {
+      e.preventDefault();
       session.index += 1;
       loadCurrentQuestion();
     } else if (e.key === 'h' || e.key === 'H') {
