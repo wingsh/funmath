@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="color-scheme" content="only light" />
+  <meta name="color-scheme" content="light only" />
   <meta name="supported-color-schemes" content="light" />
   <title>별빛 탐험 수학 — 초2 전체(2-1·2-2) 무한 자동출제 &amp; 적응형 레벨</title>
   <style id="tw-inline">
@@ -378,7 +378,7 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body, button, a, input, textarea, select, [data-action] { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
-    :root, html, body { color-scheme: only light; }
+    :root, html, body { color-scheme: light only; }
     body {
       margin: 0;
       font-family: 'Outfit', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -428,7 +428,7 @@
     .app-shell {
       position: relative;
       width: 100%;
-      max-width: 412px;
+      max-width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
@@ -438,30 +438,35 @@
     @media (max-width: 519px) and (min-height: 820px) {
       #heroArea { height: clamp(280px, 34dvh, 312px) !important; }
       .home-body { gap: 14px !important; padding-top: 12px !important; padding-bottom: max(26px, env(safe-area-inset-bottom)) !important; }
-      .gsap-featured { padding-top: 17px !important; padding-bottom: 17px !important; }
-      .quest-card { padding-top: 15px !important; padding-bottom: 15px !important; }
       .letter-strip { margin-top: 3px !important; }
     }
     .play-cream-surface {
-      color-scheme: only light;
+      color-scheme: light only;
     }
-    @media (min-width: 520px) {
+    @media (min-width: 520px) and (max-width: 1099px) {
+      body { padding: 0 !important; justify-content: flex-start !important; }
       .app-shell {
-        max-width: 540px;
-        min-height: 0;
-        border-radius: 32px;
-        border: 1.5px solid rgba(255, 255, 255, 0.16);
+        width: 100%;
+        max-width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        border-radius: 0;
+        border: 0;
       }
-      #heroArea { height: 300px !important; }
-      .clock-responsive { width: 196px !important; height: 196px !important; }
+      #heroArea { height: clamp(260px, 34vh, 360px) !important; }
+      .home-body { padding-left: 24px !important; padding-right: 24px !important; gap: 16px !important; }
+      .clock-responsive { width: 220px !important; height: 220px !important; }
     }
-    @media (min-width: 1024px) {
+    @media (min-width: 1100px) {
       .app-shell {
-        max-width: 460px;
-        border-radius: 36px;
+        max-width: 760px;
+        min-height: 92vh;
+        border-radius: 28px;
+        border: 1.5px solid rgba(15, 23, 42, 0.1);
       }
-      #heroArea { height: 276px !important; }
-      .clock-responsive { width: 168px !important; height: 168px !important; }
+      #heroArea { height: 320px !important; }
+      .clock-responsive { width: 210px !important; height: 210px !important; }
+      .play-cream-surface { min-height: 0 !important; }
     }
 
     .burst-dot {
@@ -471,9 +476,17 @@
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 99px; }
-  </style>
+  
+    @media (prefers-color-scheme: dark) {
+      :root, html, body { color-scheme: light only !important; background-color: #EEF7FF !important; color: #0F172A !important; }
+      .play-cream-surface { background-color: #FCF9F2 !important; color: #0F172A !important; }
+      #treasureCard { background-color: #FFFFFF !important; color: #0F172A !important; }
+      #parentCard { background-color: #FFFDF9 !important; color: #0F172A !important; }
+      #letterCard { background-color: #FCF9F2 !important; color: #0F172A !important; }
+    }
+</style>
 </head>
-<body class="antialiased justify-start sm:justify-center sm:py-5 sm:px-4">
+<body class="antialiased justify-start">
   <main id="appRoot" class="app-shell"></main>
 
   <script>
@@ -2202,7 +2215,7 @@
       const isLastQ = state.qIdx === totalQ - 1;
 
       return `
-        <div class="play-cream-surface relative flex flex-col justify-between min-h-[100dvh] sm:min-h-[672px] overflow-hidden" style="background:#FCF9F2; color:#0F172A;">
+        <div class="play-cream-surface relative flex-1 flex flex-col justify-between min-h-[100dvh] overflow-hidden" style="background:#FCF9F2; color:#0F172A;">
           <canvas id="physicsCanvas" width="412" height="672" class="pointer-events-none absolute inset-0 w-full h-full z-30"></canvas>
 
           <div class="px-4 pt-3.5 pb-3 flex items-center justify-between relative z-10" style="background:${t.headerBg}; color:#FFFFFF;">
@@ -2270,7 +2283,7 @@
       const { animateEntrance = true, highlightFeatured = false, triggerWinBurst = false, tweenJump = false, reopenParent = false, scrollTop = false } = opts;
       cleanupEngines();
       const w = getCurrentWorld();
-      document.body.style.background = window.innerWidth < 520 ? w.theme.bg : '#E2EEFA';
+      document.body.style.background = window.innerWidth < 1100 ? w.theme.bg : '#E2EEFA';
       const root = document.getElementById('appRoot');
       root.innerHTML = state.screen === 'home' ? renderHomeScreen(w) : renderPlayScreen(w);
 
