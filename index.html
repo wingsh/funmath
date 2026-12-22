@@ -481,7 +481,6 @@
       }
       #heroArea { height: clamp(260px, 34vh, 360px) !important; }
       .home-body { padding-left: 24px !important; padding-right: 24px !important; gap: 16px !important; }
-      .clock-responsive { width: 220px !important; height: 220px !important; }
     }
     @media (min-width: 1100px) {
       .app-shell {
@@ -491,8 +490,112 @@
         border: 1.5px solid rgba(15, 23, 42, 0.1);
       }
       #heroArea { height: 320px !important; }
-      .clock-responsive { width: 210px !important; height: 210px !important; }
       .play-cream-surface { min-height: 0 !important; }
+    }
+
+    .math-visual { width: 100%; min-width: 0; border: 1px solid var(--ink-border,#CBD5E1); border-radius: 16px; background: var(--ink-bg,#F8FAFC); padding: 10px; }
+    .math-blue { --ink:#075985; --ink-border:#BAE6FD; --ink-bg:#F0F9FF; --piece:#7DD3FC; --piece-stroke:#0369A1; }
+    .math-gold { --ink:#92400E; --ink-border:#FCDFA1; --ink-bg:#FFFBEB; --piece:#FCD34D; --piece-stroke:#A45809; }
+    .math-violet { --ink:#5B21B6; --ink-border:#DDD6FE; --ink-bg:#F5F3FF; --piece:#C4B5FD; --piece-stroke:#6D28D9; }
+    .math-rose { --ink:#9D174D; --ink-border:#FBCFE8; --ink-bg:#FDF2F8; --piece:#F9A8D4; --piece-stroke:#BE185D; }
+    .math-green { --ink:#065F46; --ink-border:#B7E4D4; --ink-bg:#EFFAF5; --piece:#6EE7B7; --piece-stroke:#047857; }
+    .math-plate { min-width: 0; padding: 7px 4px; display: flex; flex-direction: column; gap: 7px; text-align: center; }
+    .math-plate-label { display: block; color: var(--ink); font-size: 12px; font-weight: 800; line-height: 1.25; }
+    .math-count { display: block; margin-top: 2px; color: #0F172A; font-size: 17px; line-height: 1; font-weight: 900; }
+    .math-pieces { display: flex; justify-content: center; align-content: center; align-items: center; flex-wrap: wrap; gap: 3px; min-height: 44px; }
+    .math-pieces--scroll { max-height: 104px; overflow-y: auto; }
+    .math-piece { display: inline-block; flex: 0 0 auto; background-color: var(--piece); border: 1px solid var(--piece-stroke); border-radius: 2px; }
+    .math-piece--1 { width: 10px; height: 10px; }
+    .math-piece--10 { width: 9px; height: 41px; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, var(--piece-stroke) 3px, var(--piece-stroke) 4px); }
+    .math-piece--100, .math-piece--1000 { width: 22px; height: 22px; background-image: repeating-linear-gradient(to right, transparent 0, transparent 1px, rgba(49,46,129,.48) 1px, rgba(49,46,129,.48) 2px), repeating-linear-gradient(to bottom, transparent 0, transparent 1px, rgba(49,46,129,.48) 1px, rgba(49,46,129,.48) 2px); background-size: calc(100% - 1px) 100%, 100% calc(100% - 1px); background-repeat: no-repeat; }
+    .math-piece--1000 { margin: 0 3px 3px 0; box-shadow: 2px 2px 0 var(--piece), 3px 3px 0 var(--piece-stroke); }
+    .math-empty { color: #64748B; }
+    .math-line-frame { padding: 6px 5px 2px; }
+    .math-number-line { width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+    .math-clock { width: 100%; max-width: 234px; height: auto; margin: 0 auto; }
+    .math-clock--elapsed { max-width: 170px; }
+    .math-clock-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 14px; margin-top: 5px; color: #334155; font-size: 12px; font-weight: 800; }
+    .math-clock-key span { display: inline-flex; align-items: center; gap: 5px; }
+    .math-clock-key i { width: 12px; border-radius: 6px; height: 5px; background: #312E81; }
+    .math-clock-key span + span i { width: 17px; height: 3px; background: #0E7490; }
+    .math-elapsed { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .math-elapsed-face { min-width: 0; flex: 1 1 0; max-width: 190px; }
+    .math-elapsed-time { flex: 0 0 auto; min-width: 85px; padding: 8px 6px; border: 1px solid #FCDFA1; border-radius: 12px; background: #FFFBEB; color: #78350F; text-align: center; font-size: 12px; }
+    .math-elapsed-time b { display: block; margin-top: 2px; font-size: 16px; }
+    .math-groups { display: grid; gap: 5px; }
+    .math-group-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 33px; padding: 4px 9px; border: 1px solid #DDD6FE; border-radius: 9px; background: #F5F3FF; color: #5B21B6; font-size: 14px; font-weight: 900; }
+    .math-group-loose { background: #FFFBEB; border-color: #FCDFA1; color: #78350F; }
+    .math-group-box { display: grid; gap: 4px; align-content: start; }
+    .math-group-box .math-group-icons { padding: 3px 1px; border: 1px solid var(--piece-stroke); border-radius: 5px; background: #FFFFFF; }
+    .math-group-box .math-group-icons svg { fill: var(--piece); stroke: var(--piece-stroke); }
+    .math-group-box .math-group-icons svg path { fill: inherit; stroke: inherit; }
+    .math-group-row--off { background: #F8FAFC; border-color: #E2E8F0; color: #475569; }
+    .math-group-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+    .math-group-icons svg { width: 19px; height: 19px; }
+    .math-array { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .math-array-piece { width: 36px; min-height: 39px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: white; border: 1px solid #F9A8D4; color: #9D174D; font-size: 18px; font-weight: 900; }
+    .math-rulers { display: grid; gap: 8px; }
+    .math-ruler { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 8px; align-items: center; color: #172554; font-size: 15px; font-weight: 900; }
+    .math-ruler-track { height: 18px; border-radius: 5px; background: #FFFFFF; }
+    .math-ruler-fill { display: block; min-width: 3px; height: 100%; border: 1px solid var(--piece-stroke); border-radius: 5px; background-color: var(--piece); }
+    .math-shapes { display: flex; justify-content: center; align-items: flex-start; gap: 5px; }
+    .math-shape { flex: 0 1 var(--shape-size); min-width: 0; text-align: center; }
+    .math-shape svg { width: 100%; height: auto; }
+    .math-shape-label { color:#334155; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .math-graph { display: grid; gap: 4px; max-width: 520px; }
+    .math-graph figcaption { margin: 0 0 3px; color: #334155; font-weight: 800; font-size: 13px; text-align: center; }
+    .math-graph-row { display: grid; grid-template-columns: 42px minmax(0,1fr) 23px; gap: 5px; align-items: center; min-height: 33px; padding: 3px 5px; border-radius: 8px; background: white; border: 1px solid #E2E8F0; color: #334155; font-size: 13px; font-weight: 800; }
+    .math-graph-dots { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); justify-items: center; align-items: center; max-width: 300px; }
+    .math-graph-hidden { border-color: #FCDFA1; background: #FFFBEB; color: #78350F; }
+    .math-tape { display: grid; grid-template-columns: var(--tape-grid); grid-template-rows: repeat(2,16px); gap: 2px 0; }
+    .math-tape-a { grid-area: 1 / 1 / 2 / 3; border: 1px solid #15803D; background: #BBF7D0; border-radius: 4px; }
+    .math-tape-b { grid-area: 2 / 2 / 3 / 4; border: 1px solid #A16207; background: #FDE68A; border-radius: 4px; }
+    .math-tape-overlap { grid-area: 1 / 2 / 3 / 3; border: 1px dashed #9F1239; background: #FDA4AF4D; }
+    .math-tape-key { display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; }
+    .math-tape-key span:first-child { color: #166534; }
+    .math-tape-key span:last-child { color: #854D0E; }
+    .math-graph-dot { display: block; width: 80%; max-width: 20px; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(15,23,42,.30); }
+    .math-pattern { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; text-align: center; padding: 0; border: 0; background: none; border-radius: 0; }
+    .math-pattern-cell { min-width: 0; padding: 11px 0; font-size: clamp(17px,4.8vw,23px); }
+    @media (min-width: 520px) {
+      .math-visual { padding: 12px; }
+      .math-plate-label { font-size: 14px; }
+      .math-count { font-size: 19px; }
+      .math-group-icons svg { width: 22px; height: 22px; }
+      .math-pattern { padding: 0; }
+    }
+
+    .play-math-content { justify-content: flex-start; width: 100%; max-width: 620px; margin: 0 auto; gap: 6px; }
+    .play-math-content h2 { word-break: keep-all; overflow-wrap: anywhere; }
+    .math-play-hint { color: #475569; font-size: 12px; }
+    .math-pieces--ones { display: grid; grid-template-columns: repeat(5, minmax(0,10px)); gap: 3px; justify-content: center; }
+    .math-pieces--ones .math-piece--1 { width: 100%; height: auto; aspect-ratio: 1; }
+    .math-pieces--ones .math-empty { grid-column: 1 / -1; }
+    .math-plate--carry .math-pieces--ones { grid-template-columns: repeat(5, minmax(0,13px)); gap: 4px; }
+    .math-plate--carry .math-piece--1 { width: 13px; height: 13px; }
+    .math-plate--carry .math-piece--10 { width: 11px; height: 51px; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 4px, var(--piece-stroke) 4px, var(--piece-stroke) 5px); }
+    .math-line-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 13px; margin: 4px 0; color: #334155; font-size: 12px; font-weight: 800; }
+    .math-line-key span { display: inline-flex; align-items: center; gap: 4px; }
+    .math-line-key i { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
+    .math-line-key span:nth-child(2) i { background: var(--current-dot,#0369A1); }
+    .math-line-key span:nth-child(3) i { background: #FEF3C7; border: 1.5px solid #A45809; }
+    .math-clock--interactive { max-width: 234px; }
+    .math-minute-control { color: #155E75; background: #ECFEFF; border-color: #0891B2; }
+    .math-hour-control { color: #3730A3; background: #EEF2FF; border-color: #818CF8; }
+    .math-elapsed-face { text-align: center; }
+    .math-visual-label { display: block; margin-bottom: 6px; color: var(--ink,#334155); font-size: 13px; font-weight: 800; }
+    .math-array-piece { flex: 0 0 calc((100% - 5px) / var(--array-cols) - 5px); max-width: 50px; min-height: 65px; flex-direction: column; gap: 3px; padding: 5px 2px; }
+    .math-array-dots { display: grid; grid-template-columns: repeat(3, 6px); grid-auto-rows: 6px; width: 24px; min-height: 22px; align-content: center; gap: 2px; }
+    .math-array-dots span { border-radius: 50%; background: #F472B6; border: 1px solid #9D174D; }
+    .math-pattern { gap: 9px; }
+    .math-pattern-cell { position: relative; }
+    .math-pattern-cell:not(:last-child)::after { content: ''; position: absolute; top: calc(50% - 2px); right: -8px; width: 4px; height: 4px; transform: rotate(-45deg); border: solid #64748B; border-width: 0 1.5px 1.5px 0; }
+    .math-graph-row { font-size: 14px; }
+    .math-graph-dots { max-width: 100%; }
+    @media (min-width: 520px) {
+      .play-math-content { gap: 12px; padding-top: 23px; }
+      .math-clock--interactive { max-width: 256px; }
+      .math-array-piece { flex-basis: 51px; max-width: 51px; }
     }
 
     .burst-dot {
@@ -637,7 +740,7 @@ const WORLDS = {
           accent: '#4F46E5', heroAccent: '#FCD34D', muted: '#475569', playAccent: '#4F46E5', headerBg: '#3730A3',
           physicsPalette: ['#FBBF24', '#60A5FA', '#34D399', '#A78BFA'],
         },
-        speech: ['별빛 랜턴 켜졌어! 오늘도 도전!', '최상위 레벨까지 별을 모아 보자!'],
+        speech: ['별빛 랜턴 켜졌어! 오늘도 도전!', '한 단계씩 도전해서 최상위 레벨에 도착해 보자!'],
       }
     };
 
@@ -646,8 +749,6 @@ const WORLDS = {
       soundOff: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
       lock: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
       plane: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>`,
-      star: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`,
-      starLine: `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>`,
       trophy: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
       arrowRight: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`,
       chevronRight: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
@@ -1427,7 +1528,6 @@ const WORLDS = {
       selectedIdxBySem: { '2-1': 0, '2-2': 0 },
       stageStats: {}, // { [mid]: { clears: 0, tier: 1 } }
       stageProgress: {}, // { [mid]: { done: 2, total: 5 } }
-      stars: 0,
       solvedTotal: 0,
       attemptsTotal: 0,
       wrongLog: [], // [{ id, mid, stageNum, stageName, tier, qText, childAns, correctAns, time }]
@@ -1465,7 +1565,6 @@ const WORLDS = {
       if (saved && typeof saved === 'object') {
         if (saved.stageStats) state.stageStats = saved.stageStats;
         if (saved.stageProgress && typeof saved.stageProgress === 'object') state.stageProgress = saved.stageProgress;
-        if (typeof saved.stars === 'number') state.stars = saved.stars;
         if (typeof saved.solvedTotal === 'number') state.solvedTotal = saved.solvedTotal;
         if (typeof saved.attemptsTotal === 'number') state.attemptsTotal = saved.attemptsTotal;
         if (Array.isArray(saved.wrongLog)) state.wrongLog = saved.wrongLog.slice(0, 30);
@@ -1490,7 +1589,6 @@ const WORLDS = {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           stageStats: state.stageStats,
           stageProgress: state.stageProgress,
-          stars: state.stars,
           solvedTotal: state.solvedTotal,
           attemptsTotal: state.attemptsTotal,
           wrongLog: state.wrongLog.slice(0, 30),
@@ -1811,11 +1909,6 @@ const WORLDS = {
       };
     };
 
-    function getLevelInfo() {
-      const lv = 1 + Math.floor(state.stars / 9);
-      const pct = (state.stars % 9) / 9;
-      return { lv, dashOffset: Math.round(97 * (1 - Math.max(0.18, pct))) };
-    }
 
     /* ── 6. Motion & Canvas Lifecycle ── */
     let speechTimer = null, speechIdx = -1, atmoRaf = 0, physicsRunner = null;
@@ -2035,7 +2128,6 @@ const WORLDS = {
         }
         state.stageStats[mid] = { clears: newClears, tier: newTier, lastClearedTier: state.sessionTier };
         delete state.stageProgress[mid];
-        state.stars += 3;
         // Auto-advance featured card to the next stage so the child doesn't have to hunt for it!
         const semKey = MISSIONS_BY_SEM['2-1'].some(m => m.id === mid) ? '2-1' : '2-2';
         const list = MISSIONS_BY_SEM[semKey];
@@ -2052,12 +2144,6 @@ const WORLDS = {
         SFX.win();
       }
       saveState();
-    }
-
-    function renderStarsRow(count, accent) {
-      return [0, 1, 2].map(i =>
-        i < count ? `<span style="color:${accent};">${UI_ICONS.star}</span>` : `<span class="text-slate-500/80">${UI_ICONS.starLine}</span>`
-      ).join('');
     }
 
     /* ── 8. HOME SCREEN RENDERER ── */
@@ -2077,7 +2163,7 @@ const WORLDS = {
 
       const semDoneCount = semMissions.filter(m => getStageStat(m.id).clears > 0).length;
       const totalDoneCount = ALL_MISSIONS.filter(m => getStageStat(m.id).clears > 0).length;
-      const { lv, dashOffset } = getLevelInfo();
+      const dashOffset = 97 * (1 - totalDoneCount / ALL_MISSIONS.length);
       const accuracy = state.attemptsTotal > 0 ? Math.round((state.solvedTotal / state.attemptsTotal) * 100) : null;
 
       return `
@@ -2095,17 +2181,17 @@ const WORLDS = {
                 <div class="relative w-8 h-8 shrink-0">
                   <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2.5"/>
-                    <circle class="xp-ring-arc" cx="18" cy="18" r="15.5" fill="none" stroke="${t.heroAccent}" stroke-width="2.5" stroke-dasharray="97" stroke-dashoffset="${dashOffset}" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="${t.heroAccent}" stroke-width="2.5" stroke-dasharray="97" stroke-dashoffset="${dashOffset}" stroke-linecap="round"/>
                   </svg>
                   <img src="${w.heroImg}" alt="${w.compName}" class="absolute inset-[3px] w-[26px] h-[26px] rounded-full object-cover" style="object-position:${w.avatarPos};" />
                 </div>
                 <div class="leading-none">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[12px] font-black text-white">${w.compName} · LV.${lv}</span>
+                    <span class="text-[12px] font-black text-white">${w.compName}</span>
                     <span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-black" style="background:rgba(255,255,255,0.2); color:#FFFDF7;">변경</span>
                   </div>
                   <div class="tabular inline-flex items-center gap-0.5 text-[10.5px] font-black mt-0.5" style="color:#FDE047;">
-                    <span style="color:#FBBF24;">${UI_ICONS.star}</span><span>${state.stars}</span>
+                    <span>${totalDoneCount}/${ALL_MISSIONS.length} 단계 완료</span>
                   </div>
                 </div>
               </button>
@@ -2174,7 +2260,7 @@ const WORLDS = {
                       <span class="opacity-60">·</span>
                       <span>${fInProgress ? `진행 중 (${fProg.done}/${fProg.total})` : (fIsNext && totalDoneCount > 0 ? '다음 도전!' : `LV.${fTier} ${TIER_LABELS[fTier]}`)}</span>
                     </span>
-                    <span class="tabular inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#FEF3C7; border:1.5px solid #F59E0B; color:#92400E;"><span style="color:#F59E0B;">${UI_ICONS.star}</span><span>+3 · 5문제</span></span>
+                    <span class="tabular inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#F1F5F9; border:1.5px solid #CBD5E1; color:#334155;"><span>5문제</span></span>
                   </div>
                   <div class="text-[16.5px] font-black text-slate-900 leading-tight mt-0.5 truncate">${featured.name}</div>
                   <div class="text-[11.5px] font-medium mt-0.5 truncate" style="color:${t.muted};">${featured.desc}</div>
@@ -2202,7 +2288,7 @@ const WORLDS = {
                 const cardBorder = isInProg ? '#F59E0B' : (isDone ? '#34D399' : (isNext ? t.accent : t.panelBorder));
                 const barCol = isInProg ? '#F59E0B' : (isDone ? '#10B981' : (isNext ? t.accent : mc.accent));
                 const statusColor = isInProg ? '#D97706' : (isDone ? '#059669' : (isNext ? t.accent : t.muted));
-                const statusLabel = isInProg ? `● 진행 중 ${prog.done}/${prog.total}` : (isDone ? `✓ 완료 · LV.${tr}` : (isNext ? `★ 다음 차례` : `STAGE ${m.num} · LV.${tr}`));
+                const statusLabel = isInProg ? `● 진행 중 ${prog.done}/${prog.total}` : (isDone ? `✓ 완료 · LV.${tr}` : (isNext ? `→ 다음 차례` : `STAGE ${m.num} · LV.${tr}`));
                 return `
                   <button type="button" data-action="tile" data-midx="${m.idx}" class="gsap-stagger quest-card ${spanFull ? 'col-span-2' : ''} relative py-[clamp(8px,1.5dvh,13px)] pl-3.5 pr-3 rounded-2xl flex items-center text-left overflow-hidden" style="padding-left:14px; padding-right:12px; background:${cardBg}; border:${isInProg || isNext ? '1.5px' : '1px'} solid ${cardBorder};">
                     <span class="absolute left-0 inset-y-2.5 w-[3.5px] rounded-r-full" style="background:${barCol};"></span>
@@ -2212,7 +2298,7 @@ const WORLDS = {
                     <div class="min-w-0 flex-1 leading-tight">
                       <span class="tabular text-[9.5px] font-extrabold block whitespace-nowrap" style="color:${statusColor};">${statusLabel}</span>
                       <div class="text-[11.5px] font-black text-slate-900 whitespace-nowrap mt-0.5">${m.short}</div>
-                      <div class="flex items-center gap-0.5 mt-1">${isInProg ? `<span class="tabular text-[9.5px] font-extrabold text-amber-600">${prog.done}문제 풀었어요</span>` : (isDone ? renderStarsRow(Math.min(3, st.tier), '#F59E0B') : `<span class="tabular inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9.5px] font-black" style="background:#FEF3C7; border:1px solid #F59E0B; color:#92400E;"><span style="color:#F59E0B;">${UI_ICONS.star}</span><span>보상 +3</span></span>`)}</div>
+                      ${isInProg ? `<div class="tabular text-[9.5px] font-extrabold text-amber-600 mt-1">${prog.done}문제 풀었어요</div>` : ''}
                     </div>
                   </button>
                 `;
@@ -2325,7 +2411,7 @@ const WORLDS = {
                       </div>
                     ` : `
                       <button type="button" data-action="stampToday" class="w-full py-3 rounded-xl text-[13.5px] font-black text-white flex items-center justify-center gap-1.5" style="background:#D97706;">
-                        <span>오늘 ${STICKER_META[att.todayInfo.tier].name} 붙이기! (보너스 ★+1)</span>
+                        <span>오늘 ${STICKER_META[att.todayInfo.tier].name} 붙이기!</span>
                       </button>
                     `}
                   </div>
@@ -2594,7 +2680,7 @@ const WORLDS = {
                 </div>
                 ${state.confirmReset ? `
                   <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-400 space-y-2">
-                    <div class="text-[11px] font-bold text-rose-700 text-center">완료 기록·별·채점 노트를 모두 초기화할까요?</div>
+                    <div class="text-[11px] font-bold text-rose-700 text-center">완료 기록·채점 노트를 모두 초기화할까요?</div>
                     <div class="grid grid-cols-2 gap-2">
                       <button type="button" data-action="cancelReset" class="py-2 rounded-xl text-[11.5px] font-bold bg-white border border-slate-300 text-slate-700">취소</button>
                       <button type="button" data-action="confirmResetProgress" class="py-2 rounded-xl text-[11.5px] font-black bg-rose-500 text-white">네, 초기화</button>
@@ -2615,51 +2701,70 @@ const WORLDS = {
     }
 
     /* ── 9. PLAYABLE MISSION RENDERERS (ALL 10 STAGES) ── */
-    function renderNumberLineSvg(prob, pos, hops, accent) {
+    function renderNumberLineSvg(prob, pos, hops) {
       const span = Math.max(1, prob.max - prob.min);
-      const toX = (v) => 18 + ((Math.max(prob.min, Math.min(prob.max, v)) - prob.min) / span) * 284;
+      const toX = v => 22 + ((Math.max(prob.min, Math.min(prob.max, v)) - prob.min) / span) * 268;
       let cur = prob.start;
       const arcs = hops.map((h, idx) => {
-        const x1 = toX(cur), next = cur + h, x2 = toX(next);
-        const midX = (x1 + x2) / 2, lift = h === 10 ? 34 : 18, y = 58 - lift;
-        const stroke = h === 10 ? '#F59E0B' : '#0284C7';
-        cur = next;
-        return `<path class="${idx === hops.length - 1 ? 'hop-arc-new' : ''}" d="M ${x1.toFixed(1)} 58 Q ${midX.toFixed(1)} ${y.toFixed(1)} ${x2.toFixed(1)} 58" fill="none" stroke="${stroke}" stroke-width="${h === 10 ? 2.6 : 2.1}" stroke-linecap="round"/><text x="${midX.toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${stroke}">+${h}</text>`;
+        const x1 = toX(cur), x2 = toX(cur + h), mid = (x1 + x2) / 2;
+        const isTen = h === 10, last = idx === hops.length - 1;
+        const stroke = isTen ? '#A45809' : '#0369A1';
+        cur += h;
+        return `<path class="${last ? 'hop-arc-new' : ''}" d="M ${x1} 67 Q ${mid} ${isTen ? 8 : 45} ${x2} 67" fill="none" stroke="${stroke}" stroke-width="${isTen ? 2.8 : 1.8}" stroke-linecap="round"/>${isTen || last ? `<text x="${mid}" y="${isTen ? 29 : 50}" text-anchor="middle" font-size="13" font-weight="900" fill="${stroke}" stroke="#F0F9FF" stroke-width="3" paint-order="stroke">+${h}</text>` : ''}`;
       }).join('');
       const stepTick = span > 35 ? 10 : 5;
       const ticks = [];
-      for (let v = prob.min; v <= prob.max; v += stepTick) {
-        const x = toX(v);
-        ticks.push(`<line x1="${x.toFixed(1)}" y1="54" x2="${x.toFixed(1)}" y2="63" stroke="#CBD5E1" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="76" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">${v}</text>`);
+      for (let v = prob.min; v <= prob.max; v++) {
+        const x = toX(v), major = (v - prob.min) % stepTick === 0;
+        ticks.push(`<line x1="${x}" y1="${major ? 63 : 67}" x2="${x}" y2="${major ? 74 : 71}" stroke="${major ? '#475569' : '#64748B'}" stroke-width="${major ? 1.7 : 1}"/>${major ? `<text x="${x}" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">${v}</text>` : ''}`);
       }
       const startX = toX(prob.start), curX = toX(pos), targetX = toX(prob.target), solved = pos === prob.target;
-      return `<svg viewBox="0 0 320 84" class="w-full h-[84px] overflow-visible">
-        <line x1="18" y1="58" x2="302" y2="58" stroke="#E2E8F0" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="${startX.toFixed(1)}" y1="58" x2="${curX.toFixed(1)}" y2="58" stroke="${solved ? '#10B981' : accent}" stroke-width="3.5" stroke-linecap="round"/>
+      const lineInk = solved ? '#047857' : '#0369A1';
+      return `<svg viewBox="0 0 312 97" class="math-number-line" role="img" aria-label="출발 ${prob.start}, 현재 ${pos}">
+        <path d="M15 67 H300 M295 62 L300 67 L295 72" stroke="#64748B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="${startX}" y1="67" x2="${curX}" y2="67" stroke="${lineInk}" stroke-width="3" stroke-linecap="round"/>
         ${ticks.join('')}${arcs}
-        <circle cx="${targetX.toFixed(1)}" cy="58" r="4.5" fill="${solved ? '#10B981' : '#FEF3C7'}" stroke="${solved ? '#059669' : '#D97706'}" stroke-width="1.8"/>
-        <circle cx="${startX.toFixed(1)}" cy="58" r="3.5" fill="#475569"/>
-        <g transform="translate(${curX.toFixed(1)}, 58)"><circle r="7.5" fill="${solved ? '#059669' : accent}" stroke="#FFFFFF" stroke-width="2.2"/><text y="3" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">★</text></g>
+        <circle cx="${targetX}" cy="67" r="5.1" fill="#FEF3C7" stroke="#A45809" stroke-width="2"/>
+        <circle cx="${startX}" cy="67" r="3.7" fill="#475569"/>
+        <circle cx="${curX}" cy="67" r="6" fill="${lineInk}" stroke="#FFFFFF" stroke-width="2"/>
       </svg>`;
     }
 
-    function renderClockSvg(h, m, accent, sizeCls = 'clock-responsive w-[154px] h-[154px]') {
+    function renderClockSvg(h, m, elapsed = false) {
       const mDeg = m * 6, hDeg = ((h % 12) + m / 60) * 30;
       const nums = Array.from({ length: 12 }, (_, i) => {
         const n = i + 1, rad = (n * 30 - 90) * (Math.PI / 180);
-        return `<text x="${(90 + Math.cos(rad) * 62).toFixed(1)}" y="${(94 + Math.sin(rad) * 62).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">${n}</text>`;
+        return `<text x="${(100 + Math.cos(rad) * 62).toFixed(1)}" y="${(106 + Math.sin(rad) * 62).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#1E293B">${n}</text>`;
       }).join('');
       const ticks = Array.from({ length: 60 }, (_, i) => {
-        const rad = (i * 6 - 90) * (Math.PI / 180), r1 = i % 5 === 0 ? 73 : 76;
-        return `<line x1="${(90 + Math.cos(rad) * r1).toFixed(1)}" y1="${(90 + Math.sin(rad) * r1).toFixed(1)}" x2="${(90 + Math.cos(rad) * 80).toFixed(1)}" y2="${(90 + Math.sin(rad) * 80).toFixed(1)}" stroke="${i % 5 === 0 ? '#94A3B8' : '#E2E8F0'}" stroke-width="${i % 5 === 0 ? 2 : 1}"/>`;
+        const rad = (i * 6 - 90) * (Math.PI / 180), major = i % 5 === 0, r1 = major ? 78 : 84;
+        return `<line x1="${(100 + Math.cos(rad) * r1).toFixed(1)}" y1="${(100 + Math.sin(rad) * r1).toFixed(1)}" x2="${(100 + Math.cos(rad) * 90).toFixed(1)}" y2="${(100 + Math.sin(rad) * 90).toFixed(1)}" stroke="${major ? '#334155' : '#64748B'}" stroke-width="${major ? 2.4 : 1.25}" stroke-linecap="round"/>`;
       }).join('');
-      return `<svg viewBox="0 0 180 180" class="${sizeCls} mx-auto">
-        <circle cx="90" cy="90" r="84" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+      return `<svg viewBox="0 0 200 200" class="math-clock${elapsed ? ' math-clock--elapsed' : ' math-clock--interactive'}" role="img" aria-label="아날로그 시계">
+        <circle cx="100" cy="100" r="97" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="93.8" fill="#FFFFFF"/>
         ${ticks}${nums}
-        <line x1="90" y1="90" x2="90" y2="48" stroke="#0F172A" stroke-width="5" stroke-linecap="round" transform="rotate(${hDeg.toFixed(1)} 90 90)"/>
-        <line x1="90" y1="90" x2="90" y2="30" stroke="${accent}" stroke-width="3.5" stroke-linecap="round" transform="rotate(${mDeg.toFixed(1)} 90 90)"/>
-        <circle cx="90" cy="90" r="5" fill="#0F172A"/>
+        <circle cx="100" cy="100" r="30" fill="#F5F8FD"/>
+        <line x1="100" y1="100" x2="100" y2="63" stroke="#312E81" stroke-width="7" stroke-linecap="round" transform="rotate(${hDeg.toFixed(1)} 100 100)"/>
+        <line x1="100" y1="100" x2="100" y2="47" stroke="#FFFFFF" stroke-width="6.7" stroke-linecap="round" transform="rotate(${mDeg.toFixed(1)} 100 100)"/>
+        <line x1="100" y1="100" x2="100" y2="47" stroke="#0E7490" stroke-width="4" stroke-linecap="round" transform="rotate(${mDeg.toFixed(1)} 100 100)"/>
+        <circle cx="100" cy="100" r="5.5" fill="#1E293B" stroke="#FFFFFF" stroke-width="1.5"/>
       </svg>`;
+    }
+
+    function renderClockKey() {
+      return `<div class="math-clock-key"><span><i aria-hidden="true"></i>짧은 바늘 · 시</span><span><i aria-hidden="true"></i>긴 바늘 · 분</span></div>`;
+    }
+
+    function renderPlacePlate(label, count, unit, palette, newTen = false, scroll = false, carry = false) {
+      return `<div class="math-plate math-visual math-${palette}${carry ? ' math-plate--carry' : ''}">
+        <span class="math-plate-label">${label}<b class="math-count tabular">${count}개</b></span>
+        <div class="math-pieces${unit === 1 ? ' math-pieces--ones' : ''}${scroll ? ' math-pieces--scroll' : ''}" aria-hidden="true">${count ? Array.from({ length: count }, (_, i) => `<span class="math-piece math-piece--${unit}${newTen && i === count - 1 ? ' math-gold' : ''}"></span>`).join('') : '<span class="math-empty">·</span>'}</div>
+      </div>`;
+    }
+
+    function renderMathStars(count, on = true) {
+      return Array.from({ length: count }, () => `<svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2 1.2-6.8-5-4.9 6.9-1z" fill="${on ? '#C4B5FD' : '#E2E8F0'}" stroke="${on ? '#5B21B6' : '#64748B'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`).join('');
     }
 
     function renderMissionPlayBody(w) {
@@ -2717,18 +2822,8 @@ const WORLDS = {
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
               <div class="grid grid-cols-2 gap-2.5 text-center">
-                <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
-                  <div class="text-[10px] font-extrabold text-sky-700 mb-1.5 tabular">10묶음 · ${totalTens}개</div>
-                  <div class="flex items-end justify-center gap-1 min-h-[42px] flex-wrap">
-                    ${Array.from({ length: totalTens }, (_, i) => `<span class="w-3 h-9 rounded ${state.carryBundled && i === totalTens - 1 ? 'bg-amber-400 border border-amber-600' : 'bg-sky-500'} inline-block"></span>`).join('')}
-                  </div>
-                </div>
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                  <div class="text-[10px] font-extrabold text-amber-800 mb-1.5 tabular">낱개(1) · ${totalOnes}개</div>
-                  <div class="flex flex-wrap items-center justify-center gap-1 min-h-[42px]">
-                    ${Array.from({ length: totalOnes }, () => `<span class="w-3 h-3 rounded-sm bg-amber-400 border border-amber-600 inline-block"></span>`).join('')}
-                  </div>
-                </div>
+                ${renderPlacePlate('10묶음', totalTens, 10, 'blue', state.carryBundled, false, true)}
+                ${renderPlacePlate('낱개', totalOnes, 1, 'gold', false, false, true)}
               </div>
               <button type="button" data-action="carryBundle" ${state.carryBundled ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-black ${state.carryBundled ? 'bg-emerald-50 border border-emerald-300 text-emerald-700' : 'bg-amber-100 border-2 border-amber-400 text-amber-950'}">
                 ${state.carryBundled ? '✓ 낱개 10개 → 10묶음 1개로 받아올림 완료!' : `<span class="inline-flex items-center justify-center gap-1"><svg class="w-3.5 h-3.5 shrink-0 inline-block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg><span>낱개 10개 → 10묶음 합체!</span></span>`}
@@ -2756,7 +2851,10 @@ const WORLDS = {
                 <span>현재 <b id="posNum" class="text-xl" style="color:${state.qSolved ? '#059669' : (over ? '#E11D48' : t.playAccent)};">${state.jumpPos}</b></span>
                 <span>이동 <b class="${over ? 'text-rose-600' : 'text-amber-600'}">+${moved}</b></span>
               </div>
-              <div class="px-1 pt-1">${renderNumberLineSvg(q, state.jumpPos, state.jumpHops, t.playAccent)}</div>
+              <div class="math-visual math-blue math-line-frame">
+                ${renderNumberLineSvg(q, state.jumpPos, state.jumpHops)}
+                <div class="math-line-key" style="--current-dot:${state.qSolved ? '#047857' : '#0369A1'};"><span><i aria-hidden="true"></i>출발</span><span><i aria-hidden="true"></i>현재</span><span><i aria-hidden="true"></i>도착점</span></div>
+              </div>
               <div class="grid grid-cols-3 gap-2 pt-1">
                 <button type="button" data-action="hop10" class="py-2.5 rounded-xl bg-amber-50 border-2 border-amber-400 text-xs font-black text-amber-950">+10 점프</button>
                 <button type="button" data-action="hop1" class="py-2.5 rounded-xl bg-sky-50 border-2 border-sky-400 text-xs font-black text-sky-950">+1 점프</button>
@@ -2783,17 +2881,20 @@ const WORLDS = {
                 <span>아날로그 시계</span>
                 <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-black text-xs">${state.qSolved || state.hintShown ? `${state.clockH}시 ${fmtM}분` : '바늘을 보고 맞춰 봐!'}</span>
               </div>
-              ${renderClockSvg(state.clockH, state.clockM, t.playAccent)}
+              <div class="math-visual math-blue">
+                ${renderClockSvg(state.clockH, state.clockM)}
+                ${renderClockKey()}
+              </div>
               <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" data-action="clkM" data-delta="-5" class="py-2 rounded-xl bg-slate-50 border-2 border-slate-300 text-[11.5px] font-black text-slate-700">-5분</button>
-                <button type="button" data-action="clkM" data-delta="5" class="py-2 rounded-xl bg-sky-50 border-2 border-sky-400 text-[11.5px] font-black text-sky-950">+5분</button>
-                <button type="button" data-action="clkH" data-delta="1" class="py-2 rounded-xl bg-amber-50 border-2 border-amber-400 text-[11.5px] font-black text-amber-950">+1시간</button>
+                <button type="button" data-action="clkM" data-delta="-5" class="math-minute-control py-2 rounded-xl border-2 text-[11.5px] font-black">-5분</button>
+                <button type="button" data-action="clkM" data-delta="5" class="math-minute-control py-2 rounded-xl border-2 text-[11.5px] font-black">+5분</button>
+                <button type="button" data-action="clkH" data-delta="1" class="math-hour-control py-2 rounded-xl border-2 text-[11.5px] font-black">+1시간</button>
                 <button type="button" data-action="clkReset" class="py-2 rounded-xl bg-slate-50 border-2 border-slate-300 text-[11px] font-bold text-slate-600">초기화</button>
               </div>
               ${q.use1m ? `
                 <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" data-action="clkM" data-delta="-1" class="py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-[11px] font-black text-slate-700">-1분 (미세 조절)</button>
-                  <button type="button" data-action="clkM" data-delta="1" class="py-1.5 rounded-xl bg-sky-50 border border-sky-300 text-[11px] font-black text-sky-900">+1분 (미세 조절)</button>
+                  <button type="button" data-action="clkM" data-delta="-1" class="math-minute-control py-1.5 rounded-xl border text-[11px] font-black">-1분 (미세 조절)</button>
+                  <button type="button" data-action="clkM" data-delta="1" class="math-minute-control py-1.5 rounded-xl border text-[11px] font-black">+1분 (미세 조절)</button>
                 </div>
               ` : ''}
               <button type="button" data-action="clkCheck" class="w-full py-2.5 rounded-xl text-[13px] font-black text-white" style="background:${t.playAccent};">정답 확인하기</button>
@@ -2817,22 +2918,10 @@ const WORLDS = {
                 <span class="text-xl font-black" style="color:${state.qSolved ? '#059669' : t.playAccent};">${curVal.toLocaleString()}</span>
               </div>
               <div class="grid ${is4 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5 text-center">
-                ${is4 ? `<div class="p-1.5 rounded-xl bg-rose-50 border border-rose-200 min-h-[72px] flex flex-col justify-between">
-                  <div class="text-[9.5px] font-extrabold text-rose-700 tabular">천 ×${state.blk1000}</div>
-                  <div class="flex flex-wrap justify-center gap-0.5 py-1 max-h-[96px] overflow-y-auto">${Array.from({ length: state.blk1000 }, () => `<span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span>`).join('')}</div>
-                </div>` : ''}
-                <div class="p-1.5 rounded-xl bg-violet-50 border border-violet-200 min-h-[72px] flex flex-col justify-between">
-                  <div class="text-[9.5px] font-extrabold text-violet-700 tabular">백 ×${state.blk100}${state.blk100 >= 10 ? ` (=${(state.blk100*100).toLocaleString()})` : ''}</div>
-                  <div class="flex flex-wrap justify-center gap-0.5 py-1 max-h-[96px] overflow-y-auto">${Array.from({ length: state.blk100 }, () => `<span class="w-3.5 h-3.5 rounded bg-violet-500 inline-block"></span>`).join('')}</div>
-                </div>
-                <div class="p-1.5 rounded-xl bg-sky-50 border border-sky-200 min-h-[72px] flex flex-col justify-between">
-                  <div class="text-[9.5px] font-extrabold text-sky-700 tabular">십 ×${state.blk10}${state.blk10 >= 10 ? ` (=${state.blk10*10})` : ''}</div>
-                  <div class="flex flex-wrap justify-center gap-0.5 py-1 max-h-[96px] overflow-y-auto">${Array.from({ length: state.blk10 }, () => `<span class="w-1.5 h-5 rounded-sm bg-sky-500 inline-block"></span>`).join('')}</div>
-                </div>
-                <div class="p-1.5 rounded-xl bg-amber-50 border border-amber-200 min-h-[72px] flex flex-col justify-between">
-                  <div class="text-[9.5px] font-extrabold text-amber-800 tabular">일 ×${state.blk1}${state.blk1 >= 10 ? ` (=${state.blk1})` : ''}</div>
-                  <div class="flex flex-wrap justify-center gap-0.5 py-1 max-h-[96px] overflow-y-auto">${Array.from({ length: state.blk1 }, () => `<span class="w-2.5 h-2.5 rounded-sm bg-amber-400 border border-amber-600 inline-block"></span>`).join('')}</div>
-                </div>
+                ${is4 ? renderPlacePlate('천 · 1000', state.blk1000, 1000, 'rose', false, true) : ''}
+                ${renderPlacePlate('백 · 100', state.blk100, 100, 'violet', false, true)}
+                ${renderPlacePlate('십 · 10', state.blk10, 10, 'blue', false, true)}
+                ${renderPlacePlate('일 · 1', state.blk1, 1, 'gold', false, true)}
               </div>
               <div class="grid ${is4 ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5">
                 ${is4 ? `<button type="button" data-action="addBlk" data-u="1000" class="py-2 rounded-xl bg-rose-50 border-2 border-rose-400 text-[10.5px] font-black text-rose-950">+1000</button>` : ''}
@@ -2857,14 +2946,17 @@ const WORLDS = {
             body: `
               <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-2.5">
                 ${q.mode === 'rem' ? `
-                  <div class="flex flex-wrap items-center justify-center gap-1.5 p-2.5 rounded-xl bg-violet-50 border border-violet-200 tabular text-[11.5px] font-black">
-                    ${Array.from({ length: q.groups }, () => `<span class="px-2 py-1 rounded-lg bg-white border border-violet-300 text-violet-800">★×${q.per}</span>`).join('')}
-                    <span class="px-2 py-1 rounded-lg bg-amber-100 border border-amber-400 text-amber-900">+ 낱개 ${q.rem}</span>
+                  <div class="math-visual math-violet math-groups">
+                    ${Array.from({ length: q.groups }, (_, i) => `<div class="math-group-row"><div class="math-group-icons" aria-hidden="true">${renderMathStars(q.per)}</div><span class="tabular">${i + 1}묶음</span></div>`).join('')}
+                    <div class="math-group-row math-group-loose"><div class="math-group-icons" aria-hidden="true">${renderMathStars(q.rem)}</div><span class="tabular">낱개 ${q.rem}개</span></div>
                   </div>
                 ` : `
-                  <div class="grid grid-cols-2 gap-2 text-center tabular text-[11.5px] font-black">
-                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">파란 상자<br/><span class="text-sm">${q.p1}개 × ${q.g1}묶음</span></div>
-                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">노란 상자<br/><span class="text-sm">${q.p2}개 × ${q.g2}묶음</span></div>
+                  <div class="grid grid-cols-2 gap-2 text-center">
+                    ${[[q.p1, q.g1, '파란 상자', 'blue'], [q.p2, q.g2, '노란 상자', 'gold']].map(([count, groups, label, palette]) => `
+                      <div class="math-visual math-${palette} math-group-box">
+                        <div class="math-visual-label tabular">${label}<br/>${count}개 × ${groups}묶음</div>
+                        ${Array.from({ length: groups }, () => `<div class="math-group-icons" aria-hidden="true">${renderMathStars(count)}</div>`).join('')}
+                      </div>`).join('')}
                   </div>
                 `}
                 <div class="grid grid-cols-4 gap-2">
@@ -2885,12 +2977,12 @@ const WORLDS = {
                 <span>켜진 묶음 <b class="text-slate-900">${state.multLit} / ${q.groups}</b></span>
                 <span>현재 개수 <b style="color:${t.playAccent};">${litTotal}개</b></span>
               </div>
-              <div class="space-y-1 py-0.5 max-h-[140px] overflow-y-auto">
+              <div class="math-visual math-violet math-groups">
                 ${Array.from({ length: q.groups }, (_, r) => {
                   const on = r < state.multLit;
-                  return `<div class="flex items-center justify-between px-2.5 py-1 rounded-xl border ${on ? 'bg-violet-50 border-violet-300' : 'bg-slate-50 border-slate-200 opacity-50'}">
-                    <div class="flex items-center gap-1 flex-wrap">${Array.from({ length: q.per }, () => `<span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] ${on ? 'bg-violet-500 text-white' : 'bg-slate-200 text-slate-400'}">★</span>`).join('')}</div>
-                    <span class="tabular text-[11px] font-black ${on ? 'text-violet-700' : 'text-slate-400'}">${(r + 1) * q.per}</span>
+                  return `<div class="math-group-row${on ? '' : ' math-group-row--off'}">
+                    <div class="math-group-icons" aria-hidden="true">${renderMathStars(q.per, on)}</div>
+                    <span class="tabular">${(r + 1) * q.per}</span>
                   </div>`;
                 }).join('')}
               </div>
@@ -2930,9 +3022,12 @@ const WORLDS = {
           hint: `${q.a}씩 ${q.b}번 더하면 돼! (${q.a} × ${q.b - 1} = ${q.a * (q.b - 1)}에 ${q.a}${numJosa(q.a, '을', '를')} 더해 봐!)`,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
-              <div class="p-3 rounded-xl bg-pink-50/70 border border-pink-200 flex flex-wrap items-center justify-center gap-2">
+              <div class="math-visual math-rose math-array" style="--array-cols:${q.b <= 6 ? q.b : Math.ceil(q.b / 2)};">
                 ${Array.from({ length: q.b }, (_, i) => `
-                  <div class="px-2 py-1 rounded-lg bg-white border border-pink-300 text-[11px] font-black text-pink-700 tabular">${q.a}</div>
+                  <div class="math-array-piece tabular" aria-label="${q.a}씩 한 묶음">
+                    <div class="math-array-dots" aria-hidden="true">${'<span></span>'.repeat(q.a)}</div>
+                    <span aria-hidden="true">${q.a}</span>
+                  </div>
                 `).join('')}
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -2944,6 +3039,12 @@ const WORLDS = {
       }
 
       if (mid === 'length') {
+        const asCm = label => {
+          const m = label.match(/(\d+)m(?:\s|$)/), cm = label.match(/(\d+)cm$/);
+          return (m ? Number(m[1]) * 100 : 0) + (cm ? Number(cm[1]) : 0);
+        };
+        const maxCm = Math.max(asCm(q.barA), asCm(q.barB));
+        const rulerBar = (label, palette) => `<div class="math-ruler math-${palette} tabular"><span>${label}</span><span class="math-ruler-track" aria-hidden="true"><span class="math-ruler-fill" style="width:${100 * asCm(label) / maxCm}%;"></span></span></div>`;
         const bigPrompt = q.mode === 'conv'
           ? `<span class="tabular text-[28px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.barA.split(' ')[0]} ${q.barB} = ? cm</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">모두 몇 cm인지 골라 보세요!</span>`
           : (q.mode === 'overlap'
@@ -2956,18 +3057,18 @@ const WORLDS = {
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
               ${q.mode === 'overlap' ? `
-                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-                  <div class="flex items-center text-center text-[11px] font-black tabular">
-                    <div class="flex-1 py-1.5 rounded-l-lg bg-emerald-500 text-white">${q.len1}cm</div>
-                    <div class="px-2 py-1.5 bg-rose-500 text-white text-[10px]">겹침 ${q.ov}cm</div>
-                    <div class="flex-1 py-1.5 rounded-r-lg bg-amber-400 text-slate-950">${q.len2}cm</div>
+                <figure class="math-visual math-green math-rulers">
+                  <figcaption class="math-visual-label">겹쳐 이은 테이프 · 겹침 ${q.ov}cm</figcaption>
+                  <div class="math-tape" aria-hidden="true" style="--tape-grid:${q.len1 - q.ov}fr ${q.ov}fr ${q.len2 - q.ov}fr;">
+                    <span class="math-tape-a"></span><span class="math-tape-b"></span><span class="math-tape-overlap"></span>
                   </div>
-                </div>
+                  <div class="math-tape-key tabular"><span>초록 ${q.len1}cm</span><span>노랑 ${q.len2}cm</span></div>
+                </figure>
               ` : `
-                <div class="flex items-center gap-1.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                  <div class="flex-1 py-2 rounded-lg bg-emerald-500 text-white text-center text-xs font-black tabular">${q.barA}</div>
-                  <span class="text-emerald-700 font-black">${q.mode === 'sub' ? '-' : '+'}</span>
-                  <div class="flex-1 py-2 rounded-lg bg-amber-400 text-slate-950 text-center text-xs font-black tabular">${q.barB}</div>
+                <div class="math-visual math-green math-rulers">
+                  <div class="math-visual-label">${q.mode === 'sub' ? '두 길이 비교' : '두 길이 더하기'}</div>
+                  ${rulerBar(q.barA, 'green')}
+                  ${rulerBar(q.barB, 'gold')}
                 </div>
               `}
               <div class="grid grid-cols-2 gap-2">
@@ -2992,12 +3093,9 @@ const WORLDS = {
           hint: isBefore || isTwo ? q.hint : elapsedForwardHint(q.sh, q.sm, q.addH, q.addM),
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
-              <div class="flex items-center justify-center gap-3">
-                ${renderClockSvg(q.sh, q.sm, t.playAccent, 'w-[120px] h-[120px]')}
-                <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-center">
-                  <div class="text-[10px] font-bold text-amber-800">${isBefore ? '되돌아갈 시간' : (isTwo ? '총 걸린 시간' : '지나는 시간')}</div>
-                  <div class="text-sm font-black text-amber-950 mt-0.5 tabular">${isBefore ? '-' : '+'}${isTwo ? `${q.m1}분 + ${q.m2}분` : `${q.addH ? q.addH + '시간 ' : ''}${q.addM}분`}</div>
-                </div>
+              <div class="math-visual math-blue math-elapsed">
+                <div class="math-elapsed-face"><span class="math-visual-label">${isBefore ? '기준 시각' : '시작 시각'}</span>${renderClockSvg(q.sh, q.sm, true)}</div>
+                <div class="math-elapsed-time">${isBefore ? '되돌아갈 시간' : (isTwo ? '총 걸린 시간' : '지나는 시간')}<b class="tabular">${isBefore ? '−' : '+'}${isTwo ? `${q.m1}분 + ${q.m2}분` : `${q.addH ? q.addH + '시간 ' : ''}${q.addM}분`}</b></div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 ${q.choices.map(ch => `<button type="button" data-action="pickAns" data-val="${ch.val}" class="tabular py-2.5 rounded-xl text-sm font-black border-2 ${choiceCls(ch.val, q.ans)}">${ch.label}</button>`).join('')}
@@ -3008,27 +3106,28 @@ const WORLDS = {
       }
 
       if (mid === 'shapes') {
-        const renderPolySvg = (p, size = 96) => {
-          const cx = 50, cy = 50, r = 34;
+        const renderPolySvg = p => {
+          const cx = 50, cy = 50, r = 39;
+          const outline = ({3:'#9A3412', 4:'#075985', 5:'#5B21B6', 6:'#065F46'})[p.n];
           const pts = Array.from({ length: p.n }, (_, i) => {
             const ang = (Math.PI * 2 * i) / p.n - Math.PI / 2;
             return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
           });
           const ptsStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="shrink-0">
-            <polygon points="${ptsStr}" fill="${p.color}" fill-opacity="0.22" stroke="${p.color}" stroke-width="4" stroke-linejoin="round"/>
-            ${pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#FFFFFF" stroke="${p.color}" stroke-width="2.5"/>`).join('')}
+          return `<svg viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="${ptsStr}" fill="${p.color}" fill-opacity="0.23" stroke="${outline}" stroke-width="3.7" stroke-linejoin="round"/>
+            ${pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.3" fill="#FFFFFF" stroke="${outline}" stroke-width="2.3"/>`).join('')}
           </svg>`;
         };
-        const sz = q.shapes.length === 1 ? 108 : (q.shapes.length === 2 ? 84 : 70);
+        const sz = q.shapes.length === 1 ? 146 : (q.shapes.length === 2 ? 124 : 105);
         return {
           badge: q.badge,
           prompt: q.prompt,
           hint: q.hint,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
-              <div class="py-2 rounded-xl bg-orange-50/60 border border-orange-200 flex items-center justify-center gap-2 flex-wrap">
-                ${q.shapes.map(p => `<div class="flex flex-col items-center">${renderPolySvg(p, sz)}${q.mode !== 'name' ? `<span class="text-[10.5px] font-black text-slate-600 -mt-1">${p.name}</span>` : ''}</div>`).join('')}
+              <div class="math-visual math-gold math-shapes" style="--shape-size:${sz}px">
+                ${q.shapes.map(p => `<div class="math-shape">${renderPolySvg(p)}${q.mode !== 'name' ? `<span class="math-shape-label">${p.name}</span>` : ''}</div>`).join('')}
               </div>
               <div class="grid grid-cols-2 gap-2">
                 ${q.choices.map(ch => `<button type="button" data-action="pickAns" data-val="${ch.val}" class="tabular py-3 rounded-xl text-sm font-black border-2 ${choiceCls(ch.val, q.ans)}">${ch.label}</button>`).join('')}
@@ -3045,22 +3144,17 @@ const WORLDS = {
           hint: q.hint,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="text-[10.5px] font-black text-slate-500 text-center">[${q.title}] 동그라미 1개 = 1명</div>
-                <div class="space-y-1.5">
-                  ${q.rows.map((r, rIdx) => {
-                    const isHidden = (typeof q.hiddenIdx === 'number' && q.hiddenIdx === rIdx && !state.qSolved);
-                    return `
-                    <div class="flex items-center gap-2">
-                      <span class="w-12 text-[11px] font-black text-slate-700 text-right shrink-0">${r.label}</span>
-                      <div class="flex-1 flex items-center gap-1 py-1 px-2 rounded-lg ${isHidden ? 'bg-amber-50 border border-amber-300 justify-center' : 'bg-white border border-slate-200'}">
-                        ${isHidden ? `<span class="text-[11px] font-black text-amber-800">? (가려짐)</span>` : Array.from({ length: r.count }, () => `<span class="w-4 h-4 rounded-full inline-block" style="background:${r.color};"></span>`).join('')}
-                      </div>
-                      <span class="w-7 text-[11px] font-black ${isHidden ? 'text-amber-700' : 'text-slate-500'} tabular text-right">${isHidden ? '?' : r.count}</span>
-                    </div>
-                  `; }).join('')}
-                </div>
-              </div>
+              <figure class="math-visual math-graph" style="margin:0 auto;">
+                <figcaption>${q.title} · 동그라미 1개 = 1명</figcaption>
+                ${q.rows.map((r, rIdx) => {
+                  const isHidden = (typeof q.hiddenIdx === 'number' && q.hiddenIdx === rIdx && !state.qSolved);
+                  return `<div class="math-graph-row${isHidden ? ' math-graph-hidden' : ''}">
+                    <span>${r.label}</span>
+                    ${isHidden ? '<span class="text-center">가려짐</span>' : `<div class="math-graph-dots" aria-hidden="true">${Array.from({ length: r.count }, () => `<span class="math-graph-dot" style="background:${r.color};"></span>`).join('')}</div>`}
+                    <span class="tabular text-right">${isHidden ? '?' : r.count}</span>
+                  </div>`;
+                }).join('')}
+              </figure>
               <div class="grid grid-cols-2 gap-2">
                 ${q.choices.map(ch => `<button type="button" data-action="pickAns" data-val="${ch.val}" class="tabular py-2.5 rounded-xl text-sm font-black border-2 ${choiceCls(ch.val, q.ans)}">${ch.label}</button>`).join('')}
               </div>
@@ -3076,9 +3170,9 @@ const WORLDS = {
         hint: q.hint,
         body: `
           <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
-            <div class="grid grid-cols-5 gap-1.5 text-center tabular">
+            <div class="math-visual math-pattern tabular">
               ${q.seq.map((v, i) => `
-                <div class="py-3 rounded-xl font-black text-sm border-2 ${i === q.hideIdx ? (state.qSolved ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-amber-100 border-amber-400 text-amber-900') : 'bg-violet-50 border-violet-200 text-slate-900'}">${i === q.hideIdx && !state.qSolved ? '?' : v}</div>
+                <div class="math-pattern-cell rounded-xl font-black border-2 ${i === q.hideIdx ? (state.qSolved ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-amber-100 border-amber-400 text-amber-900') : 'bg-violet-50 border-violet-200 text-slate-900'}">${i === q.hideIdx && !state.qSolved ? '?' : v}</div>
               `).join('')}
             </div>
             <div class="grid grid-cols-4 gap-2">
@@ -3111,7 +3205,7 @@ const WORLDS = {
             <button type="button" data-action="burst" title="별빛 물리 폭죽" class="w-8 h-8 rounded-xl flex items-center justify-center text-amber-300" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.16);">${UI_ICONS.sparkle}</button>
           </div>
 
-          <div class="p-4 flex-1 flex flex-col justify-between relative z-10">
+          <div class="play-math-content p-4 flex-1 flex flex-col relative z-10">
             <div class="gsap-stagger text-center">
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100/80 border border-amber-300/70 text-[10.5px] font-black text-amber-900 mb-1.5 tabular">${ui.badge}</div>
               <h2 class="text-[19px] font-black text-slate-900 leading-snug tracking-tight">${ui.prompt}</h2>
@@ -3137,14 +3231,14 @@ const WORLDS = {
                 </div>
               ` : `
                 <div class="flex justify-center">
-                  <button type="button" data-action="toggleHint" class="px-3 py-1 rounded-full text-[11px] font-bold text-slate-400" style="background:transparent;">힌트 보기</button>
+                  <button type="button" data-action="toggleHint" class="math-play-hint px-3 py-1 rounded-full font-bold" style="background:transparent;">힌트 보기</button>
                 </div>
               `) : ''}
               ${state.qSolved
                 ? (isLastQ
                   ? `<div class="grid grid-cols-2 gap-2">
                       <button type="button" data-action="replayStage" class="py-3 rounded-2xl text-[13px] font-black text-white" style="background:${t.headerBg};">새 문제 5개 더!</button>
-                      <button type="button" data-action="backHome" class="py-3 rounded-2xl text-[13px] font-black text-white" style="background:#047857;">★+3 받고 다음 단계로</button>
+                      <button type="button" data-action="backHome" class="py-3 rounded-2xl text-[13px] font-black text-white" style="background:#047857;">다음 단계로</button>
                     </div>`
                   : `<button type="button" data-action="nextQ" class="cta-crafted w-full pl-4 pr-3 py-3 rounded-2xl text-[14px] font-black text-white flex items-center justify-between" style="background:#047857;">
                       <span>정답! 다음 문제(${state.qIdx + 2}/${totalQ}) 도전하기</span>
@@ -3211,7 +3305,6 @@ const WORLDS = {
             if (!state.attendanceDates.includes(todayKey)) {
               state.attendanceDates.push(todayKey);
               state.attendanceStickers[todayKey] = { tier: tInfo.tier, pct: tInfo.hasAttempts ? tInfo.pct : 0 };
-              state.stars += 1;
               SFX.levelUp();
               saveState();
             } else {
@@ -3262,7 +3355,7 @@ const WORLDS = {
           } else if (act === 'cancelReset') {
             SFX.tap(); state.confirmReset = false; renderApp({ animateEntrance: false, reopenParent: true });
           } else if (act === 'confirmResetProgress') {
-            state.stageStats = {}; state.stageProgress = {}; state.attendanceDates = []; state.attendanceStickers = {}; state.dailyStats = {}; state.stars = 0; state.solvedTotal = 0; state.attemptsTotal = 0; state.wrongLog = []; state.gradedLog = [];
+            state.stageStats = {}; state.stageProgress = {}; state.attendanceDates = []; state.attendanceStickers = {}; state.dailyStats = {}; state.solvedTotal = 0; state.attemptsTotal = 0; state.wrongLog = []; state.gradedLog = [];
             state.selectedIdxBySem = { '2-1': 0, '2-2': 0 }; state.confirmReset = false;
             saveState(); SFX.tap(); renderApp({ animateEntrance: true });
           } else if (act === 'tile') {
@@ -3299,7 +3392,7 @@ const WORLDS = {
             if (state.qSolved || state.selectedChoiceVal === null) return;
             const q = state.sessionQuestions[state.qIdx];
             if (state.selectedChoiceVal === q.ans) {
-              markQuestionSolved(`정답이야! ${q.ansLabel || q.ans}, 정확하게 풀었어! ★`);
+              markQuestionSolved(`정답이야! ${q.ansLabel || q.ans}, 정확하게 풀었어!`);
               renderApp({ animateEntrance: false, triggerWinBurst: true });
             } else {
               state.attemptsTotal++; state.sessionWrong++; state.qWrong = true;
@@ -3406,10 +3499,6 @@ const WORLDS = {
       }
 
       if (window.anime) {
-        if (animateEntrance && document.querySelector('.xp-ring-arc')) {
-          const { dashOffset } = getLevelInfo();
-          anime({ targets: '.xp-ring-arc', strokeDashoffset: [97, dashOffset], easing: 'easeOutExpo', duration: 850, delay: 100 });
-        }
         if (document.querySelector('.featured-svg-icon .anim-stroke')) {
           anime({ targets: '.featured-svg-icon .anim-stroke', strokeDashoffset: [anime.setDashoffset, 0], easing: 'easeInOutSine', duration: 680, delay: anime.stagger(70) });
         }
