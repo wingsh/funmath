@@ -13,6 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body, button, a, input, textarea, select, [data-action] { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: 'Outfit', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -29,6 +30,8 @@
       box-shadow: none !important;
       transition: transform 0.14s cubic-bezier(.25,.8,.25,1), background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
     }
     button:active { transform: scale(0.972); }
 
@@ -670,6 +673,7 @@
       blk1000: 0, blk100: 0, blk10: 0, blk1: 0,
       multLit: 1,
       patternRuleShown: false,
+      eqShown: false,
     };
 
     try {
@@ -966,6 +970,7 @@
       state.qSolved = false;
       state.qWrong = false;
       state.qFeedback = '';
+      state.eqShown = false;
       const mid = state.playMissionId;
       const q = state.sessionQuestions[qIdx];
       if (!q) return;
@@ -1324,7 +1329,7 @@
 
                 <div class="space-y-1.5">
                   <label for="parentInput" class="text-[11px] font-bold text-slate-300 block">아이에게 보낼 비밀 응원 메시지</label>
-                  <textarea id="parentInput" rows="2" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-[11.5px] text-white font-medium focus:outline-none focus:border-amber-400">${state.secretMsg}</textarea>
+                  <textarea id="parentInput" rows="2" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-[16px] leading-snug text-white font-medium focus:outline-none focus:border-amber-400">${state.secretMsg}</textarea>
                 </div>
                 ${state.confirmReset ? `
                   <div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 space-y-2">
@@ -1399,6 +1404,9 @@
       const t = w.theme;
       const mid = state.playMissionId;
       const q = state.sessionQuestions[state.qIdx];
+      const renderEqToggle = (eqText) => state.eqShown
+        ? `<div class="mt-2 flex justify-center"><button type="button" data-action="toggleEq" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white border-2 text-[22px] font-black tabular leading-none" style="border-color:${t.playAccent}; color:${t.playAccent};"><span>${eqText}</span><span class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 text-[12px] font-black inline-flex items-center justify-center">×</span></button></div>`
+        : `<div class="mt-2 flex justify-center"><button type="button" data-action="toggleEq" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-300 text-[12px] font-black text-slate-700"><span>식 보기</span><span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px]">숨김</span></button></div>`;
 
       if (mid === 'carry') {
         const tensA = Math.floor(q.a / 10), onesA = q.a % 10;
@@ -1406,8 +1414,10 @@
         const totalTens = tensA + tensB + (state.carryBundled ? 1 : 0);
         const totalOnes = state.carryBundled ? (onesA + onesB - 10) : (onesA + onesB);
         return {
-          badge: q.story ? `교과서 응용 문장제 · ${q.a} + ${q.b}` : `${q.a} + ${q.b} = ?`,
-          prompt: q.story ? `<span class="text-[16px] leading-snug block">${q.story}</span>` : `낱개 10개를 묶어 받아올림한 뒤<br/>정답을 골라 보세요!`,
+          badge: q.story ? `생활 문장제 · 받아올림` : `받아올림 덧셈`,
+          prompt: q.story
+            ? `<span class="text-[17px] leading-snug block">${q.story}</span>${renderEqToggle(`${q.a} + ${q.b} = ?`)}`
+            : `<span class="tabular text-[34px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.a} + ${q.b} = ?</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">낱개 10개를 묶어서 더해 볼까?</span>`,
           hint: state.carryBundled ? `10묶음이 ${totalTens}개, 낱개가 ${totalOnes}개! 합치면 얼마일까?` : `낱개가 ${onesA + onesB}개야! 먼저 ‘10묶음 합체!’ 버튼을 눌러 봐!`,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
@@ -1438,8 +1448,8 @@
       if (mid === 'jump') {
         const moved = state.jumpPos - q.start, over = state.jumpPos > q.target;
         return {
-          badge: `${q.start} + ${q.add} = ?`,
-          prompt: `${q.start}에서 +${q.add}만큼 점프하면<br/>도착하는 수는?`,
+          badge: `수직선 점프`,
+          prompt: `<span class="tabular text-[34px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.start} + ${q.add} = ?</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">+10과 +1 점프로 도착하는 수를 찾아봐!</span>`,
           hint: over ? `앗, ${q.target}보다 ${state.jumpPos - q.target} 지나쳤어! 초기화로 다시 점프해 봐!` : q.hint,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : (over ? 'border-rose-400' : 'border-slate-200')} space-y-2.5">
@@ -1461,8 +1471,8 @@
       if (mid === 'clock') {
         const fmtM = String(state.clockM).padStart(2, '0');
         return {
-          badge: `목표 시각 · ${q.th}시 ${q.tm}분`,
-          prompt: `시계 바늘을 돌려<br/>${q.th}시 ${q.tm}분을 맞춰 보세요!`,
+          badge: `5분 단위 시계`,
+          prompt: `<span class="tabular text-[32px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.th}시 ${q.tm}분</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">시계 바늘을 돌려 이 시각을 맞춰 볼까?</span>`,
           hint: `긴 바늘(분침)은 숫자 1칸마다 5분씩 움직여! 지금은 ${state.clockH}시 ${fmtM}분이야.`,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-2.5">
@@ -1485,8 +1495,8 @@
         const is4 = mid === 'blocks4';
         const curVal = state.blk1000 * 1000 + state.blk100 * 100 + state.blk10 * 10 + state.blk1;
         return {
-          badge: `목표 수 · ${q.target.toLocaleString()}`,
-          prompt: `${is4 ? '1000 · 100 · 10 · 1' : '100 · 10 · 1'} 블록을 조립해<br/>${q.target.toLocaleString()}을 만들어 보세요!`,
+          badge: is4 ? `네 자리 수 만들기` : `세 자리 수 만들기`,
+          prompt: `<span class="tabular text-[34px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.target.toLocaleString()}</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">블록을 눌러 이 수를 만들어 볼까?</span>`,
           hint: q.hint,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-2.5">
@@ -1526,8 +1536,8 @@
       if (mid === 'mult') {
         const litTotal = state.multLit * q.per;
         return {
-          badge: `${q.per}씩 ${q.groups}묶음 · ${q.per} × ${q.groups}`,
-          prompt: `별 크리스탈 ${q.per}개씩 ${q.groups}묶음은<br/>모두 몇 개일까요?`,
+          badge: `곱셈 묶어 세기`,
+          prompt: `<span class="text-[18px] font-black leading-snug block">별 ${q.per}개씩 ${q.groups}묶음은<br/>모두 몇 개일까?</span>${renderEqToggle(`${q.per} × ${q.groups} = ?`)}`,
           hint: `묶음 추가를 눌러 ${q.per}씩 뛰어 세어 봐! (${Array.from({ length: state.multLit }, (_, i) => (i + 1) * q.per).join(' → ')})`,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-2.5">
@@ -1556,8 +1566,10 @@
 
       if (mid === 'gugudan') {
         return {
-          badge: q.story ? `교과서 응용 문장제 · ${q.a}단` : `${q.a}단 구구단`,
-          prompt: q.story ? `<span class="text-[16px] leading-snug block">${q.story}</span>` : `<span class="tabular text-[28px]" style="color:${t.playAccent};">${q.a} × ${q.b} = ?</span>`,
+          badge: q.story ? `생활 문장제 · ${q.a}단` : `${q.a}단 구구단`,
+          prompt: q.story
+            ? `<span class="text-[17px] leading-snug block">${q.story}</span>${renderEqToggle(`${q.a} × ${q.b} = ?`)}`
+            : `<span class="tabular text-[34px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.a} × ${q.b} = ?</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">${q.a}씩 ${q.b}묶음은 얼마일까?</span>`,
           hint: `${q.a}씩 ${q.b}번 더하면 돼! (${q.a} × ${q.b - 1} = ${q.a * (q.b - 1)}에 ${q.a}를 더해 봐!)`,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
@@ -1574,9 +1586,12 @@
       }
 
       if (mid === 'length') {
+        const bigPrompt = q.mode === 'conv'
+          ? `<span class="tabular text-[28px] font-black tracking-tight leading-none block mt-0.5" style="color:${t.playAccent};">${q.barA.split(' ')[0]} ${q.barB} = ? cm</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">모두 몇 cm인지 골라 볼까?</span>`
+          : `<span class="tabular text-[22px] font-black tracking-tight leading-tight block mt-0.5" style="color:${t.playAccent};">${q.barA} + ${q.barB} = ?</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1.5">두 길이를 더하면 얼마일까?</span>`;
         return {
           badge: q.badge,
-          prompt: q.prompt,
+          prompt: bigPrompt,
           hint: q.hint,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
@@ -1596,8 +1611,8 @@
 
       if (mid === 'elapsed') {
         return {
-          badge: `출발 시각 ${q.sh}시 ${String(q.sm).padStart(2, '0')}분`,
-          prompt: `${q.sh}시 ${q.sm}분에서<br/>${q.addH ? q.addH + '시간 ' : ''}${q.addM}분 뒤는 몇 시일까요?`,
+          badge: `지나는 시간 구하기`,
+          prompt: `<span class="text-[18px] font-black leading-snug block">${q.sh}시 ${q.sm}분에서 ${q.addH ? q.addH + '시간 ' : ''}${q.addM}분 뒤는<br/>몇 시 몇 분일까?</span>${renderEqToggle(`${q.sh}시 ${q.sm}분 + ${q.addH ? q.addH + '시간 ' : ''}${q.addM}분`)}`,
           hint: q.hint,
           body: `
             <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
@@ -1675,8 +1690,8 @@
 
       // STAGE 11: PATTERN
       return {
-        badge: `규칙 찾기 · 빈칸 추리`,
-        prompt: `숫자 규칙을 찾아<br/>빈칸(?)에 들어갈 수를 골라 보세요!`,
+        badge: `규칙 찾기`,
+        prompt: `<span class="text-[20px] font-black leading-snug block">빈칸(?)에 들어갈 수는?</span><span class="text-[13.5px] font-bold text-slate-600 block mt-1">숫자가 어떻게 변하는지 규칙을 찾아봐!</span>`,
         hint: q.hint,
         body: `
           <div class="my-2 p-3.5 rounded-2xl bg-white border-2 ${state.qSolved ? 'border-emerald-500' : 'border-slate-200'} space-y-3">
@@ -1850,6 +1865,8 @@
             SFX.bundle(); state.carryBundled = true; renderApp({ animateEntrance: false });
           } else if (act === 'showRule') {
             SFX.tap(); state.patternRuleShown = true; renderApp({ animateEntrance: false });
+          } else if (act === 'toggleEq') {
+            SFX.tap(); state.eqShown = !state.eqShown; renderApp({ animateEntrance: false });
           } else if (act === 'pickAns') {
             if (state.qSolved) return;
             const val = parseInt(btn.dataset.val, 10);
@@ -1976,6 +1993,9 @@
         if (curSlot !== lastAutoSlot) { lastAutoSlot = curSlot; renderApp({ animateEntrance: true }); }
       }
     }, 60000);
+
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
     renderApp({ animateEntrance: true });
   })();
