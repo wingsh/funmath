@@ -1,0 +1,13 @@
+{
+  "name": "funmath-pages",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-app.cjs",
+    "check": "node scripts/build-app.cjs --check"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.21",
+    "@babel/preset-env": "7.29.20",
+    "acorn": "8.19.2"
+  }
+}
