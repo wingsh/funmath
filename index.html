@@ -1925,7 +1925,7 @@
                 </div>
               </div>
               <button type="button" data-action="carryBundle" ${state.carryBundled ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-black ${state.carryBundled ? 'bg-emerald-50 border border-emerald-300 text-emerald-700' : 'bg-amber-100 border-2 border-amber-400 text-amber-950'}">
-                ${state.carryBundled ? '✓ 낱개 10개 → 10묶음 1개로 받아올림 완료!' : '✨ 낱개 10개 → 10묶음 합체!'}
+                ${state.carryBundled ? '✓ 낱개 10개 → 10묶음 1개로 받아올림 완료!' : `<span class="inline-flex items-center justify-center gap-1 align-middle"><span class="shrink-0" aria-hidden="true">${UI_ICONS.sparkle}</span><span>낱개 10개 → 10묶음 합체!</span></span>`}
               </button>
               <div class="grid grid-cols-4 gap-2 pt-0.5">
                 ${q.choices.map(ch => `<button type="button" data-action="pickAns" data-val="${ch}" class="tabular py-2.5 rounded-xl text-sm font-black border-2 ${choiceCls(ch, q.ans)}">${ch}</button>`).join('')}
