@@ -177,6 +177,8 @@
     .overflow-hidden { overflow: hidden; }
     .overflow-visible { overflow: visible; }
     .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .parent-report-scroll { min-height: 0; }
+    .parent-report-scroll > * { flex-shrink: 0; }
     .p-0\.5 { padding: 0.125rem; }
     .p-1 { padding: 0.25rem; }
     .p-1\.5 { padding: 0.375rem; }
@@ -2524,7 +2526,7 @@ const WORLDS = {
                 <button type="button" data-action="setParentTab" data-tab="settings" class="py-1.5 rounded-lg text-[11.5px] font-black" style="${state.parentTab === 'settings' ? `background:${t.headerBg}; color:#FFFFFF;` : 'color:#475569;'}">설정 · 응원 편지</button>
               </div>
               </div>
-              <div class="flex-1 overflow-y-auto flex flex-col gap-3" style="padding:12px 16px 16px 16px; -webkit-overflow-scrolling:touch;">
+              <div class="parent-report-scroll flex-1 overflow-y-auto flex flex-col gap-3" style="padding:12px 16px 16px 16px; -webkit-overflow-scrolling:touch;">
 
               ${state.parentTab === 'report' ? (() => {
                 const counts = {};
