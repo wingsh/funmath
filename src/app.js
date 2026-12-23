@@ -1553,7 +1553,7 @@ const WORLDS = {
 
     /* ── 8. HOME SCREEN RENDERER ── */
     function getDailyPracticeStatus() {
-      const status = { diagnosed: false, done: false, progress: 0 };
+      const status = { diagnosed: false, done: false, progress: 0, literacyLv: 2 };
       try {
         const saved = JSON.parse(localStorage.getItem('ama_diag_daily20_v1') || 'null');
         if (!saved || typeof saved !== 'object') return status;
@@ -1562,6 +1562,7 @@ const WORLDS = {
           const rec = domains[id];
           return rec && typeof rec.lv === 'number' && rec.lv >= 1 && rec.lv <= 5 && rec.lv % 1 === 0 && ['fast', 'slow', 'weak'].indexOf(rec.fluency) >= 0;
         });
+        if (status.diagnosed) status.literacyLv = domains.literacy.lv;
         const today = getTodayDateKey();
         status.done = Array.isArray(saved.daysCompleted) && saved.daysCompleted.indexOf(today) >= 0;
         const daily = saved.daily;
@@ -1572,15 +1573,19 @@ const WORLDS = {
     window.addEventListener('pageshow', event => {
       if (event.persisted && state.screen === 'home') renderApp({ animateEntrance: false });
     });
-    function getLiteracyPracticeProgress() {
+    function getLiteracyPracticeStatus(defaultLv) {
+      const status = { lv: defaultLv, setsDone: 0, progress: 0 };
       try {
         const saved = JSON.parse(localStorage.getItem('ama_literacy10_v1') || 'null');
-        const session = saved && saved.session;
+        if (!saved || typeof saved !== 'object') return status;
+        if (typeof saved.lv === 'number' && saved.lv >= 1 && saved.lv <= 5 && saved.lv % 1 === 0) status.lv = saved.lv;
+        if (typeof saved.setsDone === 'number' && saved.setsDone > 0 && saved.setsDone <= 9007199254740991 && saved.setsDone % 1 === 0) status.setsDone = saved.setsDone;
+        const session = saved.session;
         if (session && (typeof session.dateKey === 'undefined' || session.dateKey === getTodayDateKey()) && session.done === false &&
             Array.isArray(session.items) && session.items.length === 10 &&
-            typeof session.idx === 'number' && session.idx > 0 && session.idx < 10 && session.idx % 1 === 0) return session.idx;
+            typeof session.idx === 'number' && session.idx > 0 && session.idx < 10 && session.idx % 1 === 0) status.progress = session.idx;
       } catch (_) {}
-      return 0;
+      return status;
     }
     function getArcadeStarTotal() {
       try {
@@ -1606,7 +1611,7 @@ const WORLDS = {
       const others = semMissions.map((m, i) => ({ ...m, idx: i })).filter(m => m.idx !== selIdx);
       const nextTodoIdx = findIndex(semMissions, m => getStageStat(m.id).clears === 0);
       const dailyStatus = getDailyPracticeStatus();
-      const literacyProgress = getLiteracyPracticeProgress();
+      const literacyStatus = getLiteracyPracticeStatus(dailyStatus.literacyLv);
       const fProg = state.stageProgress[featured.id];
       const fInProgress = !!(fProg && fProg.done > 0 && fProg.done < fProg.total);
       const fIsNext = nextTodoIdx === selIdx;
@@ -1735,20 +1740,10 @@ const WORLDS = {
               `;
             })()}
 
-            <a href="daily.html?mode=literacy" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#F5F3FF; border:2px solid #8B5CF6; text-decoration:none;">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#EDE9FE; border:1.5px solid #7C3AED; color:#5B21B6;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                </div>
-                <div class="min-w-0 leading-tight">
-                  <span class="text-[13px] font-black text-slate-900">수학 문해력 집중</span>
-                  <div class="text-[11px] font-bold mt-0.5" style="color:#5B21B6;">${literacyProgress ? '진행 중 · ' + literacyProgress + '/10' : '비교·역산·조건 찾기 10문제'}</div>
-                </div>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#6D28D9;">
-                <span>${literacyProgress ? '이어서' : '풀기'}</span>${UI_ICONS.arrowRight}
-              </span>
-            </a>
+            <div class="flex items-center justify-between pt-1.5 px-0.5">
+              <span class="text-[12px] font-black text-slate-700">영역별 단계 학습</span>
+              <span class="text-[11px] font-bold text-slate-500 tabular">${state.semester === '2-1' ? '2-1학기' : '2-2학기'} · 6개 영역 + 문해력</span>
+            </div>
 
             <!-- 2-TIER HERO QUEST CARD (Bright Daylight Card + Status Pill) -->
             <div class="gsap-stagger gsap-featured p-[clamp(11px,1.8dvh,16px)] rounded-2xl flex flex-col gap-[clamp(8px,1.4dvh,12px)]" style="background:${t.featuredBg}; border:2px solid ${fInProgress ? '#F59E0B' : t.featuredBorder};">
@@ -1807,6 +1802,26 @@ const WORLDS = {
                   </button>
                 `;
               }).join('')}
+              ${(() => {
+                return `
+                  <a href="daily.html?mode=literacy" class="gsap-stagger quest-card col-span-2 relative py-3 pl-3.5 pr-3 rounded-2xl flex items-center justify-between gap-2 text-left overflow-hidden" style="background:#F5F3FF; border:1.5px solid #8B5CF6; text-decoration:none;">
+                    <span class="absolute left-0 inset-y-2.5 w-[3.5px] rounded-r-full" style="background:#7C3AED;"></span>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#EDE9FE; border:1px solid #C4B5FD; color:#5B21B6;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                      </div>
+                      <div class="min-w-0 leading-tight">
+                        <span class="tabular text-[9.5px] font-extrabold block whitespace-nowrap" style="color:#6D28D9;">문장제 집중 · LV.${literacyStatus.lv} · 10문제</span>
+                        <div class="text-[12.5px] font-black text-slate-900 whitespace-nowrap mt-0.5">수학 문해력 집중</div>
+                        <div class="text-[10.5px] font-bold truncate mt-0.5" style="color:#5B21B6;">비교 · 역산 · 2단계 조건 · 함정 찾기</div>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-white shrink-0 whitespace-nowrap inline-flex items-center gap-1" style="background:#6D28D9;">
+                      <span>${literacyStatus.progress ? `이어하기 (${literacyStatus.progress}/10)` : (literacyStatus.setsDone > 0 ? '한 세트 더' : '풀기')}</span>${UI_ICONS.arrowRight}
+                    </span>
+                  </a>
+                `;
+              })()}
             </div>
 
             <!-- Bottom Secret Message Strip (Bright Card) -->
