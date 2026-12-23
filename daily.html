@@ -384,7 +384,7 @@
         </button>
         <div class="btn-grid-2" id="homeSubBtns">
           <button type="button" id="btnPracticeNow" class="cta-btn cta-ghost">진단 없이 20문제</button>
-          <button type="button" id="btnOpenReport" class="cta-btn cta-ghost" disabled>진단 리포트 보기</button>
+          <button type="button" id="btnOpenReport" class="cta-btn cta-ghost">샘플 리포트 보기</button>
         </div>
       </div>
 
@@ -442,7 +442,7 @@
     <section id="viewReport" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
       <div class="card navy">
         <div class="badge-row">
-          <span class="tag green">정밀 진단 완료</span>
+          <span class="tag green" id="repStatusTag">정밀 진단 완료</span>
           <span class="tag amber tabular" id="repAvgLv">종합 LV.3</span>
         </div>
         <div class="hero-title" id="repHeadline">연산은 튼튼하지만 수학 문해력 보강이 필요해요!</div>
@@ -451,7 +451,7 @@
       </div>
 
       <div class="card" id="repErrSection">
-        <div style="font-size:14.5px; font-weight:900; color:#0F172A;">발견된 오개념 &amp; 유창성 코칭</div>
+        <div id="repErrTitle" style="font-size:14.5px; font-weight:900; color:#0F172A;">발견된 오개념 &amp; 유창성 코칭</div>
         <div id="repErrList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
 
@@ -539,6 +539,18 @@
         E8: { name: 'E8 · 2단계 조건 누락 (문해력)', tip: '첫 번째 계산까지만 하고 뒤에 붙은 두 번째 조건(“5개 더 샀다”, “나누어 주었다”)을 빠뜨렸어요. 문제 속 숫자에 동그라미를 치며 끝까지 읽는 훈련을 해요.' },
       };
 
+      // Display only: never pass this profile to the practice generator or storage.
+      const DEMO_PROFILE = {
+        domains: {
+          place: { lv: 4, fluency: 'fast' },
+          addsub: { lv: 3, fluency: 'slow' },
+          mult: { lv: 3, fluency: 'slow' },
+          measure: { lv: 2, fluency: 'weak' },
+          shape: { lv: 4, fluency: 'fast' },
+          literacy: { lv: 2, fluency: 'weak' },
+        },
+        misconceptions: ['E3', 'E7', 'E8'],
+      };
       const STORAGE_KEY = 'ama_diag_daily20_v1';
       const state = {
         diagnosed: false,
@@ -600,6 +612,11 @@
         try { localStorage.setItem(LITERACY_KEY, JSON.stringify(literacy)); } catch (_) {}
       }
       function literacyLevel() { return literacy.lv === null ? level('literacy') : literacy.lv; }
+      function currentLiteracy() {
+        const ls = literacy.session;
+        // Keep an undated session from the previous release until its first resume.
+        return ls && (typeof ls.dateKey === 'undefined' || ls.dateKey === todayKey()) ? ls : null;
+      }
 
       function todayKey() {
         const now = new Date();
@@ -1159,13 +1176,13 @@
         });
       }
 
-      function showView(name) {
+      function showView(name, isDemo = false) {
         clearTimeout(advanceTimer);
         window.scrollTo(0, 0);
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
         Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== name));
         if (name === 'home') renderHome();
-        if (name === 'report') renderReport();
+        if (name === 'report') renderReport(isDemo);
       }
 
       function renderHome() {
@@ -1182,7 +1199,7 @@
           btnMain.textContent = '정밀 레벨 진단 시작하기 (18문항)';
           btnMain.className = 'cta-btn cta-primary';
           btnPractice.textContent = '진단 없이 20문제';
-          btnRep.disabled = true;
+          btnRep.textContent = '샘플 리포트 보기';
         } else {
           const inProg = daily && !daily.done && daily.idx > 0;
           const doneToday = state.daysCompleted.includes(todayKey());
@@ -1193,10 +1210,10 @@
           btnMain.textContent = inProg ? `오늘의 20문제 이어하기 (${daily.idx}/20)` : (doneToday ? '오늘의 20문제 다시 풀기' : '오늘의 20문제 시작하기 →');
           btnMain.className = doneToday ? 'cta-btn cta-navy' : 'cta-btn cta-green';
           btnPractice.textContent = '18문항 다시 진단하기';
-          btnRep.disabled = false;
+          btnRep.textContent = '진단 리포트 보기';
         }
 
-        const ls = literacy.session;
+        const ls = currentLiteracy();
         const litInProgress = ls && !ls.done && ls.idx > 0 && ls.idx < 10;
         document.getElementById('litLvTag').textContent = `10문제 · LV.${ls && !ls.done ? ls.baseLv : literacyLevel()}`;
         document.getElementById('litStatusTag').textContent = litInProgress ? `진행 중 ${ls.idx}/10` : (literacy.setsDone ? `${literacy.setsDone}세트 완료` : '문장제 집중');
@@ -1349,8 +1366,15 @@
       /* ═══════════════════════════════════════════════════
          6. REPORT RENDERING & DAILY 20-QUESTION GENERATOR
          ═══════════════════════════════════════════════════ */
-      function renderReport() {
-        const vals = DOMAINS.map(d => ({ ...d, ...(state.domains[d.id] || { lv: 2, fluency: 'slow' }) }));
+      function renderReport(isDemo) {
+        const profile = isDemo ? DEMO_PROFILE : state;
+        const status = document.getElementById('repStatusTag');
+        status.className = isDemo ? 'tag amber' : 'tag green';
+        status.textContent = isDemo ? '샘플 체험 (저장 안 됨)' : '정밀 진단 완료';
+        document.getElementById('repErrTitle').textContent = isDemo ? '오개념·유창성 코칭 예시' : '발견된 오개념 & 유창성 코칭';
+        document.getElementById('btnStartDailyFromRep').classList.toggle('hidden', isDemo);
+        document.getElementById('btnReDiag').textContent = isDemo ? '18문항 진단 시작' : '18문항 다시 진단';
+        const vals = DOMAINS.map(d => ({ ...d, ...(profile.domains[d.id] || { lv: 2, fluency: 'slow' }) }));
         const avg = (vals.reduce((a, b) => a + b.lv, 0) / vals.length).toFixed(1);
         const sorted = vals.slice().sort((a, b) => a.lv - b.lv);
         const weakest = sorted[0];
@@ -1359,7 +1383,8 @@
         document.getElementById('repAvgLv').textContent = `종합 LV.${avg}`;
         document.getElementById('repHeadline').textContent =
           strongest.lv === weakest.lv ? '6대 영역 진단 결과' : `${strongest.name}은 높은 레벨이고, ${weakest.name}부터 연습해 볼 수 있어요.`;
-        document.getElementById('repSummary').textContent =
+        document.getElementById('repSummary').textContent = isDemo ?
+          '가상의 결과예요. 18문항 진단을 마치면 아이의 실제 결과가 오늘의 20문제에 반영돼요.' :
           `6개 영역을 정확도·풀이속도·오개념 기준으로 분석했습니다. ‘오늘의 20문제’가 ${weakest.name}(LV.${weakest.lv})과 오개념 단서를 연습에 반영합니다.`;
 
         document.getElementById('repBars').innerHTML = vals.map(v => {
@@ -1376,8 +1401,8 @@
         }).join('');
 
         const errList = document.getElementById('repErrList');
-        if (state.misconceptions.length) {
-          errList.innerHTML = state.misconceptions.map(code => {
+        if (profile.misconceptions.length) {
+          errList.innerHTML = profile.misconceptions.map(code => {
             const m = MISCONCEPTIONS[code];
             return m ? `<div class="err-card"><div class="err-title">${m.name}</div><div class="err-desc">${m.tip}</div></div>` : '';
           }).join('');
@@ -1485,13 +1510,17 @@
         add('문해력 도전', Math.min(5, Math.max(3, baseLv)));
         add('문해력 도전', Math.min(5, baseLv + 1));
         add('문해력 보스', Math.min(5, baseLv + 1));
-        return { baseLv, items, idx: 0, correct: 0, wrongs: 0, done: false, halfShown: false };
+        return { dateKey: todayKey(), baseLv, items, idx: 0, correct: 0, wrongs: 0, done: false, halfShown: false };
       }
 
       function startOrResumeLiteracy(forceNew) {
         activeSessionMode = 'literacy';
-        if (forceNew || !literacy.session || literacy.session.done) {
+        const session = currentLiteracy();
+        if (forceNew || !session || session.done) {
           literacy.session = buildLiteracy10Set();
+          persistLiteracy();
+        } else if (typeof session.dateKey === 'undefined') {
+          session.dateKey = todayKey();
           persistLiteracy();
         }
         showView('daily');
@@ -1658,7 +1687,7 @@
         if (state.diagnosed) startDiagnostic();
         else startOrResumeDaily(false);
       });
-      document.getElementById('btnOpenReport').addEventListener('click', () => showView('report'));
+      document.getElementById('btnOpenReport').addEventListener('click', () => showView('report', !state.diagnosed));
       document.getElementById('btnStartDailyFromRep').addEventListener('click', () => startOrResumeDaily(false));
       document.getElementById('btnReDiag').addEventListener('click', startDiagnostic);
       document.getElementById('btnRepToHome').addEventListener('click', () => showView('home'));
