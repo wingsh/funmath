@@ -93,7 +93,7 @@
 const WORLDS = {
       day: {
         slot: 'day', slotLabel: '낮 · 06~16시', code: '하늘 비행선',
-        engSub: 'DAYTIME · SKY AIRSHIP', title: '하늘 비행선 수학',
+        engSub: '아빠·엄마가 만든 초2 수학 · 낮 탐험', title: '하늘 비행선 수학',
         heroImg: ILLUSTRATIONS[0],
         avatarPos: '47% 28%', bubblePos: 'right-2.5 top-[54px] max-w-[144px]', atmoMode: 'wind',
         noteText: '선장실에 응원 편지가 왔어요',
@@ -111,7 +111,7 @@ const WORLDS = {
       },
       afternoon: {
         slot: 'afternoon', slotLabel: '오후 · 16~20시', code: '별자리 캠프',
-        engSub: 'AFTERNOON · CRYSTAL CAMP', title: '별자리 캠프 수학',
+        engSub: '아빠·엄마가 만든 초2 수학 · 오후 캠프', title: '별자리 캠프 수학',
         heroImg: ILLUSTRATIONS[3],
         avatarPos: '38% 42%', bubblePos: 'right-2.5 top-[54px] max-w-[164px]', atmoMode: 'embers',
         noteText: '캠프 우체통에 편지가 도착했어요',
@@ -129,7 +129,7 @@ const WORLDS = {
       },
       night: {
         slot: 'night', slotLabel: '밤 · 20~06시', code: '별빛 관측소',
-        engSub: 'NIGHT · STARLIGHT OBSERVATORY', title: '별빛 탐험 수학',
+        engSub: '아빠·엄마가 만든 초2 수학 · 별빛 관측', title: '별빛 탐험 수학',
         heroImg: ILLUSTRATIONS[4],
         avatarPos: '50% 34%', bubblePos: 'right-2.5 top-[54px] max-w-[138px]', atmoMode: 'stars',
         noteText: '비밀 응원 메시지가 도착했어요',
@@ -1267,7 +1267,7 @@ const WORLDS = {
       const acc = state.attemptsTotal > 0 ? `${Math.round((state.solvedTotal / state.attemptsTotal) * 100)}%` : '아직 푼 문제가 없어요';
       const diag = computeParentDiagnosis();
       const lines = [
-        `[별빛 탐험 수학 · 초2 수준 진단 리포트]`,
+        `[아마수학 · 초2 수준 진단 리포트]`,
         `- 종합 수준: ${diag.stageTitle} (${diag.stageBadge})`,
         `- 완료 스테이지: ${totalDone}/${ALL_MISSIONS.length} | 맞힌 문제: ${state.solvedTotal}/${state.attemptsTotal} | 정확도: ${acc}`,
         `- 출석 스마일 스티커: 연속 ${getAttendanceStats().streak}일 · 이번 달 ${getAttendanceStats().monthCount}개 (총 ${getAttendanceStats().totalCount}개)`,
@@ -1624,7 +1624,7 @@ const WORLDS = {
             <div class="gsap-stagger absolute inset-x-4 bottom-2.5 flex items-end justify-between gap-2 z-10">
               <div>
                 <div class="text-[9.5px] font-extrabold tracking-[0.18em] uppercase" style="color:${t.heroAccent};">${w.engSub}</div>
-                <h1 class="text-[22px] font-black tracking-tight text-[#FFFDF7] leading-tight mt-0.5">${w.title}</h1>
+                <h1 class="text-[22px] font-black tracking-tight text-[#FFFDF7] leading-tight mt-0.5">아마수학</h1>
               </div>
               <div class="inline-flex p-0.5 rounded-full backdrop-blur-md" style="background:rgba(20,35,62,0.56); border:1px solid rgba(255,255,255,0.28);">
                 <button type="button" data-action="setSem" data-sem="2-1" class="px-2.5 py-1 rounded-full text-[10.5px] font-black" style="${state.semester === '2-1' ? `background:${t.heroAccent}; color:#0F172A;` : 'color:#E2E8F0;'}">2-1학기</button>
