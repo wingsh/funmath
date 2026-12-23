@@ -494,6 +494,7 @@
         <span class="tag green" id="qDoneTag">오늘의 20문제 완주!</span>
         <div class="hero-title" id="qDoneTitle">20문제를 모두 풀었어요!</div>
         <div class="hero-desc" id="qDoneDesc"></div>
+        <div class="tag amber hidden" id="qDailyReward" role="status"></div>
         <div class="btn-grid-2" style="width:100%;">
           <a href="arcade.html" id="btnDailyBonus" class="cta-btn cta-primary" style="text-decoration:none;">보너스 구구단 게임 →</a>
           <button type="button" id="btnLiteracyAgain" class="cta-btn cta-violet hidden">문해력 한 세트 더 풀기 →</button>
@@ -552,9 +553,13 @@
         misconceptions: ['E3', 'E7', 'E8'],
       };
       const STORAGE_KEY = 'ama_diag_daily20_v1';
+      const DAILY_REWARD_STARS = 3;
+      const COMPLETION_DATE = /^\d{4}-\d{2}-\d{2}$/;
+      let newDailyRewardDate = '';
       const state = {
         diagnosed: false,
         daysCompleted: [],
+        dailyRewards: {}, // { [local date]: { correct, stars } }; one reward per completed day
         domains: {}, // id -> { lv: 1..5, fluency: 'fast'|'slow'|'weak', pKnow: 0.5 }
         practiceMisconceptions: [],
         misconceptions: [], // ['E1', 'E7', ...]
@@ -578,7 +583,7 @@
               state.misconceptions = parsed.misconceptions.filter(code => typeof code === 'string' && /^E[1-8]$/.test(code));
             }
             if (Array.isArray(parsed.practiceMisconceptions)) state.practiceMisconceptions = parsed.practiceMisconceptions.filter(code => typeof code === 'string' && /^E[1-8]$/.test(code));
-            if (Array.isArray(parsed.daysCompleted)) state.daysCompleted = parsed.daysCompleted.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
+            mergeCompletionHistory(parsed);
             const dl = parsed.daily;
             if (dl && dl.dateKey === todayKey() && Array.isArray(dl.items) && dl.items.length === 20 && Number.isInteger(dl.idx) && dl.idx >= 0 && dl.idx <= 20 &&
               dl.items.every(item => item && Array.isArray(item.choices) && item.choices.length === 4 && item.choices.every(c => c && typeof c.text === 'string' && typeof c.correct === 'boolean')) &&
@@ -628,8 +633,48 @@
       }
       function level(id) { return state.domains[id] ? state.domains[id].lv : 2; }
 
+      function mergeCompletionHistory(saved) {
+        if (!saved || typeof saved !== 'object') return;
+        if (Array.isArray(saved.daysCompleted)) {
+          state.daysCompleted = Array.from(new Set(state.daysCompleted.concat(saved.daysCompleted.filter(d => typeof d === 'string' && COMPLETION_DATE.test(d)))));
+        }
+        const rewards = saved.dailyRewards;
+        if (!rewards || typeof rewards !== 'object') return;
+        Object.keys(rewards).forEach(date => {
+          const rec = rewards[date];
+          if (COMPLETION_DATE.test(date) && rec && Number.isInteger(rec.correct) && rec.correct >= 0 && rec.correct <= 20 &&
+              Number.isInteger(rec.stars) && rec.stars > 0 && rec.stars <= 99) {
+            // Preserve the first saved reward if this tab had an older copy.
+            state.dailyRewards[date] = { correct: rec.correct, stars: rec.stars };
+          }
+        });
+      }
+      function readStoredProgress() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; }
+      }
       function persist() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        try {
+          // A tab opened before a sibling completed a set must not erase its reward.
+          mergeCompletionHistory(readStoredProgress());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+      function finishDaily(dl) {
+        if (dl.done) return;
+        mergeCompletionHistory(readStoredProgress());
+        dl.done = true;
+        if (!state.daysCompleted.includes(dl.dateKey)) {
+          state.daysCompleted.push(dl.dateKey);
+          if (state.diagnosed && dl.correct >= 16) {
+            const weakest = DOMAINS.slice().sort((a, b) => level(a.id) - level(b.id))[0];
+            if (level(weakest.id) < 5) state.domains[weakest.id].lv++;
+          }
+        }
+        if (!state.dailyRewards[dl.dateKey]) {
+          state.dailyRewards[dl.dateKey] = { correct: dl.correct, stars: DAILY_REWARD_STARS };
+          newDailyRewardDate = dl.dateKey;
+        }
+        persist();
       }
 
       /* ═══════════════════════════════════════════════════
@@ -1532,6 +1577,7 @@
       function startOrResumeDaily(forceNew) {
         activeSessionMode = 'daily';
         if (forceNew || !currentDaily() || state.daily.done) {
+          newDailyRewardDate = '';
           state.daily = buildDaily20Set();
           persist();
         }
@@ -1551,20 +1597,13 @@
         const playArea = document.getElementById('qPlayArea');
 
         if (dl.idx >= total) {
-          if (!dl.done) {
+          if (isLit && !dl.done) {
             dl.done = true;
-            if (isLit) {
-              literacy.setsDone++;
-              literacy.lv = Math.max(1, Math.min(5, dl.baseLv + (dl.correct >= 8 ? 1 : dl.correct <= 4 ? -1 : 0)));
-            } else if (!state.daysCompleted.includes(dl.dateKey)) {
-              state.daysCompleted.push(dl.dateKey);
-              if (state.diagnosed && dl.correct >= 16) {
-                const weakest = DOMAINS.slice().sort((a, b) => level(a.id) - level(b.id))[0];
-                if (level(weakest.id) < 5) state.domains[weakest.id].lv++;
-              }
-            }
-            if (isLit) persistLiteracy();
-            else persist();
+            literacy.setsDone++;
+            literacy.lv = Math.max(1, Math.min(5, dl.baseLv + (dl.correct >= 8 ? 1 : dl.correct <= 4 ? -1 : 0)));
+            persistLiteracy();
+          } else if (!isLit) {
+            finishDaily(dl);
           }
           progBar.style.width = '100%';
           document.getElementById('qStepPill').textContent = `${total} / ${total}`;
@@ -1575,6 +1614,13 @@
           document.getElementById('qDoneDesc').textContent = isLit ?
             `10문제 중 ${dl.correct}문제를 맞혔어요. 다음 문해력 세트는 LV.${literacyLevel()}에서 시작해요.` :
             `20문제 중 ${dl.correct}문제를 맞혔어요! 잘했어요!`;
+          const rewardNote = document.getElementById('qDailyReward');
+          const saved = !isLit && readStoredProgress();
+          const reward = saved && saved.dailyRewards && saved.dailyRewards[dl.dateKey];
+          rewardNote.classList.toggle('hidden', isLit);
+          rewardNote.textContent = isLit ? '' : (reward
+            ? (newDailyRewardDate === dl.dateKey ? `출석 스마일과 별 ${reward.stars}개를 저장했어요!` : '오늘 보상은 이미 받았어요. 다시 풀어도 중복 적립되지 않아요.')
+            : '보상이 저장됐는지 확인할 수 없어요.');
           document.getElementById('btnDailyBonus').classList.toggle('hidden', isLit);
           document.getElementById('btnLiteracyAgain').classList.toggle('hidden', !isLit);
           playArea.classList.add('hidden');
@@ -1643,6 +1689,7 @@
           dl.correct++;
           dl.idx++;
           if (isLit) persistLiteracy();
+          else if (dl.idx === 20) finishDaily(dl);
           else persist();
           fb.className = 'hint-box ok';
           fb.textContent = '정답이에요! ★ 다음 문제로 바로 넘어갑니다...';
@@ -1666,7 +1713,8 @@
             }
             const rec = state.domains[item.domainId];
             if (rec && DOMAINS.some(d => d.id === item.domainId)) rec.pKnow = Math.max(0.15, rec.pKnow - 0.12);
-            persist();
+            if (dl.idx === 20) finishDaily(dl);
+            else persist();
           }
           fb.className = 'hint-box err';
           fb.textContent = `아쉬워요! ${item.hint}`;

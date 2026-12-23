@@ -1192,8 +1192,8 @@ const WORLDS = {
       };
     }
 
-    function getAttendanceStats() {
-      const set = new Set(state.attendanceDates || []);
+    function getAttendanceStats(rewards = getDailyPracticeStatus().rewards) {
+      const set = new Set((state.attendanceDates || []).concat(Object.keys(rewards)));
       const todayKey = getTodayDateKey();
       const checkedToday = set.has(todayKey);
       const now = new Date();
@@ -1209,6 +1209,16 @@ const WORLDS = {
       }
       const todayInfo = getTodayAccuracyInfo();
       return { set, todayKey, checkedToday, monthCount, totalCount: set.size, streak, todayInfo };
+    }
+
+    function getAttendanceStickerTier(date, rewards, fallback = 'great') {
+      const reward = rewards[date];
+      // A Daily 20 set always has 20 answered questions, even with a low score.
+      if (reward) {
+        const correct = reward.correct;
+        return correct === 20 ? 'perfect' : (correct >= 16 ? 'great' : (correct >= 12 ? 'good' : 'try'));
+      }
+      return (state.attendanceStickers[date] || {}).tier || fallback;
     }
 
     const SMILE_STICKER_SVG = renderSmileStickerSvg('perfect', 'w-7 h-7');
@@ -1325,7 +1335,7 @@ const WORLDS = {
         try { cancelAnimationFrame(physicsRunner.raf); if (window.Matter) Matter.Engine.clear(physicsRunner.engine); } catch (_) {}
         physicsRunner = null;
       }
-      if (window.gsap) gsap.killTweensOf('.gsap-stagger, .gsap-featured');
+      if (window.gsap) gsap.killTweensOf('.gsap-stagger');
     }
 
     function startHeroAtmosphere(canvas, mode, accent) {
@@ -1533,7 +1543,7 @@ const WORLDS = {
         }
         state.stageStats[mid] = { clears: newClears, tier: newTier, lastClearedTier: state.sessionTier };
         delete state.stageProgress[mid];
-        // Auto-advance featured card to the next stage so the child doesn't have to hunt for it!
+        // Move the progress rail selection to the next stage.
         const semKey = MISSIONS_BY_SEM['2-1'].some(m => m.id === mid) ? '2-1' : '2-2';
         const list = MISSIONS_BY_SEM[semKey];
         const curIdx = findIndex(list, m => m.id === mid);
@@ -1553,7 +1563,7 @@ const WORLDS = {
 
     /* ── 8. HOME SCREEN RENDERER ── */
     function getDailyPracticeStatus() {
-      const status = { diagnosed: false, done: false, progress: 0, literacyLv: 2 };
+      const status = { diagnosed: false, done: false, progress: 0, literacyLv: 2, rewards: {}, rewardStars: 0 };
       try {
         const saved = JSON.parse(localStorage.getItem('ama_diag_daily20_v1') || 'null');
         if (!saved || typeof saved !== 'object') return status;
@@ -1564,9 +1574,28 @@ const WORLDS = {
         });
         if (status.diagnosed) status.literacyLv = domains.literacy.lv;
         const today = getTodayDateKey();
-        status.done = Array.isArray(saved.daysCompleted) && saved.daysCompleted.indexOf(today) >= 0;
+        const rewards = saved.dailyRewards;
+        if (rewards && typeof rewards === 'object') {
+          Object.keys(rewards).forEach(date => {
+            const rec = rewards[date];
+            if (/^\d{4}-\d{2}-\d{2}$/.test(date) && rec && typeof rec.correct === 'number' && rec.correct % 1 === 0 && rec.correct >= 0 && rec.correct <= 20 &&
+                typeof rec.stars === 'number' && rec.stars % 1 === 0 && rec.stars > 0 && rec.stars <= 99) {
+              status.rewards[date] = rec;
+              status.rewardStars += rec.stars;
+            }
+          });
+        }
+        status.done = !!status.rewards[today] || (Array.isArray(saved.daysCompleted) && saved.daysCompleted.indexOf(today) >= 0);
         const daily = saved.daily;
-        if (daily && daily.dateKey === today && !daily.done && typeof daily.idx === 'number' && daily.idx > 0 && daily.idx < 20 && daily.idx % 1 === 0) status.progress = daily.idx;
+        // Only show resume when daily.html will accept and resume this saved set.
+        const isInt = n => typeof n === 'number' && n % 1 === 0;
+        if (saved.domains && daily && daily.dateKey === today && daily.done === false &&
+            isInt(daily.idx) && daily.idx > 0 && daily.idx < 20 &&
+            isInt(daily.correct) && isInt(daily.wrongs) && daily.correct >= 0 && daily.wrongs >= 0 && daily.correct + daily.wrongs === daily.idx &&
+            Array.isArray(daily.items) && daily.items.length === 20 && daily.items.every(item => item &&
+              Array.isArray(item.choices) && item.choices.length === 4 && item.choices.every(c => c && typeof c.text === 'string' && typeof c.correct === 'boolean'))) {
+          status.progress = daily.idx;
+        }
       } catch (_) {}
       return status;
     }
@@ -1604,19 +1633,13 @@ const WORLDS = {
       const t = w.theme;
       const semMissions = MISSIONS_BY_SEM[state.semester];
       const selIdx = state.selectedIdxBySem[state.semester] || 0;
-      const featured = semMissions[selIdx];
-      const fCol = MISSION_COLORS[featured.id];
-      const fStat = getStageStat(featured.id);
-      const fTier = getEffectiveTier(featured.id);
-      const others = semMissions.map((m, i) => ({ ...m, idx: i })).filter(m => m.idx !== selIdx);
       const nextTodoIdx = findIndex(semMissions, m => getStageStat(m.id).clears === 0);
       const dailyStatus = getDailyPracticeStatus();
+      const todayReward = dailyStatus.rewards[getTodayDateKey()];
+      const attendance = getAttendanceStats(dailyStatus.rewards);
+      const arcStars = getArcadeStarTotal();
+      const starTotal = arcStars + dailyStatus.rewardStars;
       const literacyStatus = getLiteracyPracticeStatus(dailyStatus.literacyLv);
-      const fProg = state.stageProgress[featured.id];
-      const fInProgress = !!(fProg && fProg.done > 0 && fProg.done < fProg.total);
-      const fIsNext = nextTodoIdx === selIdx;
-
-      const semDoneCount = semMissions.filter(m => getStageStat(m.id).clears > 0).length;
       const totalDoneCount = ALL_MISSIONS.filter(m => getStageStat(m.id).clears > 0).length;
       const dashOffset = 97 * (1 - totalDoneCount / ALL_MISSIONS.length);
       const accuracy = state.attemptsTotal > 0 ? Math.round((state.solvedTotal / state.attemptsTotal) * 100) : null;
@@ -1651,7 +1674,17 @@ const WORLDS = {
                 </div>
               </button>
 
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="arcade.html" aria-label="구구단 아케이드"
+                   class="h-8 px-2.5 rounded-full flex shrink-0 items-center gap-1 backdrop-blur-md whitespace-nowrap"
+                   style="background:#FFFBEB; border:1.5px solid #F59E0B; color:#92400E; text-decoration:none;">
+                  <svg width="15" height="15" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="4"/>
+                    <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+                    <circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/>
+                  </svg>
+                  <span class="text-[11px] font-black">아케이드</span>
+                </a>
                 <button type="button" data-action="sound" aria-label="소리" class="w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md" style="margin-right:6px; background:rgba(15,23,42,0.52); border:1px solid ${soundEnabled ? t.heroAccent : 'rgba(255,255,255,0.3)'}; color:${soundEnabled ? t.heroAccent : '#E2E8F0'};">
                   ${soundEnabled ? UI_ICONS.soundOn : UI_ICONS.soundOff}
                 </button>
@@ -1694,31 +1727,70 @@ const WORLDS = {
                 const barCol = done ? '#10B981' : (inP ? '#F59E0B' : (i === selIdx ? t.accent : '#CBD5E1'));
                 return `<div class="h-1.5 flex-1 rounded-full transition-all" style="background:${barCol};"></div>`;
               }).join('')}
-              ${(() => {
-                const att = getAttendanceStats();
-                return `<button type="button" data-action="openAttend" class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-black whitespace-nowrap tabular" style="background:${att.checkedToday ? '#FEF9C3' : '#FFFBEB'}; border:1.5px solid #F59E0B; color:#92400E;">${SMILE_MINI_SVG}<span>${att.checkedToday ? `출석 ${att.monthCount}일` : '출석체크!'}</span></button>`;
-              })()}
+              <button type="button" data-action="openAttend" class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-black whitespace-nowrap tabular" style="background:${attendance.checkedToday ? '#FEF9C3' : '#FFFBEB'}; border:1.5px solid #F59E0B; color:#92400E;">${SMILE_MINI_SVG}<span>${attendance.checkedToday ? `출석 ${attendance.monthCount}일` : '출석체크!'}</span></button>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-black whitespace-nowrap tabular" data-home-stars title="오늘의 20문제와 아케이드에서 모은 별" aria-label="모은 별 ${starTotal}개" style="background:#FFFBEB; border:1px solid #F59E0B; color:#92400E;">★ ${starTotal}</span>
               <button type="button" data-action="treasure" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold whitespace-nowrap tabular" style="background:${t.panel}; border:1px solid ${t.panelBorder}; color:${t.accent};">${UI_ICONS.gift}<span>보물 ${totalDoneCount}/${ALL_MISSIONS.length}</span></button>
             </div>
 
-            <a href="daily.html?mode=daily" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#ECFDF5; border:2px solid #10B981; text-decoration:none;">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#D1FAE5; border:1.5px solid #059669; color:#065F46;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+            ${(() => {
+              const inProg = dailyStatus.progress > 0;
+              const doneToday = !inProg && dailyStatus.done;
+              const diagDone = dailyStatus.diagnosed;
+              const pillTxt = doneToday ? '오늘 완료!' : (inProg ? `진행 중 (${dailyStatus.progress}/20)` : (diagDone ? '맞춤 처방' : '매일 루틴'));
+              const rightTag = doneToday ? (todayReward ? '스마일 획득' : '학습 기록 저장') : (inProg ? '이어 풀기' : '20문제');
+              const descTxt = doneToday
+                ? (todayReward
+                    ? `출석 스마일과 별 ${todayReward.stars}개를 저장했어요. 보상은 하루 한 번만 받을 수 있어요.`
+                    : '오늘의 학습 기록을 저장했어요. 같은 날 다시 풀어도 중복 집계되지 않아요.')
+                : (inProg
+                    ? `오늘 풀던 ${dailyStatus.progress + 1}번 문제부터 바로 이어서 진행할 수 있어요.`
+                    : (diagDone
+                        ? '6대 영역(문해력 포함) 정밀 진단 결과를 반영해 매일 자동으로 조합해요.'
+                        : '버튼 한 번으로 초2 핵심 문제를 자동 출제해요. 학부모 설정에서 18문항 진단 가능!'));
+              const ctaLabel = doneToday ? '오늘의 20문제 한 세트 더 풀기' : (inProg ? `오늘의 20문제 이어하기 (${dailyStatus.progress}/20)` : '오늘의 20문제 시작하기');
+              const ctaWord = doneToday ? '다시' : (inProg ? '계속' : '출발');
+
+              const theme = doneToday
+                ? { bg:'#F0F9FF', border:'#0EA5E9', badgeBg:'#E0F2FE', ink:'#0369A1', cta:'#1E3A5F' }
+                : (inProg
+                    ? { bg:'#FFFBEB', border:'#F59E0B', badgeBg:'#FEF3C7', ink:'#92400E', cta:'#B45309' }
+                    : { bg:'#ECFDF5', border:'#10B981', badgeBg:'#D1FAE5', ink:'#065F46', cta:'#047857' });
+
+              return `
+                <div data-daily-state="${inProg ? 'resume' : (doneToday ? 'complete' : 'start')}" class="gsap-stagger rounded-2xl flex flex-col"
+                     style="padding:clamp(12px,1.9dvh,16px); gap:clamp(9px,1.5dvh,12px); background:${theme.bg}; border:2px solid ${theme.border};">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                         style="background:${theme.badgeBg}; border:1.5px solid ${theme.border}; color:${theme.ink};">
+                      <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                      </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-black tracking-wider flex-wrap" style="color:${theme.ink};">
+                          <span class="live-dot w-1.5 h-1.5 rounded-full" style="background:${theme.border};"></span>
+                          <span>${pillTxt}</span><span class="opacity-60">·</span><span>정답 자동 넘김</span>
+                        </span>
+                        <span class="tabular inline-flex items-center shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black"
+                              style="background:${theme.badgeBg}; border:1.5px solid ${theme.border}; color:${theme.ink};">${rightTag}</span>
+                      </div>
+                      <div class="text-[17px] font-black text-slate-900 leading-tight mt-0.5 truncate">오늘의 20문제</div>
+                      <div class="text-[11.5px] font-bold mt-0.5 leading-snug break-keep" style="color:${theme.ink};">${descTxt}</div>
+                    </div>
+                  </div>
+                  <a href="daily.html?mode=daily"
+                     class="cta-crafted w-full gap-2 px-3.5 py-2.5 rounded-xl flex items-center justify-between text-[14px] font-black text-white"
+                     style="background:${theme.cta}; text-decoration:none;">
+                    <span class="tabular">${ctaLabel}</span>
+                    <span class="inline-flex items-center gap-1 shrink-0"><span>${ctaWord}</span>${UI_ICONS.arrowRight}</span>
+                  </a>
                 </div>
-                <div class="min-w-0 leading-tight">
-                  <span class="text-[13px] font-black text-slate-900">오늘의 20문제</span>
-                  <div class="text-[11px] font-bold mt-0.5" style="color:#065F46;">${dailyStatus.progress ? '진행 중 · ' + dailyStatus.progress + '/20' : (dailyStatus.done ? '오늘 완료' : (dailyStatus.diagnosed ? '정밀 진단 반영' : '진단 없이 바로 시작'))}</div>
-                </div>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#047857;">
-                <span>${dailyStatus.progress ? '이어서' : (dailyStatus.done ? '다시 풀기' : '시작')}</span>${UI_ICONS.arrowRight}
-              </span>
-            </a>
+              `;
+            })()}
 
             <!-- MULTIPLICATION ARCADE BANNER (1-Line Entry to arcade.html) -->
             ${(() => {
-              const arcStars = getArcadeStarTotal();
               return `
                 <a href="arcade.html" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#FFFBEB; border:2px solid #F59E0B; text-decoration:none;">
                   <div class="flex items-center gap-2.5 min-w-0">
@@ -1745,59 +1817,30 @@ const WORLDS = {
               <span class="text-[11px] font-bold text-slate-500 tabular">${state.semester === '2-1' ? '2-1학기' : '2-2학기'} · 6개 영역 + 문해력</span>
             </div>
 
-            <!-- 2-TIER HERO QUEST CARD (Bright Daylight Card + Status Pill) -->
-            <div class="gsap-stagger gsap-featured p-[clamp(11px,1.8dvh,16px)] rounded-2xl flex flex-col gap-[clamp(8px,1.4dvh,12px)]" style="background:${t.featuredBg}; border:2px solid ${fInProgress ? '#F59E0B' : t.featuredBorder};">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="margin-right:12px; background:${fCol.glow}; border:1.5px solid ${fCol.accent}55;">
-                  ${missionVectorSvg(featured.id, 'w-7 h-7', 'featured-svg-icon')}
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="inline-flex items-center gap-1 text-[10px] font-black tracking-wider uppercase" style="color:${fInProgress ? '#D97706' : t.accent};">
-                      <span class="live-dot w-1.5 h-1.5 rounded-full" style="background:${fInProgress ? '#F59E0B' : t.accent};"></span>
-                      <span class="tabular">STAGE ${featured.num}</span>
-                      <span class="opacity-60">·</span>
-                      <span>${fInProgress ? `진행 중 (${fProg.done}/${fProg.total})` : (fIsNext && totalDoneCount > 0 ? '다음 도전!' : `LV.${fTier} ${TIER_LABELS[fTier]}`)}</span>
-                    </span>
-                    <span class="tabular inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#F1F5F9; border:1.5px solid #CBD5E1; color:#334155;"><span>5문제</span></span>
-                  </div>
-                  <div class="text-[16.5px] font-black text-slate-900 leading-tight mt-0.5 truncate">${featured.name}</div>
-                  <div class="text-[11.5px] font-medium mt-0.5 truncate" style="color:${t.muted};">${featured.desc}</div>
-                </div>
-              </div>
-              <button type="button" data-action="start" class="cta-crafted w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-[14px] font-black" style="background:${t.ctaGrad}; border:1px solid ${t.ctaBorder}; color:${t.ctaInk};">
-
-                <span class="tabular relative z-10">STAGE ${featured.num} ${fInProgress ? `이어하기 (${fProg.done}/${fProg.total})` : (fStat.clears > 0 ? `새 문제 도전 (${fStat.clears}회 완료)` : '지금 도전하기')}</span>
-                <span class="cta-arrow relative z-10 inline-flex items-center gap-1"><span>${fInProgress ? '계속' : '출발'}</span>${UI_ICONS.arrowRight}</span>
-              </button>
-            </div>
-
-            <!-- 5 REMAINING QUEST CARDS (Bright Cards + 완료/진행중/다음차례 Highlight) -->
+            <!-- Six stages in two columns, with the existing literacy card beneath -->
             <div class="grid grid-cols-2 gap-[clamp(8px,1.4dvh,12px)]">
-              ${others.map((m, oIdx) => {
+              ${semMissions.map((m, idx) => {
                 const mc = MISSION_COLORS[m.id];
                 const st = getStageStat(m.id);
                 const tr = getEffectiveTier(m.id);
                 const prog = state.stageProgress[m.id];
                 const isInProg = !!(prog && prog.done > 0 && prog.done < prog.total);
                 const isDone = st.clears > 0;
-                const isNext = m.idx === nextTodoIdx && !isInProg;
-                const spanFull = others.length % 2 === 1 && oIdx === others.length - 1;
+                const isNext = idx === nextTodoIdx && !isInProg;
                 const cardBg = isInProg ? '#FFFBEB' : (isDone ? '#F0FDF4' : (isNext ? '#EFF6FF' : t.tileBg));
                 const cardBorder = isInProg ? '#F59E0B' : (isDone ? '#34D399' : (isNext ? t.accent : t.panelBorder));
                 const barCol = isInProg ? '#F59E0B' : (isDone ? '#10B981' : (isNext ? t.accent : mc.accent));
                 const statusColor = isInProg ? '#D97706' : (isDone ? '#059669' : (isNext ? t.accent : t.muted));
-                const statusLabel = isInProg ? `● 진행 중 ${prog.done}/${prog.total}` : (isDone ? `✓ 완료 · LV.${tr}` : (isNext ? `→ 다음 차례` : `STAGE ${m.num} · LV.${tr}`));
+                const statusLabel = isInProg ? `진행 중 ${prog.done}/${prog.total}` : (isDone ? `✓ 완료 · LV.${tr}` : (isNext ? '→ 다음 차례' : `LV.${tr}`));
                 return `
-                  <button type="button" data-action="tile" data-midx="${m.idx}" class="gsap-stagger quest-card ${spanFull ? 'col-span-2' : ''} relative py-[clamp(8px,1.5dvh,13px)] pl-3.5 pr-3 rounded-2xl flex items-center text-left overflow-hidden" style="padding-left:14px; padding-right:12px; background:${cardBg}; border:${isInProg || isNext ? '1.5px' : '1px'} solid ${cardBorder};">
+                  <button type="button" data-action="tile" data-midx="${idx}" class="gsap-stagger quest-card relative py-[clamp(8px,1.5dvh,13px)] pl-3.5 pr-3 rounded-2xl flex items-center text-left overflow-hidden" style="padding-left:14px; padding-right:12px; background:${cardBg}; border:${isInProg || isNext ? '1.5px' : '1px'} solid ${cardBorder};">
                     <span class="absolute left-0 inset-y-2.5 w-[3.5px] rounded-r-full" style="background:${barCol};"></span>
                     <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="margin-right:9px; background:${mc.glow}; border:1px solid ${mc.accent}44;">
                       ${missionVectorSvg(m.id, 'w-5 h-5')}
                     </div>
                     <div class="min-w-0 flex-1 leading-tight">
-                      <span class="tabular text-[9.5px] font-extrabold block whitespace-nowrap" style="color:${statusColor};">${statusLabel}</span>
-                      <div class="text-[11.5px] font-black text-slate-900 whitespace-nowrap mt-0.5">${m.short}</div>
-                      ${isInProg ? `<div class="tabular text-[9.5px] font-extrabold text-amber-600 mt-1">${prog.done}문제 풀었어요</div>` : ''}
+                      <span class="tabular text-[9.5px] font-extrabold block" style="color:${statusColor};"><span class="whitespace-nowrap">STAGE ${m.num}</span> <span class="whitespace-nowrap">· ${statusLabel}</span></span>
+                      <div class="text-[11.5px] font-black text-slate-900 break-keep mt-0.5">${m.short}</div>
                     </div>
                   </button>
                 `;
@@ -1840,7 +1883,7 @@ const WORLDS = {
                               <!-- Sheet A: Daily Attendance Smile Sticker Board -->
           <div id="attendBackdrop" data-action="closeAttend" class="hidden absolute inset-0 z-30 flex items-end p-3.5" style="background:rgba(15,23,42,0.52); backdrop-filter:blur(3px);">
             ${(() => {
-              const att = getAttendanceStats();
+              const att = attendance;
               const now = new Date();
               const year = now.getFullYear(), month = now.getMonth(), todayDate = now.getDate();
               const firstDay = new Date(year, month, 1).getDay();
@@ -1891,14 +1934,14 @@ const WORLDS = {
                     </div>
 
                     <!-- Today's Accuracy & Minimum Problems Preview -->
-                    <div class="px-3 py-2 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2 text-[11px] font-bold tabular">
+                    ${todayReward ? '' : `<div class="px-3 py-2 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2 text-[11px] font-bold tabular">
                       <span class="text-slate-600 shrink-0">오늘 풀이 (${att.todayInfo.solved}문제)</span>
                       <span class="text-right" style="color:${STICKER_META[att.todayInfo.tier].text}; font-weight:900;">
                         ${att.todayInfo.solved >= MIN_DAILY_STICKER_Q
                           ? `${att.todayInfo.pct}점 → ${STICKER_META[att.todayInfo.tier].name}`
                           : `새싹 스마일 (${MIN_DAILY_STICKER_Q - att.todayInfo.solved}문제 더 풀면 점수 스티커!)`}
                       </span>
-                    </div>
+                    </div>`}
 
                     <!-- Monthly Calendar Smile Sticker Grid -->
                     <div class="p-2.5 rounded-2xl bg-white border border-amber-200">
@@ -1914,8 +1957,7 @@ const WORLDS = {
                               <span class="text-[8.5px] font-black" style="color:#D97706;">터치!</span>
                             </button>`;
                           }
-                          const stInfo = state.attendanceStickers[c.key];
-                          const tierKey = stInfo ? stInfo.tier : 'great';
+                          const tierKey = getAttendanceStickerTier(c.key, dailyStatus.rewards);
                           const meta = STICKER_META[tierKey] || STICKER_META.great;
                           return `<div class="h-10 rounded-xl flex flex-col items-center justify-center tabular" style="background:${c.stamped ? meta.bg : '#F8FAFC'}; border:${c.isToday ? `2px solid ${meta.border}` : (c.stamped ? `1px solid ${meta.border}` : '1px solid #F1F5F9')};">
                             ${c.stamped ? renderSmileStickerSvg(tierKey, 'w-6 h-6') : `<span class="text-[10.5px] font-bold text-slate-400">${c.day}</span>`}
@@ -1926,7 +1968,7 @@ const WORLDS = {
 
                     ${att.checkedToday ? `
                       <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-center text-[11.5px] font-black text-emerald-700">
-                        ✓ 오늘 ‘${STICKER_META[(state.attendanceStickers[att.todayKey] || {}).tier || att.todayInfo.tier].name}’ 붙이기 완료! (문제를 더 풀면 점수에 맞춰 자동 변경돼요)
+                        ✓ 오늘 ‘${STICKER_META[getAttendanceStickerTier(att.todayKey, dailyStatus.rewards, att.todayInfo.tier)].name}’ 붙이기 완료! ${todayReward ? '오늘의 20문제 완주 보상이에요.' : '(문제를 더 풀면 점수에 맞춰 자동 변경돼요)'}
                       </div>
                     ` : `
                       <button type="button" data-action="stampToday" class="w-full py-3 rounded-xl text-[13.5px] font-black text-white flex items-center justify-center gap-1.5" style="background:#D97706;">
@@ -2796,7 +2838,7 @@ const WORLDS = {
 
     /* ── 10. Main Render & Event Wiring ── */
     function renderApp(opts = {}) {
-      const { animateEntrance = true, highlightFeatured = false, triggerWinBurst = false, tweenJump = false, reopenParent = false, reopenAttend = false, scrollTop = false } = opts;
+      const { animateEntrance = true, triggerWinBurst = false, tweenJump = false, reopenParent = false, reopenAttend = false, scrollTop = false } = opts;
       cleanupEngines();
       const w = getCurrentWorld();
       document.body.style.background = window.innerWidth < 1100 ? w.theme.bg : '#E2EEFA';
@@ -2817,7 +2859,7 @@ const WORLDS = {
           hero.addEventListener('pointerleave', () => { if (window.gsap && img) gsap.to(img, { x: 0, y: 0, scale: 1.06, duration: 0.6, ease: 'power2.out' }); });
           hero.addEventListener('click', (e) => {
             for (let el = e.target; el && el !== hero; el = el.parentElement) {
-              if (el.tagName && el.tagName.toLowerCase() === 'button') return;
+              if (el.tagName && /^(a|button)$/i.test(el.tagName)) return;
             }
             SFX.fox();
             speechIdx = (speechIdx + 1) % w.speech.length;
@@ -2844,7 +2886,7 @@ const WORLDS = {
           else if (act === 'stampToday') {
             const todayKey = getTodayDateKey();
             const tInfo = getTodayAccuracyInfo();
-            if (state.attendanceDates.indexOf(todayKey) === -1) {
+            if (!getAttendanceStats().checkedToday) {
               state.attendanceDates.push(todayKey);
               state.attendanceStickers[todayKey] = { tier: tInfo.tier, pct: tInfo.hasAttempts ? tInfo.pct : 0 };
               SFX.levelUp();
@@ -2901,11 +2943,12 @@ const WORLDS = {
             state.selectedIdxBySem = { '2-1': 0, '2-2': 0 }; state.confirmReset = false;
             saveState(); SFX.tap(); renderApp({ animateEntrance: true });
           } else if (act === 'tile') {
-            SFX.tap(); state.selectedIdxBySem[state.semester] = parseInt(btn.dataset.midx, 10);
-            saveState(); renderApp({ animateEntrance: false, highlightFeatured: true });
-          } else if (act === 'start') {
+            const idx = parseInt(btn.dataset.midx, 10);
+            const mission = MISSIONS_BY_SEM[state.semester][idx];
+            if (!mission) return;
+            state.selectedIdxBySem[state.semester] = idx;
+            saveState();
             SFX.fox();
-            const mission = MISSIONS_BY_SEM[state.semester][state.selectedIdxBySem[state.semester] || 0];
             state.screen = 'play'; startMissionSession(mission.id); renderApp({ animateEntrance: true, scrollTop: true });
           } else if (act === 'replayStage') {
             SFX.fox(); startMissionSession(state.playMissionId); renderApp({ animateEntrance: true, scrollTop: true });
@@ -3030,7 +3073,6 @@ const WORLDS = {
 
       if (window.gsap) {
         if (animateEntrance) gsap.fromTo('.gsap-stagger', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, stagger: 0.035, ease: 'power3.out', clearProps: 'transform' });
-        if (highlightFeatured) { const card = root.querySelector('.gsap-featured'); if (card) gsap.fromTo(card, { scale: 0.96, opacity: 0.78 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(1.6)' }); }
         if (tweenJump) {
           const el = document.getElementById('posNum');
           if (el && state.jumpPrevPos !== state.jumpPos) {
@@ -3041,9 +3083,6 @@ const WORLDS = {
       }
 
       if (window.anime) {
-        if (document.querySelector('.featured-svg-icon .anim-stroke')) {
-          anime({ targets: '.featured-svg-icon .anim-stroke', strokeDashoffset: [anime.setDashoffset, 0], easing: 'easeInOutSine', duration: 680, delay: anime.stagger(70) });
-        }
         if (document.querySelector('.hop-arc-new')) {
           anime({ targets: '.hop-arc-new', strokeDashoffset: [anime.setDashoffset, 0], easing: 'easeOutCubic', duration: 420 });
         }
