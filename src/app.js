@@ -1789,29 +1789,6 @@ const WORLDS = {
               `;
             })()}
 
-            <!-- MULTIPLICATION ARCADE BANNER (1-Line Entry to arcade.html) -->
-            ${(() => {
-              return `
-                <a href="arcade.html" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#FFFBEB; border:2px solid #F59E0B; text-decoration:none;">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#FEF3C7; border:1.5px solid #F59E0B; color:#B45309;">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>
-                    </div>
-                    <div class="min-w-0 leading-tight">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[13px] font-black text-slate-900">구구단 아케이드</span>
-                        <span class="tabular px-1.5 py-0.5 rounded-full text-[10px] font-black" style="background:#FEF3C7; color:#92400E;">★ ${arcStars}/72</span>
-                      </div>
-                      <div class="text-[11px] font-bold truncate mt-0.5" style="color:#92400E;">풍선 팡팡 · 레이저 캐논 · 3차선 레이싱</div>
-                    </div>
-                  </div>
-                  <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#D97706;">
-                    <span>놀기</span>${UI_ICONS.arrowRight}
-                  </span>
-                </a>
-              `;
-            })()}
-
             <div class="flex items-center justify-between pt-1.5 px-0.5">
               <span class="text-[12px] font-black text-slate-700">영역별 단계 학습</span>
               <span class="text-[11px] font-bold text-slate-500 tabular">${state.semester === '2-1' ? '2-1학기' : '2-2학기'} · 6개 영역 + 문해력</span>
