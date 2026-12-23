@@ -1696,33 +1696,6 @@ const WORLDS = {
               <button type="button" data-action="treasure" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold whitespace-nowrap tabular" style="background:${t.panel}; border:1px solid ${t.panelBorder}; color:${t.accent};">${UI_ICONS.gift}<span>보물 ${totalDoneCount}/${ALL_MISSIONS.length}</span></button>
             </div>
 
-            <!-- 2-TIER HERO QUEST CARD (Bright Daylight Card + Status Pill) -->
-            <div class="gsap-stagger gsap-featured p-[clamp(11px,1.8dvh,16px)] rounded-2xl flex flex-col gap-[clamp(8px,1.4dvh,12px)]" style="background:${t.featuredBg}; border:2px solid ${fInProgress ? '#F59E0B' : t.featuredBorder};">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="margin-right:12px; background:${fCol.glow}; border:1.5px solid ${fCol.accent}55;">
-                  ${missionVectorSvg(featured.id, 'w-7 h-7', 'featured-svg-icon')}
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="inline-flex items-center gap-1 text-[10px] font-black tracking-wider uppercase" style="color:${fInProgress ? '#D97706' : t.accent};">
-                      <span class="live-dot w-1.5 h-1.5 rounded-full" style="background:${fInProgress ? '#F59E0B' : t.accent};"></span>
-                      <span class="tabular">STAGE ${featured.num}</span>
-                      <span class="opacity-60">·</span>
-                      <span>${fInProgress ? `진행 중 (${fProg.done}/${fProg.total})` : (fIsNext && totalDoneCount > 0 ? '다음 도전!' : `LV.${fTier} ${TIER_LABELS[fTier]}`)}</span>
-                    </span>
-                    <span class="tabular inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#F1F5F9; border:1.5px solid #CBD5E1; color:#334155;"><span>5문제</span></span>
-                  </div>
-                  <div class="text-[16.5px] font-black text-slate-900 leading-tight mt-0.5 truncate">${featured.name}</div>
-                  <div class="text-[11.5px] font-medium mt-0.5 truncate" style="color:${t.muted};">${featured.desc}</div>
-                </div>
-              </div>
-              <button type="button" data-action="start" class="cta-crafted w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-[14px] font-black" style="background:${t.ctaGrad}; border:1px solid ${t.ctaBorder}; color:${t.ctaInk};">
-
-                <span class="tabular relative z-10">STAGE ${featured.num} ${fInProgress ? `이어하기 (${fProg.done}/${fProg.total})` : (fStat.clears > 0 ? `새 문제 도전 (${fStat.clears}회 완료)` : '지금 도전하기')}</span>
-                <span class="cta-arrow relative z-10 inline-flex items-center gap-1"><span>${fInProgress ? '계속' : '출발'}</span>${UI_ICONS.arrowRight}</span>
-              </button>
-            </div>
-
             <a href="daily.html?mode=daily" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#ECFDF5; border:2px solid #10B981; text-decoration:none;">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#D1FAE5; border:1.5px solid #059669; color:#065F46;">
@@ -1735,21 +1708,6 @@ const WORLDS = {
               </div>
               <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#047857;">
                 <span>${dailyStatus.progress ? '이어서' : (dailyStatus.done ? '다시 풀기' : '시작')}</span>${UI_ICONS.arrowRight}
-              </span>
-            </a>
-
-            <a href="daily.html?mode=literacy" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#F5F3FF; border:2px solid #8B5CF6; text-decoration:none;">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#EDE9FE; border:1.5px solid #7C3AED; color:#5B21B6;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                </div>
-                <div class="min-w-0 leading-tight">
-                  <span class="text-[13px] font-black text-slate-900">수학 문해력 집중</span>
-                  <div class="text-[11px] font-bold mt-0.5" style="color:#5B21B6;">${literacyProgress ? '진행 중 · ' + literacyProgress + '/10' : '비교·역산·조건 찾기 10문제'}</div>
-                </div>
-              </div>
-              <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#6D28D9;">
-                <span>${literacyProgress ? '이어서' : '풀기'}</span>${UI_ICONS.arrowRight}
               </span>
             </a>
 
@@ -1776,6 +1734,48 @@ const WORLDS = {
                 </a>
               `;
             })()}
+
+            <a href="daily.html?mode=literacy" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#F5F3FF; border:2px solid #8B5CF6; text-decoration:none;">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#EDE9FE; border:1.5px solid #7C3AED; color:#5B21B6;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="min-w-0 leading-tight">
+                  <span class="text-[13px] font-black text-slate-900">수학 문해력 집중</span>
+                  <div class="text-[11px] font-bold mt-0.5" style="color:#5B21B6;">${literacyProgress ? '진행 중 · ' + literacyProgress + '/10' : '비교·역산·조건 찾기 10문제'}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#6D28D9;">
+                <span>${literacyProgress ? '이어서' : '풀기'}</span>${UI_ICONS.arrowRight}
+              </span>
+            </a>
+
+            <!-- 2-TIER HERO QUEST CARD (Bright Daylight Card + Status Pill) -->
+            <div class="gsap-stagger gsap-featured p-[clamp(11px,1.8dvh,16px)] rounded-2xl flex flex-col gap-[clamp(8px,1.4dvh,12px)]" style="background:${t.featuredBg}; border:2px solid ${fInProgress ? '#F59E0B' : t.featuredBorder};">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="margin-right:12px; background:${fCol.glow}; border:1.5px solid ${fCol.accent}55;">
+                  ${missionVectorSvg(featured.id, 'w-7 h-7', 'featured-svg-icon')}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-black tracking-wider uppercase" style="color:${fInProgress ? '#D97706' : t.accent};">
+                      <span class="live-dot w-1.5 h-1.5 rounded-full" style="background:${fInProgress ? '#F59E0B' : t.accent};"></span>
+                      <span class="tabular">STAGE ${featured.num}</span>
+                      <span class="opacity-60">·</span>
+                      <span>${fInProgress ? `진행 중 (${fProg.done}/${fProg.total})` : (fIsNext && totalDoneCount > 0 ? '다음 도전!' : `LV.${fTier} ${TIER_LABELS[fTier]}`)}</span>
+                    </span>
+                    <span class="tabular inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#F1F5F9; border:1.5px solid #CBD5E1; color:#334155;"><span>5문제</span></span>
+                  </div>
+                  <div class="text-[16.5px] font-black text-slate-900 leading-tight mt-0.5 truncate">${featured.name}</div>
+                  <div class="text-[11.5px] font-medium mt-0.5 truncate" style="color:${t.muted};">${featured.desc}</div>
+                </div>
+              </div>
+              <button type="button" data-action="start" class="cta-crafted w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-[14px] font-black" style="background:${t.ctaGrad}; border:1px solid ${t.ctaBorder}; color:${t.ctaInk};">
+
+                <span class="tabular relative z-10">STAGE ${featured.num} ${fInProgress ? `이어하기 (${fProg.done}/${fProg.total})` : (fStat.clears > 0 ? `새 문제 도전 (${fStat.clears}회 완료)` : '지금 도전하기')}</span>
+                <span class="cta-arrow relative z-10 inline-flex items-center gap-1"><span>${fInProgress ? '계속' : '출발'}</span>${UI_ICONS.arrowRight}</span>
+              </button>
+            </div>
 
             <!-- 5 REMAINING QUEST CARDS (Bright Cards + 완료/진행중/다음차례 Highlight) -->
             <div class="grid grid-cols-2 gap-[clamp(8px,1.4dvh,12px)]">
