@@ -514,11 +514,11 @@
       .play-cream-surface { min-height: 0 !important; }
     }
 
-    /* Frame the character higher in the landscape tablet banner. Keep the
-       hero in document flow so short browser windows can scroll past it. */
+    /* Keep ears and faces inside the crop on wide screens, without moving
+       the banner controls or taking the hero out of the scrollable page. */
     @media (min-width: 600px) and (max-width: 1350px) and (orientation: landscape) {
       #heroArea .hero-parallax {
-        object-position: center 16%;
+        object-position: center 10%;
         transform: none !important;
       }
     }
@@ -538,8 +538,14 @@
         min-height: 0;
       }
     }
+    @media (min-width: 600px) and (max-width: 1099px) and (orientation: landscape) {
+      #heroArea {
+        height: 28vw !important;
+        min-height: 250px;
+        max-height: 310px;
+      }
+    }
     @media (min-width: 600px) and (orientation: landscape) and (max-height: 600px) {
-      #heroArea { height: 230px !important; }
       .home-body { gap: 10px !important; }
     }
 
