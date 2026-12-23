@@ -1552,6 +1552,26 @@ const WORLDS = {
     }
 
     /* ── 8. HOME SCREEN RENDERER ── */
+    function getDailyPracticeStatus() {
+      const status = { diagnosed: false, done: false, progress: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem('ama_diag_daily20_v1') || 'null');
+        if (!saved || typeof saved !== 'object') return status;
+        const domains = saved.domains || {};
+        status.diagnosed = saved.diagnosed === true && ['place', 'addsub', 'mult', 'measure', 'shape', 'literacy'].every(id => {
+          const rec = domains[id];
+          return rec && typeof rec.lv === 'number' && rec.lv >= 1 && rec.lv <= 5 && rec.lv % 1 === 0 && ['fast', 'slow', 'weak'].indexOf(rec.fluency) >= 0;
+        });
+        const today = getTodayDateKey();
+        status.done = Array.isArray(saved.daysCompleted) && saved.daysCompleted.indexOf(today) >= 0;
+        const daily = saved.daily;
+        if (daily && daily.dateKey === today && !daily.done && typeof daily.idx === 'number' && daily.idx > 0 && daily.idx < 20 && daily.idx % 1 === 0) status.progress = daily.idx;
+      } catch (_) {}
+      return status;
+    }
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && state.screen === 'home') renderApp({ animateEntrance: false });
+    });
     function getArcadeStarTotal() {
       try {
         const raw = localStorage.getItem('ama_mult_arcade_pro_v2');
@@ -1575,6 +1595,7 @@ const WORLDS = {
       const fTier = getEffectiveTier(featured.id);
       const others = semMissions.map((m, i) => ({ ...m, idx: i })).filter(m => m.idx !== selIdx);
       const nextTodoIdx = findIndex(semMissions, m => getStageStat(m.id).clears === 0);
+      const dailyStatus = getDailyPracticeStatus();
       const fProg = state.stageProgress[featured.id];
       const fInProgress = !!(fProg && fProg.done > 0 && fProg.done < fProg.total);
       const fIsNext = nextTodoIdx === selIdx;
@@ -1690,6 +1711,21 @@ const WORLDS = {
                 <span class="cta-arrow relative z-10 inline-flex items-center gap-1"><span>${fInProgress ? '계속' : '출발'}</span>${UI_ICONS.arrowRight}</span>
               </button>
             </div>
+
+            <a href="daily.html?mode=daily" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#ECFDF5; border:2px solid #10B981; text-decoration:none;">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#D1FAE5; border:1.5px solid #059669; color:#065F46;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+                </div>
+                <div class="min-w-0 leading-tight">
+                  <span class="text-[13px] font-black text-slate-900">오늘의 20문제</span>
+                  <div class="text-[11px] font-bold mt-0.5" style="color:#065F46;">${dailyStatus.progress ? '진행 중 · ' + dailyStatus.progress + '/20' : (dailyStatus.done ? '오늘 완료' : (dailyStatus.diagnosed ? '정밀 진단 반영' : '진단 없이 바로 시작'))}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#047857;">
+                <span>${dailyStatus.progress ? '이어서' : (dailyStatus.done ? '다시 풀기' : '시작')}</span>${UI_ICONS.arrowRight}
+              </span>
+            </a>
 
             <!-- MULTIPLICATION ARCADE BANNER (1-Line Entry to arcade.html) -->
             ${(() => {
@@ -1975,6 +2011,16 @@ const WORLDS = {
                 const topWeak = Object.keys(counts).map(key => [key, counts[key]]).sort((a, b) => b[1] - a[1])[0];
                 const redStarSvg = `<svg class="w-6 h-6 shrink-0" viewBox="0 0 28 28" fill="none" style="transform:rotate(-8deg);"><path d="M14 2.8 L17.3 9.9 L25 10.8 L19.2 16.1 L20.8 23.8 L14 19.9 L7.2 23.8 L8.8 16.1 L3 10.8 L10.7 9.9 Z" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 4.2 L16.8 10.3 L23.5 11.1 L18.4 15.8 L19.8 22.4 L14 19 L8.2 22.4 L9.6 15.8 L4.5 11.1 L11.2 10.3 Z" stroke="#EF4444" stroke-width="0.9" stroke-linejoin="round" opacity="0.65"/></svg>`;
                 return `
+                  <div class="p-3 rounded-xl space-y-2" style="background:#EFF6FF; border:1.5px solid #93C5FD;">
+                    <div class="text-[13px] font-black" style="color:#1E3A8A;">6대 영역 정밀 진단 <span class="text-[11px]">· 18문항</span></div>
+                    <p class="text-[11px] font-bold text-slate-700 leading-snug break-keep" style="margin:0;">${dailyStatus.diagnosed ? '진단 결과가 오늘의 20문제에 반영됐어요.' : '수학 문해력을 포함한 6대 영역을 살피고 오늘의 20문제에 반영해요.'}</p>
+                    ${dailyStatus.diagnosed ? `
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <a href="daily.html?mode=report" class="py-2.5 rounded-xl text-[11.5px] font-black text-white text-center" style="background:#1E3A5F; text-decoration:none;">정밀 진단 결과</a>
+                        <a href="daily.html?mode=diag" class="py-2.5 rounded-xl text-[11.5px] font-black text-center" style="background:#FFFFFF; border:1.5px solid #93C5FD; color:#1E40AF; text-decoration:none;">다시 진단</a>
+                      </div>` : `<a href="daily.html?mode=diag" class="block w-full py-2.5 rounded-xl text-[12px] font-black text-white text-center" style="background:#1E3A5F; text-decoration:none;">정밀 진단 시작</a>`}
+                  </div>
+
                   <!-- Overall Level Diagnosis Card -->
                   <div class="p-3 rounded-xl bg-white border border-slate-300 space-y-2">
                     <div class="flex items-center justify-between gap-2">
