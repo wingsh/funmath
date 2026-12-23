@@ -514,6 +514,35 @@
       .play-cream-surface { min-height: 0 !important; }
     }
 
+    /* Frame the character higher in the landscape tablet banner. Keep the
+       hero in document flow so short browser windows can scroll past it. */
+    @media (min-width: 600px) and (max-width: 1350px) and (orientation: landscape) {
+      #heroArea .hero-parallax {
+        object-position: center 16%;
+        transform: none !important;
+      }
+    }
+    @media (min-width: 600px) and (orientation: landscape) and (max-height: 740px) {
+      /* The page can be taller than the window. Anchor sheets to the window
+         instead of placing their controls off-screen at the end of the page. */
+      #attendBackdrop, #compBackdrop, #letterBackdrop, #treasureBackdrop, #parentBackdrop {
+        position: fixed;
+        justify-content: center;
+      }
+      #attendCard, #compCard, #letterCard, #treasureCard, #parentCard {
+        max-width: 760px;
+        max-height: 100%;
+      }
+      #compCard, #letterCard { overflow-y: auto; }
+      #attendCard > .overflow-y-auto, #treasureCard > .overflow-y-auto, #parentCard > .overflow-y-auto {
+        min-height: 0;
+      }
+    }
+    @media (min-width: 600px) and (orientation: landscape) and (max-height: 600px) {
+      #heroArea { height: 230px !important; }
+      .home-body { gap: 10px !important; }
+    }
+
     .math-visual { width: 100%; min-width: 0; border: 1px solid var(--ink-border,#CBD5E1); border-radius: 16px; background: var(--ink-bg,#F8FAFC); padding: 10px; }
     .math-blue { --ink:#075985; --ink-border:#BAE6FD; --ink-bg:#F0F9FF; --piece:#7DD3FC; --piece-stroke:#0369A1; }
     .math-gold { --ink:#92400E; --ink-border:#FCDFA1; --ink-bg:#FFFBEB; --piece:#FCD34D; --piece-stroke:#A45809; }
