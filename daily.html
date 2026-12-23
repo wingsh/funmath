@@ -186,6 +186,11 @@
     }
     .prog-fill.navy { background: #1D4ED8; }
     .prog-fill.green { background: #059669; }
+    .prog-fill.violet { background: #7C3AED; }
+    .tag.violet { background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD; }
+    .cta-violet { background: #6D28D9; color: #FFF; }
+    .cta-violet:hover { background: #5B21B6; }
+    .card.violet { background: #F5F3FF; border-color: #C4B5FD; }
 
     /* Question Stage */
     .q-meta {
@@ -321,6 +326,8 @@
     }
 
     @media (max-width: 480px) {
+      #viewDaily .q-meta { flex-wrap: wrap; }
+      #viewDaily .q-meta > div { margin-left: auto; }
       .ans-btn { min-height: 60px; font-size: 20px; }
       .q-expr { font-size: 28px; }
       .mix-grid { grid-template-columns: repeat(3, 1fr); }
@@ -379,6 +386,16 @@
           <button type="button" id="btnPracticeNow" class="cta-btn cta-ghost">진단 없이 20문제</button>
           <button type="button" id="btnOpenReport" class="cta-btn cta-ghost" disabled>진단 리포트 보기</button>
         </div>
+      </div>
+
+      <div class="card violet">
+        <div class="badge-row">
+          <span class="tag violet" id="litStatusTag">문장제 집중</span>
+          <span class="tag slate tabular" id="litLvTag">10문제 · LV.2</span>
+        </div>
+        <div class="hero-title">수학 문해력 집중</div>
+        <div class="hero-desc">비교 표현, 거꾸로 추론, 2단계 조건, 함정 찾기까지 문장제만 따로 연습해요.</div>
+        <button type="button" id="btnStartLiteracyHome" class="cta-btn cta-violet">수학 문해력 10문제 시작하기 →</button>
       </div>
 
       <!-- 6-Domain Mastery Snapshot -->
@@ -466,19 +483,20 @@
 
       <!-- Midpoint 10/20 Cheer Banner -->
       <div class="milestone-box hidden" id="qMidBanner">
-        <span class="tag amber">절반 완주! 10 / 20</span>
-        <div class="hero-title">벌써 절반이나 풀었어요! 별빛 충전 완료!</div>
-        <div class="hero-desc">잠깐 숨 고르고 남은 10문제까지 가볍게 끝내 볼까요?</div>
+        <span class="tag amber" id="qMidTag">절반 완주! 10 / 20</span>
+        <div class="hero-title" id="qMidTitle">벌써 절반이나 풀었어요! 별빛 충전 완료!</div>
+        <div class="hero-desc" id="qMidDesc">잠깐 숨 고르고 남은 10문제까지 가볍게 끝내 볼까요?</div>
         <button type="button" id="btnResumeHalf" class="cta-btn cta-primary">후반전 11번부터 계속하기 →</button>
       </div>
 
       <!-- Daily Completion Banner -->
       <div class="milestone-box hidden" id="qDoneBanner">
-        <span class="tag green">오늘의 20문제 완주!</span>
-        <div class="hero-title">20문제를 모두 풀었어요!</div>
+        <span class="tag green" id="qDoneTag">오늘의 20문제 완주!</span>
+        <div class="hero-title" id="qDoneTitle">20문제를 모두 풀었어요!</div>
         <div class="hero-desc" id="qDoneDesc"></div>
         <div class="btn-grid-2" style="width:100%;">
-          <a href="arcade.html" class="cta-btn cta-primary" style="text-decoration:none;">보너스 구구단 게임 →</a>
+          <a href="arcade.html" id="btnDailyBonus" class="cta-btn cta-primary" style="text-decoration:none;">보너스 구구단 게임 →</a>
+          <button type="button" id="btnLiteracyAgain" class="cta-btn cta-violet hidden">문해력 한 세트 더 풀기 →</button>
           <a href="index.html" id="btnDoneHome" class="cta-btn cta-navy" style="text-decoration:none;">아마수학 홈으로</a>
         </div>
       </div>
@@ -557,6 +575,32 @@
         }
       } catch (_) {}
 
+      // Keep literacy practice separate from diagnostic, daily attendance, and lesson storage.
+      const LITERACY_KEY = 'ama_literacy10_v1';
+      const literacy = { lv: null, misses: [], setsDone: 0, session: null };
+      try {
+        const data = JSON.parse(localStorage.getItem(LITERACY_KEY) || 'null');
+        if (data) {
+          if (Number.isInteger(data.lv) && data.lv >= 1 && data.lv <= 5) literacy.lv = data.lv;
+          if (Array.isArray(data.misses)) literacy.misses = data.misses.filter(code => code === 'E7' || code === 'E8');
+          if (Number.isSafeInteger(data.setsDone) && data.setsDone >= 0) literacy.setsDone = data.setsDone;
+          const ls = data.session;
+          if (ls && Number.isInteger(ls.baseLv) && ls.baseLv >= 1 && ls.baseLv <= 5 &&
+              Number.isInteger(ls.idx) && ls.idx >= 0 && ls.idx <= 10 &&
+              Number.isInteger(ls.correct) && ls.correct >= 0 && Number.isInteger(ls.wrongs) && ls.wrongs >= 0 &&
+              ls.correct + ls.wrongs === ls.idx && typeof ls.done === 'boolean' && (!ls.done || ls.idx === 10) &&
+              typeof ls.halfShown === 'boolean' && Array.isArray(ls.items) && ls.items.length === 10 &&
+              ls.items.every(item => item && item.domainId === 'literacy' && Number.isInteger(item.lv) && item.lv >= 1 && item.lv <= 5 &&
+                typeof item.text === 'string' && typeof item.hint === 'string' && typeof item.role === 'string' && typeof item.skillTag === 'string' &&
+                Array.isArray(item.choices) && item.choices.length === 4 && item.choices.every(c => c && typeof c.text === 'string' && typeof c.correct === 'boolean') &&
+                item.choices.filter(c => c.correct).length === 1)) literacy.session = ls;
+        }
+      } catch (_) {}
+      function persistLiteracy() {
+        try { localStorage.setItem(LITERACY_KEY, JSON.stringify(literacy)); } catch (_) {}
+      }
+      function literacyLevel() { return literacy.lv === null ? level('literacy') : literacy.lv; }
+
       function todayKey() {
         const now = new Date();
         const pad = n => n < 10 ? '0' + n : String(n);
@@ -621,14 +665,16 @@
         }
         let guard = 1;
         while (map.size < 4) {
-          const fallback = typeof ansText === 'number' ? String(Math.max(1, ansText + guard * 2)) : `${ansText}?${guard}`;
+          const unitMatch = typeof ansText === 'string' && /^(\d+)(개|명|장|cm|자루|쪽)$/.exec(ansText);
+          const fallback = typeof ansText === 'number' ? String(Math.max(1, ansText + guard * 2)) :
+            (unitMatch ? `${Number(unitMatch[1]) + guard * 2}${unitMatch[2]}` : `${ansText}?${guard}`);
           if (!map.has(fallback)) map.set(fallback, { text: fallback, correct: false, code: null });
           guard++;
         }
         return shuffle(Array.from(map.values()));
       }
 
-      function generateProblem(domainId, lv) {
+      function generateProblem(domainId, lv, literacyVariant) {
         const L = Math.max(1, Math.min(5, lv));
 
         /* 1. 수와 자릿값 */
@@ -858,79 +904,220 @@
           };
         }
 
-        /* 6. 수학 문해력 (문장제·비교·역산·2단계·함정조건 — E7, E8 탐지) */
+        /* 6. 수학 문해력 (문장제·비교·역산·2단계·함정조건 — 15종 변형, E7·E8 정밀 탐지) */
+        const variant = literacyVariant === undefined ? randInt(0, 2) : literacyVariant;
         if (L === 1) {
-          const a = randInt(14, 25), b = randInt(8, 15), ans = a + b;
+          if (variant === 0) {
+            const a = randInt(14, 26), b = randInt(8, 16), ans = a + b;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '합하기 문장제',
+              text: `하늘이는 구슬을 ${a}개 가지고 있었습니다. 친구가 ${b}개를 더 선물해 주었습니다. 하늘이가 가진 구슬은 모두 몇 개일까요?`,
+              expr: '',
+              hint: `더 받았으므로 ${a} + ${b} = ${ans}개입니다.`,
+              choices: buildChoices(`${ans}개`, [
+                { text: `${Math.abs(a - b) || 4}개`, code: 'E7' },
+                { text: `${ans - 10}개`, code: null },
+                { text: `${ans + 2}개`, code: null },
+              ])
+            };
+          }
+          if (variant === 1) {
+            const a = randInt(24, 42), b = randInt(7, 15), ans = a - b;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '남은 개수 문장제',
+              text: `접시에 귤이 ${a}개 있었습니다. 가족들과 ${b}개를 맛있게 먹었다면, 접시에 남은 귤은 몇 개일까요?`,
+              expr: '',
+              hint: `먹고 남은 개수는 뺄셈입니다. ${a} - ${b} = ${ans}개입니다.`,
+              choices: buildChoices(`${ans}개`, [
+                { text: `${a + b}개`, code: 'E7' },
+                { text: `${ans + 10}개`, code: null },
+                { text: `${ans - 2}개`, code: null },
+              ])
+            };
+          }
+          const a = randInt(12, 22), b = randInt(9, 17), ans = a + b;
           return {
-            domainId, lv: L, isLiteracy: true,
-            text: `하늘이는 구슬을 ${a}개 가지고 있었습니다. 친구가 ${b}개를 더 선물해 주었습니다. 하늘이가 가진 구슬은 모두 몇 개일까요?`,
+            domainId, lv: L, isLiteracy: true, skillTag: '모두 몇 명',
+            text: `놀이터에 어린이 ${a}명이 놀고 있었습니다. 잠시 뒤 ${b}명이 더 왔다면, 지금 놀이터에 있는 어린이는 모두 몇 명일까요?`,
             expr: '',
-            hint: `더 받았으므로 ${a} + ${b} = ${ans}개입니다.`,
-            choices: buildChoices(`${ans}개`, [
-              { text: `${Math.abs(a - b)}개`, code: 'E7' },
-              { text: `${ans - 10}개`, code: 'E2' },
-              { text: `${ans + 2}개`, code: null },
+            hint: `더 왔으므로 ${a} + ${b} = ${ans}명입니다.`,
+            choices: buildChoices(`${ans}명`, [
+              { text: `${Math.abs(a - b) || 3}명`, code: 'E7' },
+              { text: `${ans - 10}명`, code: null },
+              { text: `${ans + 3}명`, code: null },
             ])
           };
         }
         if (L === 2) {
-          // 비교 표현 역방향: 민지는 지호보다 8개 더 적게 -> 지호는 민지보다 8개 더 많음!
-          const minji = randInt(18, 32), diff = randInt(6, 13), ans = minji + diff;
+          if (variant === 0) {
+            const minji = randInt(18, 32), diff = randInt(6, 13), ans = minji + diff;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '비교 표현 주의',
+              text: `민지는 스티커를 ${minji}장 모았습니다. 민지는 지호보다 ${diff}장 더 적게 모았습니다. 지호가 모은 스티커는 몇 장일까요?`,
+              expr: '',
+              hint: `민지가 지호보다 적으므로, 지호가 더 많습니다! ${minji} + ${diff} = ${ans}장입니다.`,
+              choices: buildChoices(`${ans}장`, [
+                { text: `${minji - diff}장`, code: 'E7' },
+                { text: `${ans - 10}장`, code: null },
+                { text: `${ans + 2}장`, code: null },
+              ])
+            };
+          }
+          if (variant === 1) {
+            const sua = randInt(28, 45), diff = randInt(7, 14), ans = sua - diff;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '비교 표현 주의',
+              text: `수아는 종이학을 ${sua}개 접었습니다. 수아는 도윤이보다 ${diff}개 더 많이 접었습니다. 도윤이가 접은 종이학은 몇 개일까요?`,
+              expr: '',
+              hint: `수아가 도윤이보다 더 많이 접었으므로, 도윤이는 더 적게 접었어요! ${sua} - ${diff} = ${ans}개입니다.`,
+              choices: buildChoices(`${ans}개`, [
+                { text: `${sua + diff}개`, code: 'E7' },
+                { text: `${ans + 10}개`, code: null },
+                { text: `${ans - 2}개`, code: null },
+              ])
+            };
+          }
+          const blue = randInt(25, 42), diff = randInt(8, 16), ans = blue + diff;
           return {
-            domainId, lv: L, isLiteracy: true,
-            text: `민지는 스티커를 ${minji}장 모았습니다. 민지는 지호보다 ${diff}장 더 적게 모았습니다. 지호가 모은 스티커는 몇 장일까요?`,
+            domainId, lv: L, isLiteracy: true, skillTag: '길이 비교 역방향',
+            text: `파란색 리본의 길이는 ${blue}cm입니다. 파란색 리본은 빨간색 리본보다 ${diff}cm 더 짧습니다. 빨간색 리본의 길이는 몇 cm일까요?`,
             expr: '',
-            hint: `민지가 지호보다 적으므로, 지호가 더 많습니다! ${minji} + ${diff} = ${ans}장입니다.`,
-            choices: buildChoices(`${ans}장`, [
-              { text: `${minji - diff}장`, code: 'E7' },
-              { text: `${ans - 10}장`, code: 'E2' },
-              { text: `${ans + 2}장`, code: null },
+            hint: `파란색이 더 짧다는 것은 빨간색이 더 길다는 뜻! ${blue} + ${diff} = ${ans}cm입니다.`,
+            choices: buildChoices(`${ans}cm`, [
+              { text: `${blue - diff}cm`, code: 'E7' },
+              { text: `${ans - 10}cm`, code: null },
+              { text: `${ans + 3}cm`, code: null },
             ])
           };
         }
         if (L === 3) {
-          // 거꾸로 추론: 주고 남은 개수
-          const gave = randInt(14, 24), left = randInt(17, 29), ans = gave + left;
+          if (variant === 0) {
+            const gave = randInt(14, 24), left = randInt(17, 29), ans = gave + left;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '거꾸로 생각하기',
+              text: `바구니에 딸기가 들어 있었습니다. 동생에게 ${gave}개를 나누어 주었더니 ${left}개가 남았습니다. 처음 바구니에 있던 딸기는 몇 개였을까요?`,
+              expr: '',
+              hint: `주어 버린 ${gave}개와 남은 ${left}개를 다시 합쳐야 처음 개수(${ans}개)가 됩니다.`,
+              choices: buildChoices(`${ans}개`, [
+                { text: `${Math.abs(left - gave) || 4}개`, code: 'E7' },
+                { text: `${ans - 10}개`, code: null },
+                { text: `${ans + 10}개`, code: null },
+              ])
+            };
+          }
+          if (variant === 1) {
+            const orig = randInt(18, 34), added = randInt(9, 17), total = orig + added;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '처음 수 구하기',
+              text: `상자에 색연필이 몇 자루 들어 있었습니다. 엄마가 ${added}자루를 더 넣어 주셨더니 모두 ${total}자루가 되었습니다. 처음 상자에 들어 있던 색연필은 몇 자루였을까요?`,
+              expr: '',
+              hint: `더 넣기 전으로 되돌아가야 해요! ${total} - ${added} = ${orig}자루입니다.`,
+              choices: buildChoices(`${orig}자루`, [
+                { text: `${total + added}자루`, code: 'E7' },
+                { text: `${orig + 10}자루`, code: null },
+                { text: `${orig - 2}자루`, code: null },
+              ])
+            };
+          }
+          const read = randInt(16, 28), left = randInt(15, 27), ans = read + left;
           return {
-            domainId, lv: L, isLiteracy: true,
-            text: `바구니에 딸기가 들어 있었습니다. 동생에게 ${gave}개를 나누어 주었더니 ${left}개가 남았습니다. 처음 바구니에 있던 딸기는 몇 개였을까요?`,
+            domainId, lv: L, isLiteracy: true, skillTag: '거꾸로 생각하기',
+            text: `지우는 동화책을 어제까지 ${read}쪽 읽었습니다. 아직 읽지 않은 쪽이 ${left}쪽 남았다면, 이 동화책은 처음부터 끝까지 모두 몇 쪽일까요?`,
             expr: '',
-            hint: `주어 버린 ${gave}개와 남은 ${left}개를 다시 합쳐야 처음 개수(${ans}개)가 됩니다.`,
-            choices: buildChoices(`${ans}개`, [
-              { text: `${Math.abs(left - gave)}개`, code: 'E7' },
-              { text: `${ans - 10}개`, code: 'E2' },
-              { text: `${ans + 10}개`, code: null },
+            hint: `이미 읽은 ${read}쪽과 남은 ${left}쪽을 합쳐야 전체 쪽수(${ans}쪽)가 됩니다.`,
+            choices: buildChoices(`${ans}쪽`, [
+              { text: `${Math.abs(read - left) || 4}쪽`, code: 'E7' },
+              { text: `${ans - 10}쪽`, code: null },
+              { text: `${ans + 2}쪽`, code: null },
             ])
           };
         }
         if (L === 4) {
-          // 2단계 조건 결합 (곱셈 + 덧셈)
-          const per = randInt(4, 7), packs = randInt(3, 6), extra = randInt(5, 11);
-          const step1 = per * packs, ans = step1 + extra;
+          if (variant === 0) {
+            const per = randInt(4, 7), packs = randInt(3, 6), extra = randInt(5, 11);
+            const step1 = per * packs, ans = step1 + extra;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '2단계 조건',
+              text: `연필이 한 묶음에 ${per}자루씩 ${packs}묶음 있습니다. 여기에 낱개 연필 ${extra}자루를 더 샀다면, 연필은 모두 몇 자루일까요?`,
+              expr: '',
+              hint: `1단계: ${per}×${packs}=${step1}자루 → 2단계: ${step1}+${extra}=${ans}자루입니다.`,
+              choices: buildChoices(`${ans}자루`, [
+                { text: `${step1}자루`, code: 'E8' },
+                { text: `${per + packs + extra}자루`, code: 'E4' },
+                { text: `${step1 - extra}자루`, code: 'E7' },
+              ])
+            };
+          }
+          if (variant === 1) {
+            const per = randInt(5, 8), plates = randInt(4, 6), eaten = randInt(4, 9);
+            const step1 = per * plates, ans = step1 - eaten;
+            return {
+              domainId, lv: L, isLiteracy: true, skillTag: '2단계 조건',
+              text: `쿠키가 한 접시에 ${per}개씩 ${plates}접시 놓여 있습니다. 친구들과 ${eaten}개를 나누어 먹었다면, 남은 쿠키는 몇 개일까요?`,
+              expr: '',
+              hint: `1단계: 전체 쿠키 ${per}×${plates}=${step1}개 → 2단계: 먹은 개수 빼기 ${step1}-${eaten}=${ans}개입니다.`,
+              choices: buildChoices(`${ans}개`, [
+                { text: `${step1}개`, code: 'E8' },
+                { text: `${step1 + eaten}개`, code: 'E7' },
+                { text: `${per + plates - eaten}개`, code: 'E4' },
+              ])
+            };
+          }
+          const init = randInt(16, 26), boarded = randInt(7, 13), off = randInt(5, 11);
+          const step1 = init + boarded, ans = step1 - off;
           return {
-            domainId, lv: L, isLiteracy: true,
-            text: `연필이 한 묶음에 ${per}자루씩 ${packs}묶음 있습니다. 여기에 낱개 연필 ${extra}자루를 더 샀다면, 연필은 모두 몇 자루일까요?`,
+            domainId, lv: L, isLiteracy: true, skillTag: '2단계 조건',
+            text: `버스에 승객이 ${init}명 타고 있었습니다. 다음 정류장에서 ${boarded}명이 더 타고 ${off}명이 내렸다면, 지금 버스에 탄 승객은 모두 몇 명일까요?`,
             expr: '',
-            hint: `1단계: ${per}×${packs}=${step1}자루 → 2단계: ${step1}+${extra}=${ans}자루입니다.`,
-            choices: buildChoices(`${ans}자루`, [
-              { text: `${step1}자루`, code: 'E8' },
-              { text: `${per + packs + extra}자루`, code: 'E4' },
-              { text: `${step1 - extra}자루`, code: 'E7' },
+            hint: `1단계: 탄 사람 더하기 ${init}+${boarded}=${step1}명 → 2단계: 내린 사람 빼기 ${step1}-${off}=${ans}명입니다.`,
+            choices: buildChoices(`${ans}명`, [
+              { text: `${step1}명`, code: 'E8' },
+              { text: `${step1 + off}명`, code: 'E7' },
+              { text: `${init - off}명`, code: 'E8' },
             ])
           };
         }
-        // LV.5: 불필요한 함정 조건 걸러내기 + 2단계
-        const boys = randInt(12, 18), girls = randInt(13, 19), teachers = 2, absent = randInt(3, 6);
-        const step1 = boys + girls, ans = step1 - absent;
+        // LV.5: 함정 조건 걸러내기 + 줄서기 추론 + 3명 연속 비교
+        if (variant === 0) {
+          const boys = randInt(12, 18), girls = randInt(13, 19), teachers = 2, absent = randInt(3, 6);
+          const step1 = boys + girls, ans = step1 - absent;
+          return {
+            domainId, lv: L, isLiteracy: true, skillTag: '함정 조건 찾기',
+            text: `2학년 1반에는 남학생 ${boys}명, 여학생 ${girls}명, 담임선생님 ${teachers}명이 있습니다. 오늘 학생 중 ${absent}명이 결석했다면, 오늘 등교한 학생은 모두 몇 명일까요?`,
+            expr: '',
+            hint: `선생님은 학생이 아니므로 제외! 학생 전체 ${boys}+${girls}=${step1}명에서 결석 ${absent}명을 빼면 ${ans}명입니다.`,
+            choices: buildChoices(`${ans}명`, [
+              { text: `${step1 + teachers - absent}명`, code: 'E8' },
+              { text: `${step1}명`, code: 'E8' },
+              { text: `${step1 + absent}명`, code: 'E7' },
+            ])
+          };
+        }
+        if (variant === 1) {
+          const front = randInt(6, 12), back = randInt(5, 11), ans = front + back + 1;
+          return {
+            domainId, lv: L, isLiteracy: true, skillTag: '줄 서기 추론',
+            text: `급식실 앞에서 어린이들이 한 줄로 서 있습니다. 지민이 앞에 ${front}명, 지민이 뒤에 ${back}명이 서 있다면, 줄을 선 어린이는 모두 몇 명일까요?`,
+            expr: '',
+            hint: `앞 ${front}명 + 뒤 ${back}명에 지민이 본인 1명까지 꼭 더해야 해요! ${front}+${back}+1 = ${ans}명입니다.`,
+            choices: buildChoices(`${ans}명`, [
+              { text: `${front + back}명`, code: 'E8' },
+              { text: `${front + back - 1}명`, code: 'E7' },
+              { text: `${ans + 1}명`, code: null },
+            ])
+          };
+        }
+        const a = randInt(15, 24), d1 = randInt(5, 9), d2 = randInt(3, 7);
+        const b = a + d1, ans = b - d2;
         return {
-          domainId, lv: L, isLiteracy: true,
-          text: `2학년 1반에는 남학생 ${boys}명, 여학생 ${girls}명, 담임선생님 ${teachers}명이 있습니다. 오늘 학생 중 ${absent}명이 결석했다면, 오늘 등교한 학생은 모두 몇 명일까요?`,
+          domainId, lv: L, isLiteracy: true, skillTag: '3명 연속 비교',
+          text: `서준이는 카드 ${a}장을 가지고 있습니다. 유나는 서준이보다 ${d1}장 더 많고, 태호는 유나보다 ${d2}장 더 적습니다. 태호가 가진 카드는 몇 장일까요?`,
           expr: '',
-          hint: `선생님은 학생이 아니므로 제외! 학생 전체 ${boys}+${girls}=${step1}명에서 결석 ${absent}명을 빼면 ${ans}명입니다.`,
-          choices: buildChoices(`${ans}명`, [
-            { text: `${step1 + teachers - absent}명`, code: 'E8' },
-            { text: `${step1}명`, code: 'E8' },
-            { text: `${step1 + absent}명`, code: 'E7' },
+          hint: `1단계: 유나는 ${a}+${d1}=${b}장 → 2단계: 태호는 유나보다 ${d2}장 적으므로 ${b}-${d2}=${ans}장입니다.`,
+          choices: buildChoices(`${ans}장`, [
+            { text: `${b}장`, code: 'E8' },
+            { text: `${b + d2}장`, code: 'E7' },
+            { text: `${a - d2}장`, code: 'E8' },
           ])
         };
       }
@@ -946,6 +1133,7 @@
       };
       let timerInterval = null;
       let advanceTimer = null;
+      let activeSessionMode = 'daily';
 
       function scheduleAdvance(fn, ms) {
         clearTimeout(advanceTimer);
@@ -1007,6 +1195,13 @@
           btnPractice.textContent = '18문항 다시 진단하기';
           btnRep.disabled = false;
         }
+
+        const ls = literacy.session;
+        const litInProgress = ls && !ls.done && ls.idx > 0 && ls.idx < 10;
+        document.getElementById('litLvTag').textContent = `10문제 · LV.${ls && !ls.done ? ls.baseLv : literacyLevel()}`;
+        document.getElementById('litStatusTag').textContent = litInProgress ? `진행 중 ${ls.idx}/10` : (literacy.setsDone ? `${literacy.setsDone}세트 완료` : '문장제 집중');
+        document.getElementById('btnStartLiteracyHome').textContent = litInProgress ? '수학 문해력 이어하기 →' :
+          (literacy.setsDone ? '수학 문해력 한 세트 더 풀기 →' : '수학 문해력 10문제 시작하기 →');
 
         const grid = document.getElementById('homeDomainGrid');
         grid.innerHTML = DOMAINS.map(d => {
@@ -1262,9 +1457,51 @@
       }
 
       /* ═══════════════════════════════════════════════════
-         7. DAILY 20-QUESTION ONE-TAP ENGINE (AUTO-ADVANCE)
+         7. DAILY 20 & LITERACY 10 PRACTICE
          ═══════════════════════════════════════════════════ */
+      function buildLiteracy10Set() {
+        const baseLv = literacyLevel();
+        const codes = [...state.misconceptions, ...state.practiceMisconceptions, ...literacy.misses];
+        const hasE7 = codes.includes('E7'), hasE8 = codes.includes('E8');
+        const items = [];
+        const variants = {};
+        function add(role, lv, code) {
+          if (!variants[lv] || !variants[lv].length) variants[lv] = shuffle([0, 1, 2]);
+          const variant = variants[lv].pop();
+          let item;
+          for (let attempt = 0; attempt < 20; attempt++) {
+            item = generateProblem('literacy', lv, variant);
+            if (!items.some(previous => previous.text === item.text) && (!code || item.choices.some(c => c.code === code))) break;
+          }
+          items.push({ role, ...item });
+        }
+        add('문해력 워밍업', Math.max(1, baseLv - 1));
+        add('문해력 워밍업', Math.min(2, baseLv));
+        add(hasE7 ? '비교 교정' : '문해력 집중', hasE7 ? 2 : baseLv, hasE7 ? 'E7' : null);
+        add(hasE7 ? '역산 교정' : '문해력 집중', hasE7 ? 3 : baseLv, hasE7 ? 'E7' : null);
+        add(hasE8 ? '2단계 조건 교정' : '문해력 집중', hasE8 ? 4 : Math.min(4, baseLv), hasE8 ? 'E8' : null);
+        add('문해력 집중', baseLv);
+        add('문해력 집중', hasE8 ? 4 : Math.min(5, baseLv + 1));
+        add('문해력 도전', Math.min(5, Math.max(3, baseLv)));
+        add('문해력 도전', Math.min(5, baseLv + 1));
+        add('문해력 보스', Math.min(5, baseLv + 1));
+        return { baseLv, items, idx: 0, correct: 0, wrongs: 0, done: false, halfShown: false };
+      }
+
+      function startOrResumeLiteracy(forceNew) {
+        activeSessionMode = 'literacy';
+        if (forceNew || !literacy.session || literacy.session.done) {
+          literacy.session = buildLiteracy10Set();
+          persistLiteracy();
+        }
+        showView('daily');
+        renderDailyQuestion();
+      }
+
+      function activeSession() { return activeSessionMode === 'literacy' ? literacy.session : state.daily; }
+
       function startOrResumeDaily(forceNew) {
+        activeSessionMode = 'daily';
         if (forceNew || !currentDaily() || state.daily.done) {
           state.daily = buildDaily20Set();
           persist();
@@ -1274,37 +1511,61 @@
       }
 
       function renderDailyQuestion() {
-        const dl = state.daily;
+        const isLit = activeSessionMode === 'literacy';
+        const dl = activeSession();
+        const total = isLit ? 10 : 20;
+        const half = total / 2;
+        const progBar = document.getElementById('qProgBar');
+        progBar.className = isLit ? 'prog-fill violet' : 'prog-fill green';
         const midBanner = document.getElementById('qMidBanner');
         const doneBanner = document.getElementById('qDoneBanner');
         const playArea = document.getElementById('qPlayArea');
 
-        if (dl.idx >= 20) {
+        if (dl.idx >= total) {
           if (!dl.done) {
             dl.done = true;
-            if (!state.daysCompleted.includes(dl.dateKey)) {
+            if (isLit) {
+              literacy.setsDone++;
+              literacy.lv = Math.max(1, Math.min(5, dl.baseLv + (dl.correct >= 8 ? 1 : dl.correct <= 4 ? -1 : 0)));
+            } else if (!state.daysCompleted.includes(dl.dateKey)) {
               state.daysCompleted.push(dl.dateKey);
               if (state.diagnosed && dl.correct >= 16) {
                 const weakest = DOMAINS.slice().sort((a, b) => level(a.id) - level(b.id))[0];
                 if (level(weakest.id) < 5) state.domains[weakest.id].lv++;
               }
             }
-            persist();
+            if (isLit) persistLiteracy();
+            else persist();
           }
-          document.getElementById('qProgBar').style.width = '100%';
-          document.getElementById('qStepPill').textContent = '20 / 20';
-          document.getElementById('qDoneDesc').textContent = `20문제 중 ${dl.correct}문제를 맞혔어요! 잘했어요!`;
+          progBar.style.width = '100%';
+          document.getElementById('qStepPill').textContent = `${total} / ${total}`;
+          const doneTag = document.getElementById('qDoneTag');
+          doneTag.className = isLit ? 'tag violet' : 'tag green';
+          doneTag.textContent = isLit ? '수학 문해력 10문제 완주!' : '오늘의 20문제 완주!';
+          document.getElementById('qDoneTitle').textContent = `${total}문제를 모두 풀었어요!`;
+          document.getElementById('qDoneDesc').textContent = isLit ?
+            `10문제 중 ${dl.correct}문제를 맞혔어요. 다음 문해력 세트는 LV.${literacyLevel()}에서 시작해요.` :
+            `20문제 중 ${dl.correct}문제를 맞혔어요! 잘했어요!`;
+          document.getElementById('btnDailyBonus').classList.toggle('hidden', isLit);
+          document.getElementById('btnLiteracyAgain').classList.toggle('hidden', !isLit);
           playArea.classList.add('hidden');
           midBanner.classList.add('hidden');
           doneBanner.classList.remove('hidden');
           return;
         }
 
-        if (dl.idx === 10 && !dl.halfShown) {
+        if (dl.idx === half && !dl.halfShown) {
           dl.halfShown = true;
-          persist();
-          document.getElementById('qProgBar').style.width = '50%';
-          document.getElementById('qStepPill').textContent = '10 / 20';
+          if (isLit) persistLiteracy();
+          else persist();
+          progBar.style.width = '50%';
+          document.getElementById('qStepPill').textContent = `${half} / ${total}`;
+          document.getElementById('qMidTag').textContent = `절반 완주! ${half} / ${total}`;
+          document.getElementById('qMidTitle').textContent = isLit ? '문장제를 절반이나 풀었어요!' : '벌써 절반이나 풀었어요! 별빛 충전 완료!';
+          document.getElementById('qMidDesc').textContent = `잠깐 숨 고르고 남은 ${half}문제까지 가볍게 끝내 볼까요?`;
+          const resume = document.getElementById('btnResumeHalf');
+          resume.textContent = `후반전 ${half + 1}번부터 계속하기 →`;
+          resume.className = isLit ? 'cta-btn cta-violet' : 'cta-btn cta-primary';
           playArea.classList.add('hidden');
           doneBanner.classList.add('hidden');
           midBanner.classList.remove('hidden');
@@ -1317,10 +1578,12 @@
 
         const item = dl.items[dl.idx];
         const domObj = DOMAINS.find(d => d.id === item.domainId) || DOMAINS[0];
-        document.getElementById('qRoleTag').textContent = item.role;
+        const roleTag = document.getElementById('qRoleTag');
+        roleTag.classList.toggle('violet', isLit);
+        roleTag.textContent = isLit && !item.role.includes('교정') ? item.skillTag : item.role;
         document.getElementById('qDomLvTag').textContent = `${domObj.name} · LV.${item.lv}`;
-        document.getElementById('qStepPill').textContent = `${dl.idx + 1} / 20`;
-        document.getElementById('qProgBar').style.width = `${(dl.idx / 20) * 100}%`;
+        document.getElementById('qStepPill').textContent = `${dl.idx + 1} / ${total}`;
+        progBar.style.width = `${(dl.idx / total) * 100}%`;
 
         renderClock('qVisual', item);
         const qText = document.getElementById('qText');
@@ -1338,17 +1601,20 @@
 
       document.getElementById('qChoices').addEventListener('click', e => {
         const btn = e.target.closest('.ans-btn');
-        if (!btn || btn.disabled || !state.daily) return;
-        const item = state.daily.items[state.daily.idx];
+        const dl = activeSession();
+        if (!btn || btn.disabled || !dl || !dl.items[dl.idx]) return;
+        const isLit = activeSessionMode === 'literacy';
+        const item = dl.items[dl.idx];
         const choice = item.choices[parseInt(btn.dataset.idx, 10)];
         document.querySelectorAll('#qChoices .ans-btn').forEach(b => b.disabled = true);
 
         const fb = document.getElementById('qFeedback');
         if (choice.correct) {
           btn.classList.add('correct');
-          state.daily.correct++;
-          state.daily.idx++;
-          persist();
+          dl.correct++;
+          dl.idx++;
+          if (isLit) persistLiteracy();
+          else persist();
           fb.className = 'hint-box ok';
           fb.textContent = '정답이에요! ★ 다음 문제로 바로 넘어갑니다...';
           fb.classList.remove('hidden');
@@ -1359,15 +1625,20 @@
           document.querySelectorAll('#qChoices .ans-btn').forEach((b, i) => {
             if (item.choices[i].correct) b.classList.add('correct');
           });
-          state.daily.wrongs++;
-          if (typeof choice.code === 'string' && /^E[1-8]$/.test(choice.code)) {
-            state.practiceMisconceptions = state.practiceMisconceptions.filter(code => code !== choice.code);
-            state.practiceMisconceptions.push(choice.code);
+          dl.wrongs++;
+          dl.idx++;
+          if (isLit) {
+            if ((choice.code === 'E7' || choice.code === 'E8') && !literacy.misses.includes(choice.code)) literacy.misses.push(choice.code);
+            persistLiteracy();
+          } else {
+            if (typeof choice.code === 'string' && /^E[1-8]$/.test(choice.code)) {
+              state.practiceMisconceptions = state.practiceMisconceptions.filter(code => code !== choice.code);
+              state.practiceMisconceptions.push(choice.code);
+            }
+            const rec = state.domains[item.domainId];
+            if (rec && DOMAINS.some(d => d.id === item.domainId)) rec.pKnow = Math.max(0.15, rec.pKnow - 0.12);
+            persist();
           }
-          const rec = state.domains[item.domainId];
-          if (rec && DOMAINS.some(d => d.id === item.domainId)) rec.pKnow = Math.max(0.15, rec.pKnow - 0.12);
-          state.daily.idx++;
-          persist();
           fb.className = 'hint-box err';
           fb.textContent = `아쉬워요! ${item.hint}`;
           fb.classList.remove('hidden');
@@ -1393,6 +1664,8 @@
       document.getElementById('btnRepToHome').addEventListener('click', () => showView('home'));
       document.getElementById('btnResumeHalf').addEventListener('click', renderDailyQuestion);
       document.getElementById('btnNextManual').addEventListener('click', renderDailyQuestion);
+      document.getElementById('btnStartLiteracyHome').addEventListener('click', () => startOrResumeLiteracy(false));
+      document.getElementById('btnLiteracyAgain').addEventListener('click', () => startOrResumeLiteracy(true));
       /* btnDoneHome navigates directly to index.html */
 
       window.onload = function () {
@@ -1402,6 +1675,7 @@
           if (mode === 'diag') startDiagnostic();
           else if (mode === 'report' && state.diagnosed) showView('report');
           else if (mode === 'daily') startOrResumeDaily(false);
+          else if (mode === 'literacy') startOrResumeLiteracy(false);
         } catch (_) {}
       };
     })();

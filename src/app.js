@@ -1727,6 +1727,21 @@ const WORLDS = {
               </span>
             </a>
 
+            <a href="daily.html?mode=literacy" class="gsap-stagger w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2.5 text-left" style="background:#F5F3FF; border:2px solid #8B5CF6; text-decoration:none;">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true" style="background:#EDE9FE; border:1.5px solid #7C3AED; color:#5B21B6;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="min-w-0 leading-tight">
+                  <span class="text-[13px] font-black text-slate-900">수학 문해력 집중</span>
+                  <div class="text-[11px] font-bold mt-0.5" style="color:#5B21B6;">비교·역산·조건 찾기 10문제</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#6D28D9;">
+                <span>풀기</span>${UI_ICONS.arrowRight}
+              </span>
+            </a>
+
             <!-- MULTIPLICATION ARCADE BANNER (1-Line Entry to arcade.html) -->
             ${(() => {
               const arcStars = getArcadeStarTotal();
