@@ -1572,6 +1572,16 @@ const WORLDS = {
     window.addEventListener('pageshow', event => {
       if (event.persisted && state.screen === 'home') renderApp({ animateEntrance: false });
     });
+    function getLiteracyPracticeProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ama_literacy10_v1') || 'null');
+        const session = saved && saved.session;
+        if (session && (typeof session.dateKey === 'undefined' || session.dateKey === getTodayDateKey()) && session.done === false &&
+            Array.isArray(session.items) && session.items.length === 10 &&
+            typeof session.idx === 'number' && session.idx > 0 && session.idx < 10 && session.idx % 1 === 0) return session.idx;
+      } catch (_) {}
+      return 0;
+    }
     function getArcadeStarTotal() {
       try {
         const raw = localStorage.getItem('ama_mult_arcade_pro_v2');
@@ -1596,6 +1606,7 @@ const WORLDS = {
       const others = semMissions.map((m, i) => ({ ...m, idx: i })).filter(m => m.idx !== selIdx);
       const nextTodoIdx = findIndex(semMissions, m => getStageStat(m.id).clears === 0);
       const dailyStatus = getDailyPracticeStatus();
+      const literacyProgress = getLiteracyPracticeProgress();
       const fProg = state.stageProgress[featured.id];
       const fInProgress = !!(fProg && fProg.done > 0 && fProg.done < fProg.total);
       const fIsNext = nextTodoIdx === selIdx;
@@ -1734,11 +1745,11 @@ const WORLDS = {
                 </div>
                 <div class="min-w-0 leading-tight">
                   <span class="text-[13px] font-black text-slate-900">수학 문해력 집중</span>
-                  <div class="text-[11px] font-bold mt-0.5" style="color:#5B21B6;">비교·역산·조건 찾기 10문제</div>
+                  <div class="text-[11px] font-bold mt-0.5" style="color:#5B21B6;">${literacyProgress ? '진행 중 · ' + literacyProgress + '/10' : '비교·역산·조건 찾기 10문제'}</div>
                 </div>
               </div>
               <span class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-black text-white shrink-0 inline-flex items-center gap-1" style="background:#6D28D9;">
-                <span>풀기</span>${UI_ICONS.arrowRight}
+                <span>${literacyProgress ? '이어서' : '풀기'}</span>${UI_ICONS.arrowRight}
               </span>
             </a>
 
