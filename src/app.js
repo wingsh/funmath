@@ -1575,7 +1575,7 @@ const WORLDS = {
         <div class="relative flex-1 min-h-[100dvh] sm:min-h-0 flex flex-col" style="background:${t.bg}; color:#0F172A;">
           <!-- LIVING FULL-BLEED CINEMATIC HERO -->
           <div id="heroArea" class="relative w-full h-[clamp(206px,31dvh,284px)] overflow-hidden cursor-pointer shrink-0">
-            <img src="${w.heroImg}" alt="${w.title}" class="hero-parallax w-full h-full object-cover object-center scale-[1.06] will-change-transform" />
+            <img src="${w.heroImg}" alt="${w.title}" data-hero-scene="${getCompanion().id === 'fox' ? w.slot : 'companion'}" class="hero-parallax w-full h-full object-cover object-center scale-[1.06] will-change-transform" />
             <canvas id="atmoCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-[5]" width="412" height="258"></canvas>
             <div class="glow-halo hero-flare pointer-events-none absolute ${w.glowPos} w-24 h-24 rounded-full blur-2xl z-[6]" style="background:${w.glowColor};"></div>
             <div class="pointer-events-none absolute inset-0 z-[7]" style="background:${t.fade};"></div>
